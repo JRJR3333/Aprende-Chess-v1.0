@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#302e2b">
+<title>Clases de ajedrez</title>
+<style>
+/* Las clases del profesor (0.63.0): lista de clases y reproductor con su voz. El tablero lo dibuja clases/dibujo.js y,
+   desde la 0.64.0, las clases en 3D (formato 3) clases/tres/clase3d.js. */
+*{box-sizing:border-box}
+html,body{margin:0; height:100%; background:#302e2b; color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif; -webkit-tap-highlight-color:transparent}
+button{font:inherit; color:inherit; cursor:pointer}
+#lista{max-width:720px; margin:0 auto; padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 30px)}
+.clase{display:flex; gap:12px; align-items:center; width:100%; text-align:left; background:#262421; border:0; border-radius:12px; padding:12px 14px; margin:0 0 10px; min-height:64px}
+.clase b{display:block; font-size:16px}
+.clase em{font:800 12px/1 inherit; background:#81b64c; color:#14160f; border-radius:6px; padding:3px 6px; vertical-align:middle}
+.clase span{display:block; color:#bab9b8; font-size:14px; margin-top:3px}
+.clase i{font-style:normal; font-size:26px; color:#81b64c; width:30px; text-align:center}
+.clase.vista i{color:#8a8682}
+.nota{color:#bab9b8; font-size:14px; line-height:1.4}
+</style>
+</head>
+<body>
+<script src="nav.js" data-aqui="clases"></script>
+<main id="lista" aria-live="polite"><p class="nota">Cargando las clases…</p></main>
+<script src="piezas.js"></script>
+<script src="clases/dibujo.js"></script>
+<script src="clases/tres/guion.js"></script>
+<script src="clases/tres/sonido.js"></script>
+<script src="clases/tres/reproductor.js"></script>
+<script src="visor.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search);
+const VISTAS = 'arana.profesor.clases';   // números de las clases ya vistas
+const lee = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const nn = n => String(n).padStart(2, '0'), min = s => Math.max(1, Math.round(s / 60)) + ' min';
+/* ───── La lista ───── */
+let indice = [];
+async function lista(vuelve) {
+  try { indice = await (await fetch('clases/indice.json', { cache: 'no-cache' })).json(); }
+  catch (e) { $('#lista').innerHTML = '<p class="nota">No he podido cargar las clases. Compruebe la conexión.</p>'; return; }
+  const vistas = lee(VISTAS, []);
+  const nuevas = indice.filter(c => !vistas.includes(c.n)).length;
+  $('#lista').innerHTML = `<p class="nota">${nuevas ? `Tiene ${nuevas === 1 ? 'una clase nueva' : nuevas + ' clases nuevas'}.` : 'Ha visto todas las clases.'} Cada día llega una: aperturas, táctica, finales y estrategia.</p>` +
+    indice.slice().reverse().map(c => `<button class="clase${vistas.includes(c.n) ? ' vista' : ''}" data-n="${c.n}"><i>${vistas.includes(c.n) ? '✓' : '▶'}</i><div><b>${esc(c.titulo)}${c.formato === 3 ? ' <em>3D</em>' : ''}</b><span>${esc(c.tema)} · ${esc(c.nombre)} · ${min(c.duracion)}</span></div></button>`).join('');
+  document.querySelectorAll('.clase').forEach(b => b.onclick = () => abrir(+b.dataset.n));
+  const q = +Q.get('n'); if (!vuelve && q && indice.some(c => c.n === q)) abrir(q);
+}
+
+function abrir(n) {
+  const c = indice.find(x => x.n === n); if (!c) return;
+  Visor.abrir({ titulo: c.titulo, nombre: `clase ${nn(n)} ${c.nombre || c.titulo}`, json: `clases/${nn(n)}.json`, audio: `clases/${nn(n)}.m4a`,
+    alCerrar: visto => { if (visto > .8) { const v = lee(VISTAS, []); if (!v.includes(n)) { v.push(n); pon(VISTAS, v); } } lista(true); } });
+}
+window.__clases = { lista, abrir, estado: () => Visor.estado() };
+lista(); setTimeout(() => Reproductor3D.adelantar(), 800);   // la gráfica, lista para el primer vídeo
+</script>
+</body>
+</html>
