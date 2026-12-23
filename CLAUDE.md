@@ -13,6 +13,10 @@ El repositorio se llama `Aprende-Chess-v1.0`, el nombre que le puso Juan (2026-1
 - `motor.js` viene entero de Araña (reglas, y también su cerebro, que aquí no se usa salvo en las pruebas).
 - `stockfish/` (GPL v3) y `piezas.js` (GPL v2 o posterior) no se modifican. Ver `README.md`, «Licencias», antes de vender o cerrar el código.
 
+## Dónde se ve
+
+https://jrjr3333.github.io/Aprende-Chess-v1.0/ (GitHub Pages desde `master`, carpeta raíz; público porque lo eligió Juan el 2026-12-23). Todo lo que se une a `master` se publica solo. Comparte dominio con la web de Araña: en el mismo navegador se ven los mismos avances y partidas. Un vídeo se enlaza con `ajedrez/clases.html?n=5`.
+
 ## Cómo está hecho
 
 `index.html` lleva a `ajedrez/profesor.html`. Los números de versión de abajo (0.61.0…) son los de Araña, de cuando se hizo cada cosa.
