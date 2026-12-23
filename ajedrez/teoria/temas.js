@@ -1,5 +1,5 @@
 /* La teoría del profesor (lo pidió Juan): mates, finales, aperturas, táctica y estrategia para su nivel (~1476 en rápidas).
-   De cada tema salen tres cosas: el vídeo en 3D (hacer.js, con la voz 1), el paso a paso de teoria.html y las prácticas.
+   De cada tema salen tres cosas: el vídeo en 3D (hacer.js, con la voz de ../voz/), el paso a paso de teoria.html y las prácticas.
 
    Un tema: tema(id, grupo, título, nombre, yo, [escena…], resumen, prácticas, extra)
      yo: 0 blancas | 1 negras (desde qué lado se ve) · resumen: tres ideas [corta, explicación]; hace la última escena
@@ -71,7 +71,7 @@ tema('dama', 'mates', 'Rey y dama', 'Mate con la dama sin ahogar al rey', 0, [
     g('La dama es muy fuerte, pero no puede dar mate sola. Necesita *la ayuda de tu rey, y tu rey está lejos.', '', 'e1 o Hace falta'),
     g('Así que hay dos partes. Primero, la dama encierra al rey en una esquina. Después, tu rey se acerca, y entre los dos rematáis.')),
   e('EL FALLO', 'Perseguirlo a jaques', 'Los jaques sueltos no encierran al rey.', 'r', '8/8/8/4k3/8/8/8/3QK3 w - - 0 1',
-    g('Lo que hace casi todo el mundo es dar jaques. |Das un jaque desde e2, y |el rey se va hacia un lado. |Das otro jaque, y |se vuelve a ir.', 'Qe2+ Kd4 Qd2+ Kc4'),
+    g('Lo que hace casi todo el mundo es dar jaques. |La dama da jaque en e2, y |el rey negro se aparta. |Das otro jaque, y |se vuelve a ir.', 'Qe2+ Kd4 Qd2+ Kc4'),
     g('El rey sigue *en el centro, y tú has gastado dos jugadas. Un jaque lo obliga a moverse, pero no le quita espacio.', '', 'c4 r Sigue libre'),
     g('Hay una técnica mucho mejor, y no necesita ni un solo jaque.')),
   e('EL TRUCO', 'A salto de caballo', 'Pon la dama a salto de caballo de su rey.', 'v', '8/8/8/4k3/8/8/8/3QK3 w - - 0 1',
@@ -369,7 +369,7 @@ tema('peones', 'finales', 'Finales de peones', 'El peón lejano y la ruptura', 0
     g('Ahora sueltas el cebo. No lo defiendas: |tu rey entra por el otro lado.', 'Ke5!'),
     g('|Él se acerca al peón, y |tú te acercas a los suyos. |Él se lo come, y |tú empiezas a comer.', 'Kb6 Kf6 Kxa6 Kxg6'),
     g('*El siguiente también cae. Y su rey está en la otra punta: tus dos peones llegan solos.', '', 'g6-h5 g, a6 r Lejísimos'),
-    g('Has cambiado un peón por toda la partida. Esa es la idea del peón lejano.')),
+    g('Has cambiado un peón por toda la partida. Para eso sirve un peón que está lejos.')),
   e('EL FALLO', 'Proteger el cebo', 'No defiendas el peón lejano. Suéltalo a tiempo.', 'r', '8/8/P1k3p1/7p/4K2P/6P1/8/8 w - - 0 1',
     g('El error típico es encariñarse con el peón, y |llevar el rey a defenderlo.', 'Kd4'),
     g('|El rey negro se acerca, |tú lo sigues, y |se lo come igual. Y ahora *el tuyo está lejos de los peones que importaban.', 'Kb6 Kc4 Kxa6', 'c4 o Lejos'),
@@ -384,7 +384,7 @@ tema('peones', 'finales', 'Finales de peones', 'El peón lejano y la ruptura', 0
     g('|Come, y mira lo que ha pasado: *la columna a está vacía. |Tu peón pasa, y no lo para nadie.', 'bxc6 a6!', 'a6-a8 g')),
   e('IDEA 2', 'Si come con el otro', 'Siempre avanza el del lado contrario.', 'v', '6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1',
     g('¿Y si come con el otro peón? Es igual, pero en espejo. |Peón a b6, |come el de c, y |ahora avanzas el de a.', 'b6!! cxb6 a6!!'),
-    g('|Come, y |tu peón de c pasa. *Tiene el camino libre hasta el final.', 'bxa6 c6!', 'c6-c8 g'),
+    g('Las negras |se lo comen, y |ahora avanza el peón de c. *Tiene el camino libre hasta el final.', 'bxa6 c6!', 'c6-c8 g'),
     g('La regla para acordarte: primero el del medio, y después el del lado contrario al que ha comido.')),
   e('EL FALLO', 'Llegar un turno tarde', 'La ruptura es ahora: en un turno desaparece.', 'r', '6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1',
     g('Lo natural es acercar el rey antes de hacer nada. |Rey a f2, por ejemplo. Parece prudente.', 'Kf2?'),
@@ -459,7 +459,7 @@ tema('philidor', 'finales', 'Philidor: la defensa', 'Torre contra torre y peón:
     g('Ya no tiene refugio contra los jaques. Por eso este es el momento exacto de cambiar de plan.')),
   e('EL FALLO', 'Quedarse en la muralla', 'Peón en sexta y torre en sexta: pierdes.', 'r', '4k3/R7/4P1r1/3K4/8/8/8/8 b - - 0 1',
     g('El error es seguir haciendo lo mismo. |Torre a h6, como antes, y |su rey entra en d6.', 'Rh6?? Kd6!'),
-    g('Ahora *amenaza mate en a8. Y tu torre no puede darle jaque, porque *su propio peón lo tapa.', '', 'a7-a8 r, a8 r ¡Mate! / h6-e6 o'),
+    g('Mira: *quiere darte mate en a8. Y tu torre no puede darle jaque, porque *su propio peón lo tapa.', '', 'a7-a8 r, a8 r ¡Mate! / h6-e6 o'),
     g('Una sola jugada de retraso, y unas tablas se convierten en una derrota.')),
   e('FASE 2', 'Torre abajo del todo', 'Torre lo más lejos posible, y jaques por detrás.', 'v', '4k3/R7/4P1r1/3K4/8/8/8/8 b - - 0 1',
     g('La buena es |bajar la torre hasta la primera fila. Lo más lejos posible de su rey.', 'Rg1!'),
@@ -504,7 +504,7 @@ tema('torredetras', 'finales', 'Torre detrás del peón', 'La regla de oro de lo
     g('Muchos llevan el rey hacia el peón, para ayudar. Y justo a mitad de camino, pisan la séptima y pierden la torre.')),
   e('EN TU PARTIDA', 'Antes de avanzar', 'Primero la torre detrás. Después, el peón.', 'v', 'r5k1/5ppp/8/P7/8/8/5PPP/1R4K1 w - - 0 1',
     g('En tus partidas, esto se decide antes de empezar a correr. Aquí tienes el peón pasado, y *tu torre en la columna de al lado.', '', 'b1 o'),
-    g('No tengas prisa por avanzar. Primero, |torre a a1. *Ya está detrás, y el peón queda protegido.', 'Ra1', 'a1-a5 g'),
+    g('No tengas prisa por avanzar. Primero, |torre a a1. *Ya está detrás de tu peón, y lo protege.', 'Ra1', 'a1-a5 g'),
     g('Y desde ahí, el peón va subiendo poco a poco, y cada paso le quita sitio a él. Torre detrás, y después el peón.'))
 ], [['Torre detrás', 'Del peón pasado, siempre'], ['La suya, atascada', 'Trae a tu rey'], ['Ojo en la séptima', 'El jaque lateral gana la torre']],
 [{ t: 'Gane la torre', pos: 'R7/P4k2/8/8/8/8/r5PP/6K1 w - - 0 1', haz: 'linea', sol: 'Rh8 Rxa7 Rh7+ Kg6 Rxa7', pista: 'Su rey y el peón están en la misma fila.' }]);
@@ -819,7 +819,7 @@ tema('trampas', 'aperturas', 'Trampas a su nivel', 'El mate de Légal y el gambi
     g('Lo natural es |atacar la dama con el caballo, y es un desastre: |dama come en f7, mate.', 'Nf6?? Qxf7#', '', CERCA),
     g('El caballo atacaba la dama, sí, pero no defendía f7. Cuando te amenacen mate, lo primero es pararlo.')),
   e('LO BUENO', 'Peón a g6', 'Primero echas a la dama; después, el caballo.', 'v', 'e4 e5 Bc4 Nc6 Qh5',
-    g('La respuesta es |peón a g6. *Tapa el camino a f7 y echa a la dama a la vez.', 'g6!', 'g6-h5 r'),
+    g('Lo que hay que jugar es |peón a g6. *Tapa el camino a f7 y echa a la dama a la vez.', 'g6!', 'g6-h5 r'),
     g('|Insiste por la columna f, y ahora sí, |caballo a f6. *Tapado otra vez, y con dos piezas fuera.', 'Qf3 Nf6!', 'f6 g, c6 g'),
     g('No le vas a dar mate por esto, pero ya vas mejor: su dama ha movido dos veces, y tú has desarrollado.')),
   e('PARA PONER', 'El mate de Légal', 'Alfil en g4 sin apoyo: mira si tu caballo salta.', 'v', 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6',
@@ -878,7 +878,7 @@ tema('clavada', 'tactica', 'La clavada', 'La pieza que no se puede mover', 0, [
   e('SI TE CLAVAN', 'Tres maneras de soltarte', 'Aparta lo de detrás, pon algo en medio o échalo.', '', 'e4 e5 Nf3 d6 Bc4 Nf6 d3 Be7 O-O Bg4',
     g('Ahora te clavan a ti. *Tu caballo tapa a tu dama, y no quieres moverlo.', '', 'g4-d1 r, f3 r'),
     g('Tienes tres salidas. *Poner algo en medio, por ejemplo el alfil en e2. O quitar la dama de ahí.', '', 'c4-e2 a, e2 a'),
-    g('O preguntarle al alfil qué quiere: |peón a h3. Tiene que decidir ya: |se cambia o |se va.', 'h3 Bxf3 Qxf3'),
+    g('O preguntarle al alfil qué quiere, con |peón a h3. Si |te cambia el caballo, |recuperas con la dama, y ya no hay clavada.', 'h3 Bxf3 Qxf3'),
     g('No dejes la clavada puesta mucho tiempo. Mientras dura, *ese caballo no defiende nada.', '', 'f3 g')),
   e('¡CUIDADO!', 'La clavada falsa', 'Clavado contra la dama: sí se puede mover.', 'r', 'd4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5',
     g('Y ahora la trampa. *Este caballo tapa a su dama, no a su rey. Parece clavado, pero las reglas le dejan moverse.', '', 'g5-d8 o, f6 o'),
@@ -894,7 +894,7 @@ tema('clavada', 'tactica', 'La clavada', 'La pieza que no se puede mover', 0, [
 
 tema('doble', 'tactica', 'El ataque doble', 'Una jugada, dos amenazas', 0, [
   e('DE QUÉ VA', 'Dos amenazas a la vez', 'Dos amenazas en una jugada: solo puede parar una.', '', 'r3k3/pp3ppp/8/3N4/8/8/PP3PPP/6K1 w - - 0 1',
-    g('En ajedrez se mueve una vez por turno. Si con una jugada tuya amenazas dos cosas, tu rival solo puede salvar una.', '', '', GENERAL),
+    g('En cada turno solo puedes hacer una jugada. Si con una jugada tuya amenazas dos cosas, tu rival solo puede salvar una.', '', '', GENERAL),
     g('Eso es el ataque doble, y es el golpe que más material gana en tus partidas.'),
     g('Lo pueden hacer todas las piezas. Vamos a ver las tres que más salen: el caballo, la dama y el peón.')),
   e('CON CABALLO', 'La horquilla', 'Rey y torre a un salto de caballo: mira ahí.', 'v', 'r3k3/pp3ppp/8/3N4/8/8/PP3PPP/6K1 w - - 0 1',
@@ -1051,7 +1051,7 @@ tema('peorpieza', 'estrategia', 'Mejora tu peor pieza', 'Qué hacer cuando no sa
     g('Ahí es donde se pierde mucho tiempo, o se empuja un peón sin motivo. Y hay una pregunta que lo arregla.'),
     g('¿Cuál de mis piezas está trabajando menos? Pues esa es la que vas a mover.')),
   e('LA PREGUNTA', 'Repasa tus piezas', 'Mira pieza por pieza: ¿cuántas casillas controla?', '', 'r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQR1K1 w - - 0 1',
-    g('Vamos a pasar lista. *Este alfil está bien, mira a f7. *Este caballo controla el centro. *La torre apoya a tu peón.', '', 'c4-f7 g / f3-e5 g / e1-e4 g'),
+    g('Vamos a pasar lista. *Este alfil está bien, mira a f7. *Este caballo controla el centro. *Y tu torre defiende el peón de e4.', '', 'c4-f7 g / f3-e5 g / e1-e4 g'),
     g('¿Y este otro caballo? *No ha salido de casa. No ataca nada, no defiende nada, y además encierra a la torre.', '', 'b1 r Sin trabajo, a1 o'),
     g('Ya tienes tu plan. No hace falta calcular quince jugadas: hay que buscarle un buen sitio a ese caballo.')),
   e('LA BUENA', 'El viaje del caballo', 'Primero elige la casilla. Luego, el camino.', 'v', 'r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQR1K1 w - - 0 1',
@@ -1067,7 +1067,7 @@ tema('peorpieza', 'estrategia', 'Mejora tu peor pieza', 'Qué hacer cuando no sa
     g('Es como un armario delante de la puerta. El alfil está sano, pero no tiene por dónde salir. Se le llama alfil malo.'),
     g('Con él hay dos opciones: sacarlo fuera de los peones, o cambiarlo por uno bueno del rival.')),
   e('EL ALFIL MALO', 'Cámbialo', 'Tu peor pieza por una buena suya: gran cambio.', 'v', 'r2q1rk1/pb2bppp/1p2pn2/3p4/3P4/2N1PN2/PP1B1PPP/R2Q1RK1 w - - 0 1',
-    g('Vamos a cambiarlo. |Peón a a3, para preparar la casilla b4. |Él hace una jugada cualquiera.', 'a3 a6', 'a3-b4 a'),
+    g('Vamos a cambiarlo. |Peón a a3, para preparar la casilla b4. |Las negras mueven otro peón.', 'a3 a6', 'a3-b4 a'),
     g('|Apartas el caballo, y *se abre la diagonal. |Y cuando te toca, |alfil a b4.', 'Ne2 Re8 Bb4', 'd2-b4 g'),
     g('|Si lo cambia, |recuperas con el peón, y *la torre tiene columna. Has cambiado tu peor pieza por una buena suya.', 'Bxb4 axb4', 'a1-a6 g')),
   e('EN TU PARTIDA', 'Un plan en diez segundos', 'Sin plan: pasa lista y mejora la peor.', '', 'r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQR1K1 w - - 0 1',
