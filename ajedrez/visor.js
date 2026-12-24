@@ -18,7 +18,7 @@ const css = `
 #visor .vs-e{position:absolute; inset:auto 0 0 0; top:0; display:flex; flex-direction:column; gap:12px; align-items:center; justify-content:center; text-align:center; padding:24px; pointer-events:none}
 #visor .vs-e[hidden]{display:none}
 #visor .vs-e p{margin:0; max-width:300px; font-size:16px; line-height:1.4; background:rgba(11,15,22,.85); border-radius:12px; padding:10px 14px}
-#visor .vs-e button{pointer-events:auto}
+#visor .vs-e button{pointer-events:auto; background:rgba(11,15,22,.92); border-color:rgba(255,255,255,.5)}
 #visor .vs-e i{width:34px; height:34px; border-radius:50%; border:4px solid rgba(255,255,255,.25); border-top-color:#8fdc3f; animation:vs-g 1s linear infinite}
 @keyframes vs-g{to{transform:rotate(360deg)}}
 #visor .vs-m{width:100%; max-width:560px; padding:6px 12px 0}
@@ -48,7 +48,7 @@ function montar() {
   b('x').onclick = cerrar; U.lienzo.onclick = U.play.onclick = tocar; U.atras.onclick = () => R.escena(-1); U.sig.onclick = () => R.escena(1); U.baja.onclick = guardar;
   U.voz.onclick = () => { conVoz = !conVoz; U.voz.setAttribute('aria-pressed', conVoz); R.voz(conVoz); };
   U.barra.oninput = () => { tocando = true; U.t.textContent = reloj(+U.barra.value); }; U.barra.onchange = () => { tocando = false; R.ir(+U.barra.value); };
-  document.addEventListener('visibilitychange', () => { if (document.hidden && !U.d.hidden && !grabando) R.pausa(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !U.d.hidden && !grabando) { R.pausa(); apuntaSitio(); } });
   document.addEventListener('keydown', e => { if (U.d.hidden || grabando && e.key !== 'Escape') return; const f = { Escape: cerrar, ' ': tocar, ArrowLeft: () => R.escena(-1), ArrowRight: () => R.escena(1) }[e.key]; if (f && !(e.key !== 'Escape' && /INPUT|BUTTON/.test((e.target || {}).tagName))) { e.preventDefault(); f(); } });
   R = new root.Reproductor3D(U.lienzo, avisa);
 }
@@ -59,7 +59,7 @@ function avisa(que) {
   if (que === 'pinta') { visto = Math.max(visto, e.t / e.total); if (!tocando) { U.barra.max = e.total; U.barra.value = e.t; U.t.textContent = reloj(e.t); } const d = (e.completo ? '' : '~') + reloj(e.total); if (U.dur.textContent !== d) U.dur.textContent = d; return; }
   if (que === 'espera') decir('Un momento…'); else if (que === 'sigue') decir('');
   const fin = que === 'fin'; if (fin || que === 'pausa' || que === 'sigue') { const p = e.parado; U.play.innerHTML = fin ? IC.otra : p ? IC.play : IC.pausa; U.play.setAttribute('aria-label', fin ? 'Ver otra vez' : p ? 'Seguir' : 'Pausa'); despierta(!p); }
-  if (fin && !grabando && o) { if (o.clave && root.Cuenta) root.Cuenta.visto(o.clave); if (o.alAcabar) o.alAcabar(); }
+  if (fin && !grabando && o) { acabado(o); if (o.alAcabar) o.alAcabar(); }
 }
 async function despierta(si) {   // la pantalla no se apaga mientras se ve
   try { if (si && !vigila && navigator.wakeLock) { vigila = await navigator.wakeLock.request('screen'); vigila.addEventListener('release', () => { vigila = null; }); } else if (!si && vigila) { vigila.release(); vigila = null; } } catch (e) {}
@@ -90,7 +90,9 @@ async function abrir(opc) {
         lienzo(1080, 1920); const { Clase3D } = await import(BASE + 'clases/tres/clase3d.js'); return Clase3D(U.lienzo, C);
       }, a);
     }
-    if (!ok || mio !== ped) return; mandos(true); decir(''); avisa('pinta'); R.seguir(0);
+    if (!ok || mio !== ped) return; mandos(true); decir(''); avisa('pinta');
+    const sitio = o.json && root.Cuenta ? root.Cuenta.segundo(o.json) : 0; R.seguir(sitio > 2 && sitio < R.estado().total ? sitio - 2 : 0);   // dos segundos antes, para coger el hilo
+    if (sitio) { aviso('Sigue donde lo dejó.'); U.sin.hidden = false; const antes = U.sin.textContent; U.sin.textContent = 'Desde el principio'; const quita = () => { if (U.sin.textContent === 'Desde el principio') { U.sin.textContent = antes; decir(''); } }; U.sin.onclick = () => { quita(); if (mio === ped) R.seguir(0); }; setTimeout(quita, 5000); }
   } catch (e) {
     console.warn('vídeo:', e && e.message); if (mio !== ped) return; const q = o;
     if (q.fallo) { cerrar(); q.fallo(e); return; }
@@ -98,7 +100,11 @@ async function abrir(opc) {
   }
 }
 function lienzo(w, h) { if (U.lienzo.width !== w) { U.lienzo.width = w; U.lienzo.height = h; } }
-function cerrar() { ped++; const q = o, v = visto; o = null; grabando = false; R.cerrar(); U.audio.removeAttribute('src'); despierta(false); U.d.hidden = true; document.documentElement.style.overflow = ''; if (q && q.clave && v > .8 && root.Cuenta) root.Cuenta.visto(q.clave); if (q && q.alCerrar) q.alCerrar(v); }
+/* Visto: el tic verde y la racha (cuenta.js) */
+function acabado(q) { if (!root.Cuenta) return; if (q.clave) root.Cuenta.visto(q.clave); const id = q.clave || q.json; if (id) root.Cuenta.hecho('v', id); }
+/* Los vídeos publicados siguen por donde los dejó (1.3.0). Los hechos aquí no: habría que hacer antes toda su voz */
+function apuntaSitio() { const e = R && R.estado(); if (!e || !o || !o.json || !root.Cuenta || grabando) return; root.Cuenta.segundo(o.json, e.t > 15 && e.t < e.total * .95 ? e.t : 0); }
+function cerrar() { apuntaSitio(); ped++; const q = o, v = visto; o = null; grabando = false; R.cerrar(); U.audio.removeAttribute('src'); despierta(false); U.d.hidden = true; document.documentElement.style.overflow = ''; if (q && v > .8) acabado(q); if (q && q.alCerrar) q.alCerrar(v); }
 /* Guardar: solo si él lo pide. Se graba mientras se reproduce, así que tarda lo que dura */
 async function guardar() {
   if (!R.estado() || grabando) return; const mio = ped; grabando = true; mandos(false); U.baja.setAttribute('aria-label', 'Guardando…'); aviso('Guardando el vídeo: tarda lo que dura.'); setTimeout(() => { if (mio === ped && grabando) decir(''); }, 3500);
