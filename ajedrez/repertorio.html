@@ -32,6 +32,8 @@ p{line-height:1.45; margin:6px 0}
 .btn{border:0; border-radius:10px; min-height:44px; padding:0 16px; background:var(--cyan); color:var(--home); font-weight:600}
 .btn.sec{background:none; color:var(--ink); border:1px solid var(--line)}
 .btn.vid{background:var(--pink); color:#fff}
+.visto{color:var(--green); font-weight:800}
+.btn.ya::after{content:'✓ Visto'; margin-left:8px; background:var(--green); color:var(--home); border-radius:6px; padding:2px 7px; font-size:12.5px; font-weight:700}
 .btn:disabled{opacity:.4}
 .ap{display:flex; align-items:center; gap:12px; width:100%; text-align:left; border:1px solid var(--line); background:rgba(255,255,255,.03); border-radius:12px; padding:10px 12px; margin:0 0 6px; min-height:56px}
 .ap .q{flex:1; min-width:0}
@@ -61,6 +63,8 @@ summary{cursor:pointer; min-height:44px; display:flex; align-items:center; font-
 </style>
 </head>
 <body>
+<script src="nube.js"></script>
+<script src="cuenta.js"></script>
 <script src="nav.js" data-aqui="repertorio"></script>
 <main>
   <div id="vLista"></div>
@@ -98,7 +102,7 @@ const pausa = ms => new Promise(ok => setTimeout(ok, ms)), n1 = (n, a, b) => `${
 
 /* ───── Lo que se guarda: lo que domina, qué es fijo, cuál toca ahora y lo que añade él ───── */
 const E = Object.assign({ tarjetas: {}, grupos: {}, ahora: ['gambito-escoces', 'e5'], propias: [] }, lee(CLAVE, {}));
-const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} };
+const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) { return; } Cuenta.cambio(CLAVE); };
 let APS = [];
 function cargar() {
   APS = [];
@@ -157,7 +161,7 @@ const sansDe = pgn => pgn.replace(/^\s*\[[^\n]*\]\s*$/gm, ' ').replace(/\{[^}]*\
 async function mirarPartidas() {
   const mia = ++pedidas; comp = null;
   try {
-    const u = lee('arana.profesor.usuario', {}).chesscom || 'JRJ3333', ps = (await Partidas.lista({ ritmo, usuario: u })).slice(0, 400), gs = [];
+    const u = lee('arana.profesor.usuario', {}).chesscom || '', ps = (await Partidas.lista({ ritmo, usuario: u })).slice(0, 400), gs = [];
     for (let i = 0; i < ps.length; i += 50) { gs.push(...await Promise.all(ps.slice(i, i + 50).map(async p => ({ sans: sansDe(await Partidas.pgn(p.url)), lado: p.lado, puntos: Partidas.puntosDe(p) })))); if (mia !== pedidas) return; }
     comp = R.comparar(activas(), gs); porAp = comp.porAp;
   } catch (e) { comp = { n: 0, error: true }; }
@@ -174,7 +178,7 @@ function pintarMias() {
       ${v.length ? '<h3>Lo que te juegan y aún no está</h3>' + v.map(x => `<div class="sale">${x.antes.length ? esc(R.texto(x.antes)) + ' y ' : ''}<b>${esc(P.sanES(x.jugada))}</b> (${x.n} veces, ${x.pct} % de puntos)</div>`).join('') : ''}`;
     c.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => { const x = s[+b.dataset.s]; verLinea(x.donde.l, x.donde.i); }; });
   }
-  if ($('#ritmo')) { $('#ritmo').value = ritmo; $('#ritmo').onchange = e => { ritmo = e.target.value; try { localStorage.setItem(CLAVE + '.ritmo', JSON.stringify(ritmo)); } catch (x) {} mirarPartidas(); }; }
+  if ($('#ritmo')) { $('#ritmo').value = ritmo; $('#ritmo').onchange = e => { ritmo = e.target.value; try { localStorage.setItem(CLAVE + '.ritmo', JSON.stringify(ritmo)); Cuenta.cambio(CLAVE + '.ritmo'); } catch (x) {} mirarPartidas(); }; }
 }
 
 /* ───── Una apertura ───── */
@@ -191,16 +195,16 @@ function verAp(id) {
     ${a.mapa.map((f, i) => { const r = f.l.jugadas[f.i - 1], t = f.l.jugadas[f.i], e = R.estadoLinea(f.l, E.tarjetas); return `<button class="ap" data-m="${i}"><span class="pct" style="min-width:20px;text-align:left">${i + 1}</span><span class="q"><b>Si ${esc(R.texto([r.san], f.i - 1))}, tú ${esc(P.sanES(t.san))}</b><small>${esc(f.para)}${f.veces ? ` Te lo han jugado ${f.veces} veces.` : ''}</small></span><span class="pct${e.pct >= 100 ? ' ya' : ''}">${e.pct ? e.pct + ' %' : ''}</span></button>`; }).join('')}
     <div class="fila" style="margin-top:10px"><button class="btn vid" id="aRes">▶ Vídeo resumen</button><button class="btn sec" id="aEst">Practicar estas</button></div></section>
   <section class="card"><h2>Te sirve en otras situaciones</h2><ul>${a.otras.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
-  <section class="card"><h2>Todas las líneas</h2>${a.lineas.map((l, i) => { const e = R.estadoLinea(l, E.tarjetas); return `<button class="ap" data-l="${i}"><span class="q"><b>${esc(l.nombre)}</b><small>${esc(R.texto(l.jugadas.slice(0, 8).map(j => j.san)))}${l.jugadas.length > 8 ? '…' : ''}${!e.nueva && e.toca ? ' <span class="toca">· toca repasar</span>' : ''}</small></span><span class="pct${e.pct >= 100 ? ' ya' : ''}">${e.nueva && !e.pct ? 'nueva' : e.pct + ' %'}</span></button>`; }).join('')}</section>
+  <section class="card"><h2>Todas las líneas</h2>${a.lineas.map((l, i) => { const e = R.estadoLinea(l, E.tarjetas); return `<button class="ap" data-l="${i}"><span class="q"><b>${esc(l.nombre)}${Cuenta.estaVisto('rep:' + l.id) ? ' <span class="visto" role="img" aria-label="Vídeo visto">✓</span>' : ''}</b><small>${esc(R.texto(l.jugadas.slice(0, 8).map(j => j.san)))}${l.jugadas.length > 8 ? '…' : ''}${!e.nueva && e.toca ? ' <span class="toca">· toca repasar</span>' : ''}</small></span><span class="pct${e.pct >= 100 ? ' ya' : ''}">${e.nueva && !e.pct ? 'nueva' : e.pct + ' %'}</span></button>`; }).join('')}</section>
   <div class="fila">${cam && !act ? '<button class="btn sec" id="aUsar">Usarla ahora</button>' : ''}<button class="btn sec" id="aGrupo">${cam ? 'Pasar al fijo' : 'Pasar a «para ir cambiando»'}</button>${a.propia ? `<button class="btn sec" id="aBorrar">${borrar ? '¿Seguro? Borrar' : 'Borrar'}</button>` : ''}</div>`;
   $('#aVolver').onclick = verLista; $('#aPrac').onclick = () => practicar(R.porOrden(a));
   if ($('#aClase')) $('#aClase').onclick = () => { location.href = `clases.html?n=${a.clase}${PLAT ? '&plat=' + encodeURIComponent(PLAT) : ''}`; };
   if ($('#aUsar')) $('#aUsar').onclick = () => { E.ahora[a.color] = id; guarda(); comp = null; verAp(id); };
   $('#aGrupo').onclick = () => { E.grupos[id] = cam ? 'fijo' : 'cambiante'; guarda(); cargar(); comp = null; verAp(id); };
-  if ($('#aBorrar')) $('#aBorrar').onclick = () => { if (!borrar) { borrar = true; return verAp(id); } E.propias = E.propias.filter(x => x.id !== id); guarda(); cargar(); comp = null; verLista(); };
+  if ($('#aBorrar')) $('#aBorrar').onclick = () => { if (!borrar) { borrar = true; return verAp(id); } E.propias = E.propias.filter(x => x.id !== id); (E.borradas = E.borradas || []).push(id);   /* para que no vuelva desde otro aparato */ guarda(); cargar(); comp = null; verLista(); };
   if (a.mapa.length) {
     document.querySelectorAll('#vAp [data-m]').forEach(b => { b.onclick = () => { const f = a.mapa[+b.dataset.m]; verLinea(f.l, f.i + 1); }; });
-    $('#aRes').onclick = () => video(R.guionResumen(a)); $('#aEst').onclick = () => practicar([...new Set(a.mapa.map(f => f.l))]);
+    { const b = $('#aRes'), c = 'rep:' + a.id; b.onclick = () => video(R.guionResumen(a), c, b); ponerTic(b, c); } $('#aEst').onclick = () => practicar([...new Set(a.mapa.map(f => f.l))]);
   }
   document.querySelectorAll('#vAp [data-l]').forEach(b => { b.onclick = () => verLinea(a.lineas[+b.dataset.l]); });
 }
@@ -235,7 +239,7 @@ function verLinea(l, desde) {
     while (s === sola && mia === sesion && k < js.length) { await adel(); await pausa(900 + (js[k - 1].nota.length) * 55); }
     if (s === sola && mia === sesion) parar();
   };
-  $('#bEsta').onclick = () => practicar([l]); $('#bVid').onclick = () => video(R.guionLinea(a, l)); ir(desde || 0);
+  $('#bEsta').onclick = () => practicar([l]); { const b = $('#bVid'), c = 'rep:' + l.id; b.onclick = () => video(R.guionLinea(a, l), c, b); ponerTic(b, c); } ir(desde || 0);
 }
 /* Practicar: yo muevo por el rival y él contesta */
 async function practicar(ls) {
@@ -267,14 +271,17 @@ async function practicar(ls) {
     fallos += malas; if (!malas) limpias++; const ultima = q === ls.length - 1;
     decirTxt(`<span class="bien">${malas ? 'Línea terminada' : '¡Línea perfecta!'}</span> ${malas ? `Has dudado en ${n1(malas, 'jugada', 'jugadas')}: te la volveré a preguntar pronto.` : 'Te la volveré a preguntar en unos días.'}${ultima && ls.length > 1 ? `<br>${n1(limpias, 'línea', 'líneas')} sin fallos de ${ls.length}.` : ''}`);
     $('#tBot').innerHTML = `${ultima ? '<button class="btn" id="bFin">Terminar</button>' : '<button class="btn" id="bSig">Siguiente línea</button>'}<button class="btn sec" id="bRep">Repetir</button><button class="btn vid" id="bVid">▶ Vídeo 3D</button>`;
-    $('#bVid').onclick = () => video(R.guionLinea(a, l)); $('#bRep').onclick = () => { practicar([l, ...ls.slice(q + 1)]); };
+    { const b = $('#bVid'), c = 'rep:' + l.id; b.onclick = () => video(R.guionLinea(a, l), c, b); ponerTic(b, c); } $('#bRep').onclick = () => { practicar([l, ...ls.slice(q + 1)]); };
     if (ultima) { $('#bFin').onclick = () => vuelve(); return; }
     await new Promise(ok => { $('#bSig').onclick = ok; }); if (!vivo()) return;
   }
 }
 
 /* ───── Los vídeos en 3D (de una línea o el resumen), en el reproductor del profesor (visor.js) ───── */
-const video = guion => Visor.abrir({ titulo: guion.nombre || guion.titulo, guion: () => guion });
+const video = (guion, clave, boton) => Visor.abrir({ titulo: guion.nombre || guion.titulo, guion: () => guion, clave, alCerrar: () => ponerTic(boton, clave) });
+const ponerTic = (b, clave) => { if (b) b.classList.toggle('ya', Cuenta.estaVisto(clave)); };   // el tic verde de los vídeos vistos
+// practicado en otro aparato: se juntan sus tarjetas con las de aquí, sin tocar lo que esté haciendo
+addEventListener('progreso', () => { Object.assign(E, lee(CLAVE, {})); cargar(); if (!$('#vLista').hidden) verLista(); });
 
 cargar(); if (Q.get('ap') && ap(Q.get('ap'))) verAp(Q.get('ap')); else verLista();
 setTimeout(() => Visor.preparar(), 1000);

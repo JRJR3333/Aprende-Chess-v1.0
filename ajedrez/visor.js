@@ -2,7 +2,7 @@
    yo quiera»). A pantalla completa, con barra para moverse, pausa, escenas, voz y «Guardar». No descarga ningún vídeo por su cuenta.
      Visor.abrir({ titulo, json: 'clases/04.json', audio: 'clases/04.m4a' })    un vídeo publicado
      Visor.abrir({ titulo, guion: () => guion })                                uno hecho aquí (formato de clases/tres/guion.js)
-   Opcional: nombre (del archivo al guardar) · alAcabar() · alCerrar(visto 0..1) · fallo(error): si este aparato no puede; si no está, lo dice.
+   Opcional: clave (con qué nombre se apunta como visto, cuenta.js) · nombre (del archivo al guardar) · alAcabar() · alCerrar(visto 0..1) · fallo(error): si este aparato no puede; si no está, lo dice.
    Hay que llamarlo dentro de un toque: Safari solo deja sonar así. Los dos primeros parámetros son rutas desde la página.
    La página carga: motor.js, voz/voz.js, clases/tres/guion.js, sonido.js, reproductor.js y visor.js (para solo publicados, basta con
    guion.js, sonido.js, reproductor.js y visor.js; las clases planas 1 y 2 necesitan además piezas.js y clases/dibujo.js).
@@ -59,7 +59,7 @@ function avisa(que) {
   if (que === 'pinta') { visto = Math.max(visto, e.t / e.total); if (!tocando) { U.barra.max = e.total; U.barra.value = e.t; U.t.textContent = reloj(e.t); } const d = (e.completo ? '' : '~') + reloj(e.total); if (U.dur.textContent !== d) U.dur.textContent = d; return; }
   if (que === 'espera') decir('Un momento…'); else if (que === 'sigue') decir('');
   const fin = que === 'fin'; if (fin || que === 'pausa' || que === 'sigue') { const p = e.parado; U.play.innerHTML = fin ? IC.otra : p ? IC.play : IC.pausa; U.play.setAttribute('aria-label', fin ? 'Ver otra vez' : p ? 'Seguir' : 'Pausa'); despierta(!p); }
-  if (fin && !grabando && o && o.alAcabar) o.alAcabar();
+  if (fin && !grabando && o) { if (o.clave && root.Cuenta) root.Cuenta.visto(o.clave); if (o.alAcabar) o.alAcabar(); }
 }
 async function despierta(si) {   // la pantalla no se apaga mientras se ve
   try { if (si && !vigila && navigator.wakeLock) { vigila = await navigator.wakeLock.request('screen'); vigila.addEventListener('release', () => { vigila = null; }); } else if (!si && vigila) { vigila.release(); vigila = null; } } catch (e) {}
@@ -98,7 +98,7 @@ async function abrir(opc) {
   }
 }
 function lienzo(w, h) { if (U.lienzo.width !== w) { U.lienzo.width = w; U.lienzo.height = h; } }
-function cerrar() { ped++; const q = o, v = visto; o = null; grabando = false; R.cerrar(); U.audio.removeAttribute('src'); despierta(false); U.d.hidden = true; document.documentElement.style.overflow = ''; if (q && q.alCerrar) q.alCerrar(v); }
+function cerrar() { ped++; const q = o, v = visto; o = null; grabando = false; R.cerrar(); U.audio.removeAttribute('src'); despierta(false); U.d.hidden = true; document.documentElement.style.overflow = ''; if (q && q.clave && v > .8 && root.Cuenta) root.Cuenta.visto(q.clave); if (q && q.alCerrar) q.alCerrar(v); }
 /* Guardar: solo si él lo pide. Se graba mientras se reproduce, así que tarda lo que dura */
 async function guardar() {
   if (!R.estado() || grabando) return; const mio = ped; grabando = true; mandos(false); U.baja.setAttribute('aria-label', 'Guardando…'); aviso('Guardando el vídeo: tarda lo que dura.'); setTimeout(() => { if (mio === ped && grabando) decir(''); }, 3500);

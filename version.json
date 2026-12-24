@@ -1,5 +1,5 @@
 {
- "version": "1.1.0",
- "date": "2026-12-23",
- "notes": ["Toda la teoría explicada con calma: 29 vídeos nuevos, de 2 a 6 minutos, con el error típico, la idea buena y cómo usarla en su partida.", "Primera versión del profesor de ajedrez como producto propio, separado de Araña."]
+ "version": "1.2.0",
+ "date": "2026-12-24",
+ "notes": ["Ya puede tener su cuenta: cada una guarda sus partidas analizadas, sus ejercicios y sus vídeos vistos, con su tic verde.", "Toda la teoría explicada con calma: 29 vídeos nuevos, de 2 a 6 minutos, con el error típico, la idea buena y cómo usarla en su partida.", "Primera versión del profesor de ajedrez como producto propio, separado de Araña."]
 }

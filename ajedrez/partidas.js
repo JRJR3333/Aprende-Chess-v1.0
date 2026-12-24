@@ -98,17 +98,34 @@ async function ultima(usuario) { const e = await pedir('estado', 'get', 'sync:' 
 /* De la más nueva a la más vieja. { desde: segundos, ritmo: 'rapid', usuario } — todo es opcional */
 async function lista({ desde = 0, ritmo = '', usuario = '' } = {}) {
   const u = norma(usuario);
-  return (await pedir('partidas', 'getAll')).filter(p => p.fin >= desde && (!ritmo || p.ritmo === ritmo) && (!u || p.usuario === u)).sort((a, b) => b.fin - a.fin);
+  // una partida entre dos personas que usan este aparato es de las dos (1.2.0): el lado es el de quien mira
+  return (await pedir('partidas', 'getAll')).filter(p => p.fin >= desde && (!ritmo || p.ritmo === ritmo) && (!u || p.usuario === u || norma(p.blancas) === u || norma(p.negras) === u))
+    .map(p => !u || p.usuario === u ? p : Object.assign({}, p, { usuario: u, lado: norma(p.blancas) === u ? 0 : 1 })).sort((a, b) => b.fin - a.fin);
 }
 async function pgn(url) { const r = await pedir('pgn', 'get', url); return r ? r.pgn : ''; }
-const analisis = () => pedir('analisis', 'getAll');
+/* Los análisis son de cada cuenta (1.2.0, cuenta.js). Los de antes no dicen de quién son: son de Cuenta.viejas(). Su clave en el almacén
+   lleva la cuenta detrás («…@cuenta»); fuera de aquí se ve siempre la de siempre */
+const quien = () => root.Cuenta ? root.Cuenta.activa() : 'invitado', duenno = e => e.cuenta || (root.Cuenta ? root.Cuenta.viejas() : 'invitado');
+const limpia = e => { const x = Object.assign({}, e, { id: e.base || e.id }); delete x.base; delete x.cuenta; return x; };
+const marca = (e, c) => c === 'invitado' && duenno({}) === c ? e : Object.assign({}, e, { id: e.id + '@' + c, base: e.id, cuenta: c });
+async function analisis() {
+  const yo = quien(), m = new Map(); for (const e of await pedir('analisis', 'getAll')) if (duenno(e) === yo) { const x = limpia(e), y = m.get(x.id); if (!y || (x.fecha || 0) >= (y.fecha || 0)) m.set(x.id, x); }
+  return [...m.values()];
+}
+async function porTramo(tramoDe) { const r = {}; for (const e of await analisis()) { const k = tramoDe(e); (r[k] || (r[k] = {}))[e.id] = e; } return r; }
+const recibirAnalisis = (es, cuenta) => poner({ analisis: es.map(e => marca(e, cuenta)) });
+const pasarAnalisis = async (de, a) => poner({ analisis: (await pedir('analisis', 'getAll')).filter(e => duenno(e) === de).map(e => Object.assign({}, e, { base: e.base || e.id, cuenta: a })) });
+async function borrarAnalisis(cuenta) {
+  const ids = (await pedir('analisis', 'getAll')).filter(e => duenno(e) === cuenta).map(e => e.id), d = await abrir(); if (!d) { ids.forEach(i => mem.analisis.delete(i)); return; }
+  await new Promise((ok, no) => { const t = d.transaction('analisis', 'readwrite'); ids.forEach(i => t.objectStore('analisis').delete(i)); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); });
+}
 /* El análisis entero de una partida abierta (0.70.0): al volver a ella, sus errores y vídeos salen al momento. Se guardan los 40 últimos */
 async function guardarEntero(id, an) {
   const ix = (await pedir('estado', 'get', 'enteros')) || { k: 'enteros', ids: [] }, sobra = ix.ids.filter(x => x !== id); ix.ids = [id, ...sobra].slice(0, 40);
   await poner({ estado: [{ k: 'entero:' + id, an }, ix, ...sobra.slice(39).map(x => ({ k: 'entero:' + x }))] });
 }
 const entero = async id => { const r = await pedir('estado', 'get', 'entero:' + id); return r && r.an || null; };
-const guardarAnalisis = es => poner({ analisis: [].concat(es) });
+const guardarAnalisis = async es => { es = [].concat(es); await poner({ analisis: es.map(e => marca(e, quien())) }); if (root.Cuenta) root.Cuenta.cambioAnalisis(es); };
 
 /* ───── Cómo le va: en total, con cada color y con cada apertura (sin Stockfish, al momento) ───── */
 const puntosDe = p => p.res === '1/2-1/2' ? .5 : (p.res === '1-0') === (p.lado === 0) ? 1 : 0;
@@ -128,6 +145,6 @@ function resumen(ps) {
   return r;
 }
 
-const API = { PERIODOS, desdeDe, sincronizar, alDia, ultima, lista, pgn, analisis, guardarAnalisis, guardarEntero, entero, resumen, familia, nombreAp, puntosDe, deChessCom, Freno };
+const API = { PERIODOS, desdeDe, sincronizar, alDia, ultima, lista, pgn, analisis, guardarAnalisis, porTramo, recibirAnalisis, pasarAnalisis, borrarAnalisis, guardarEntero, entero, resumen, familia, nombreAp, puntosDe, deChessCom, Freno };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Partidas = API;
 })(typeof self !== 'undefined' ? self : this);

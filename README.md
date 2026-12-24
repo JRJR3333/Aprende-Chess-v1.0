@@ -5,6 +5,7 @@ Revisa las partidas de chess.com, explica cada fallo y enseña con vídeos en 3D
 - **Partidas**: trae las partidas, las analiza con Stockfish y hace un vídeo con los errores.
 - **Clases**: vídeos largos sobre aperturas, táctica y fallos de sus partidas.
 - **Teoría**: 31 temas con vídeo, paso a paso y ejercicios.
+- **Cuentas**: con correo, el avance se guarda en la nube y sigue en cualquier aparato (`nube/LEEME.md`).
 - **Repertorio**: 13 aperturas para repasar, comparadas con sus partidas.
 
 ## Abrirlo en el ordenador

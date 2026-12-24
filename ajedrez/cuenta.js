@@ -1,0 +1,238 @@
+/* La cuenta y el avance (1.2.0, lo pidió Juan): entrar con correo o con el usuario de chess.com, y que cada cuenta tenga su avance.
+   Va antes que nav.js en cada página: las páginas leen localStorage al abrirse, y aquí ya está puesto el de la cuenta activa.
+   - Las claves de siempre (arana.profesor.clases, .teoria…) son SIEMPRE las de la cuenta activa. Al cambiar de cuenta, las de la que
+     sale se guardan en «arana.profesor.guardado:<id>» y vuelven cuando entra otra vez. No se cambian esos nombres.
+   - Cuentas: «invitado» (sin cuenta), «cc:<usuario>» (solo chess.com: no hay contraseña, así que se queda en este aparato) y las de
+     correo (su id de Firebase), que se guardan también en la nube (nube.js) y se unen con lo de los demás aparatos.
+   - Al unir no gana el último: se suman los vídeos, los ejercicios y las tarjetas de los dos lados (fundir).
+   Las páginas avisan con Cuenta.cambio(clave) al guardar, y escuchan el evento «progreso» por si llega algo de otro aparato.
+   Funciona en el navegador (self.Cuenta) y en Node (solo fundir y tramoDe). */
+(function (root) {
+'use strict';
+const PRE = 'arana.profesor.', REG = PRE + 'cuenta', SES = PRE + 'sesion', FOTO = PRE + 'guardado:', SINC = PRE + 'sinc:';
+const NUBE_CLAVES = ['usuario', 'fuente', 'prof', 'periodo', 'ritmo', 'stats', 'clases', 'teoria', 'teoria.grupo', 'repertorio', 'repertorio.ritmo', 'vistos'];
+const DE_CUENTA = [...NUBE_CLAVES, 'historial'];   // historial: los análisis de antes de la 0.66.0, no se sube tal cual
+
+/* ───── Unir dos avances: { v: { clave: valor }, t: { clave: cuándo se cambió } } ───── */
+const DIAS = [0, 1, 3, 7, 16, 35], practicada = c => c.t - DIAS[c.c] * 864e5;   // cuándo se practicó una tarjeta (repertorio/entreno.js)
+const union = (a, b) => [...new Set([...(a || []), ...(b || [])])].sort((x, y) => x - y);
+const UNIR = {
+  clases: union,
+  vistos: (a, b) => { const r = Object.assign({}, b, a); for (const k in b) if (a[k]) r[k] = Math.min(a[k], b[k]); return r; },
+  teoria: (a, b) => { const r = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[k] || {}, y = b[k] || {}; r[k] = { visto: x.visto || y.visto ? 1 : 0, ok: union(x.ok, y.ok) }; } return r; },
+  repertorio: (a, b, nuevo) => {   // nuevo: el de los dos que se cambió más tarde
+    const r = Object.assign({}, a, b, nuevo), ta = a.tarjetas || {}, tb = b.tarjetas || {}; r.tarjetas = Object.assign({}, ta);
+    for (const k in tb) if (!ta[k] || practicada(tb[k]) > practicada(ta[k])) r.tarjetas[k] = tb[k];
+    r.borradas = [...new Set([...(a.borradas || []), ...(b.borradas || [])])];
+    const pr = new Map(); for (const x of [...(a.propias || []), ...(b.propias || [])]) { const y = pr.get(x.id); if (!r.borradas.includes(x.id) && (!y || x.lineas.length > y.lineas.length)) pr.set(x.id, x); }
+    r.propias = [...pr.values()].sort((x, y) => x.id < y.id ? -1 : 1); return r;
+  }
+};
+function fundir(a, b) {
+  const v = {}, t = {};
+  for (const k of NUBE_CLAVES) {
+    const x = a.v[k], y = b.v[k], tx = (a.t || {})[k] || 0, ty = (b.t || {})[k] || 0; if (x == null && y == null) continue;
+    t[k] = Math.max(tx, ty); const nuevo = x == null ? y : y == null ? x : ty > tx ? y : x;
+    v[k] = x == null || y == null || !UNIR[k] ? nuevo : UNIR[k](x, y, nuevo);
+  }
+  return { v, t };
+}
+/* Texto igual para datos iguales, sin que importe el orden de las claves */
+const firme = o => JSON.stringify(o, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort((p, q) => p[0] < q[0] ? -1 : 1)) : x);
+/* Los análisis se suben por tramos de diez días de cuando se jugó la partida (un documento no puede pasar de 1 MB) */
+function tramoDe(e) { const d = new Date((e.jugada || (e.fecha || 0) / 1000) * 1000); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${Math.min(2, Math.floor((d.getUTCDate() - 1) / 10))}`; }
+
+if (typeof module !== 'undefined' && module.exports) { module.exports = { fundir, tramoDe, firme }; return; }
+
+/* ───── Este aparato ───── */
+const LS = root.localStorage;
+const lee = (k, d) => { try { const v = LS.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const pon = (k, v) => { LS.setItem(k, JSON.stringify(v)); };
+const quita = k => { try { LS.removeItem(k); } catch (e) {} };
+const hay = () => DE_CUENTA.some(k => k !== 'usuario' && k !== 'fuente' && lee(PRE + k, null) != null);
+let reg = lee(REG, null);
+if (!reg) {
+  // la primera vez: lo que ya hubiera en este aparato (de antes de las cuentas) sigue igual, sin cuenta
+  reg = { activa: 'invitado', viejas: 'invitado', perfiles: {} };
+  if (hay()) { const us = lee(PRE + 'usuario', {}); if (!us.chesscom) { us.chesscom = 'JRJ3333'; try { pon(PRE + 'usuario', us); } catch (e) {} } }   // antes, sin escribir nada, era el de Juan
+  if (hay() || lee(PRE + 'usuario', null)) reg.empezado = 1;
+  try { pon(REG, reg); } catch (e) {}
+}
+const guardaReg = () => pon(REG, reg);
+const activa = () => reg.activa, perfil = id => reg.perfiles[id || reg.activa] || null, enNube = () => (perfil() || {}).tipo === 'nube';
+const configurada = () => !!(root.NUBE && root.NUBE.proyecto && root.NUBE.clave);
+const sincDe = id => Object.assign({ t: {}, tramos: {}, sucios: [], todo: 0 }, lee(SINC + id, {}));
+function foto() { const f = {}; for (const k of DE_CUENTA) { const v = LS.getItem(PRE + k); if (v != null) f[k] = v; } return f; }
+function revelar(f) { for (const k of DE_CUENTA) if (f[k] != null) LS.setItem(PRE + k, f[k]); else LS.removeItem(PRE + k); }
+/* Deja puesta otra cuenta. Primero se guarda la que sale: si no cabe, da error y no se toca nada */
+function poner(id, p) {
+  if (id !== reg.activa) { pon(FOTO + reg.activa, foto()); revelar(lee(FOTO + id, {})); reg.activa = id; quita(FOTO + id); }
+  if (p) reg.perfiles[id] = Object.assign({}, reg.perfiles[id], p);
+  reg.empezado = 1; guardaReg();
+}
+const local = id => ({ v: Object.fromEntries(NUBE_CLAVES.map(k => [k, lee(PRE + k, null)]).filter(x => x[1] != null)), t: sincDe(id || reg.activa).t });
+function escribir(d) { for (const k in d.v) pon(PRE + k, d.v[k]); const s = sincDe(reg.activa); s.t = d.t; pon(SINC + reg.activa, s); }
+const avisar = que => root.dispatchEvent(new CustomEvent(que));
+
+function cambio(clave) {   // la página acaba de guardar esa clave
+  const k = String(clave).replace(PRE, ''); if (!NUBE_CLAVES.includes(k)) return;
+  try { const s = sincDe(reg.activa); s.t[k] = Date.now(); pon(SINC + reg.activa, s); } catch (e) {}
+  pronto(1500);
+}
+function cambioAnalisis(es) {
+  if (!enNube()) return; const s = sincDe(reg.activa); s.sucios = [...new Set([...s.sucios, ...es.map(tramoDe)])]; try { pon(SINC + reg.activa, s); } catch (e) {}
+  pronto(20000);   // analizando muchas seguidas, se suben juntas
+}
+/* Vídeos vistos (el tic verde). Las clases y la teoría llevan además su propia cuenta */
+const vistos = () => lee(PRE + 'vistos', {});
+function visto(clave) { if (clave === undefined) return vistos(); const v = vistos(); if (v[clave]) return; v[clave] = Date.now(); try { pon(PRE + 'vistos', v); } catch (e) {} cambio('vistos'); }
+const estaVisto = clave => !!vistos()[clave];
+
+/* ───── Firebase, por su API ───── */
+class Fallo extends Error { constructor(txt, cod) { super(txt); this.cod = cod; } }
+const TXT = { EMAIL_EXISTS: 'Ya hay una cuenta con ese correo. Pulse «Entrar».', INVALID_LOGIN_CREDENTIALS: 'El correo o la contraseña no son correctos.', INVALID_PASSWORD: 'El correo o la contraseña no son correctos.', EMAIL_NOT_FOUND: 'El correo o la contraseña no son correctos.',
+  INVALID_EMAIL: 'Ese correo no está bien escrito.', MISSING_EMAIL: 'Escriba su correo.', MISSING_PASSWORD: 'Escriba su contraseña.', WEAK_PASSWORD: 'La contraseña necesita al menos 6 caracteres.', PASSWORD_DOES_NOT_MEET_REQUIREMENTS: 'Esa contraseña es demasiado sencilla. Pruebe con una más larga.',
+  TOO_MANY_ATTEMPTS_TRY_LATER: 'Demasiados intentos. Espere unos minutos.', USER_DISABLED: 'Esa cuenta está desactivada.', OPERATION_NOT_ALLOWED: 'Las cuentas con correo aún no están activadas.' };
+async function pide(url, opc) {
+  let r; try { r = await fetch(url, opc); } catch (e) { throw new Fallo('No hay conexión. Inténtelo de nuevo con internet.', 'red'); }
+  const j = await r.json().catch(() => ({})); if (r.ok) return j;
+  const er = (Array.isArray(j) ? j[0] : j).error || {}, cod = String(er.status && !/^[A-Z_]+( :|$)/.test(er.message || '') ? er.status : er.message || r.status).split(' ')[0];
+  throw new Fallo(TXT[cod] || `El servidor de las cuentas no contesta bien (${cod}).`, cod);
+}
+const json = (o, mas) => ({ method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, mas), body: JSON.stringify(o) });
+const auth = (que, o) => pide(`https://identitytoolkit.googleapis.com/v1/accounts:${que}?key=${root.NUBE.clave}`, json(o, { 'X-Firebase-Locale': 'es' }));
+const guardaSesion = (uid, idt, rt, seg) => { const s = lee(SES, {}); s[uid] = { idt, rt, exp: Date.now() + (+seg - 120) * 1000 }; pon(SES, s); };
+const quitaSesion = uid => { const s = lee(SES, {}); delete s[uid]; pon(SES, s); };
+async function ficha(uid) {   // el permiso, renovado si ha caducado
+  const s = lee(SES, {})[uid]; if (!s) throw new Fallo('Vuelva a entrar en su cuenta.', 'sesion'); if (s.exp > Date.now()) return s.idt;
+  try {
+    const r = await pide(`https://securetoken.googleapis.com/v1/token?key=${root.NUBE.clave}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: s.rt }) });
+    if (lee(SES, {})[uid]) guardaSesion(uid, r.id_token, r.refresh_token, r.expires_in); return r.id_token;
+  } catch (e) { if (/TOKEN_EXPIRED|USER_|INVALID_REFRESH|INVALID_GRANT/.test(e.cod)) { quitaSesion(uid); throw new Fallo('Vuelva a entrar en su cuenta.', 'sesion'); } throw e; }
+}
+const RUTA = () => `projects/${root.NUBE.proyecto}/databases/(default)/documents`, docu = (uid, tramo) => `${RUTA()}/usuarios/${uid}${tramo ? '/analisis/' + tramo : ''}`;
+const fs = async (uid, cola, o) => { const h = { Authorization: 'Bearer ' + await ficha(uid) }, u = `https://firestore.googleapis.com/v1/${RUTA()}${cola}`; return pide(u, o ? json(o, h) : { headers: h, cache: 'no-store' }); };
+async function traerDocs(uid, nombres) {   // → Map nombre → { datos, vez }
+  const m = new Map();
+  for (let i = 0; i < nombres.length; i += 100) for (const x of await fs(uid, ':batchGet', { documents: nombres.slice(i, i + 100) })) if (x.found) { let d = {}; try { d = JSON.parse(x.found.fields.datos.stringValue); } catch (e) {} m.set(x.found.name, { datos: d, vez: x.found.updateTime }); }
+  return m;
+}
+const poneDoc = (name, datos, vez) => Object.assign({ update: { name, fields: { datos: { stringValue: JSON.stringify(datos) } } } }, vez === undefined ? {} : { currentDocument: vez ? { updateTime: vez } : { exists: false } });
+
+/* ───── Sincronizar: traer, unir y subir lo que falte ───── */
+let reloj = 0, enMarcha = null, otra = false, estado = '';   // estado: '' | 'subiendo' | 'bien' | 'red' | 'sesion' | 'fallo'
+const ponEstado = e => { if (estado !== e) { estado = e; avisar('cuenta-estado'); } };
+function pronto(ms) { if (!enNube() || !configurada()) return; clearTimeout(reloj); reloj = setTimeout(() => sincronizar().catch(() => {}), ms); }
+function sincronizar() {
+  if (!enNube() || !configurada()) return Promise.resolve(false);
+  if (enMarcha) { otra = true; return enMarcha; }
+  clearTimeout(reloj); ponEstado('subiendo');
+  enMarcha = (async () => {
+    try { do { otra = false; await unaVuelta(reg.activa); } while (otra); ponEstado('bien'); return true; }
+    catch (e) { ponEstado(e.cod === 'red' || e.cod === 'sesion' ? e.cod : 'fallo'); throw e; }
+    finally { enMarcha = null; }
+  })();
+  return enMarcha;
+}
+async function unaVuelta(uid) {
+  const sigue = () => reg.activa === uid && (lee(REG, reg).activa === uid);   // otra pestaña puede haber cambiado de cuenta
+  const P = root.Partidas;   // los análisis, solo en las páginas que cargan partidas.js
+  for (let intento = 0; intento < 5; intento++) {
+    const d = (await traerDocs(uid, [docu(uid)])).get(docu(uid)); if (!sigue()) return;
+    const nube = Object.assign({ v: {}, t: {}, tramos: {} }, d && d.datos), mio = local(uid), junto = fundir(mio, nube);
+    if (firme(junto) !== firme(mio)) { escribir(junto); if (firme(junto.v) !== firme(mio.v)) avisar('progreso'); }
+    const tramos = Object.assign({}, nube.tramos), escribe = []; let subidos = [];
+    if (P) {
+      const s = sincDe(uid), todos = P.porTramo && await P.porTramo(tramoDe), bajar = Object.keys(tramos).filter(k => tramos[k] !== s.tramos[k]);
+      const suben = new Set([...s.sucios, ...(s.todo ? Object.keys(todos) : [])].filter(k => todos[k])), pedir = [...new Set([...bajar, ...[...suben].filter(k => tramos[k])])];
+      const ds = pedir.length ? await traerDocs(uid, pedir.map(k => docu(uid, k))) : new Map(); if (!sigue()) return;
+      const nuevos = [], une = {};
+      for (const k of new Set([...pedir, ...suben])) {
+        const r = Object.assign({}, (ds.get(docu(uid, k)) || { datos: {} }).datos);
+        const m = todos[k] || {}; for (const id in r) if (!m[id] || (r[id].fecha || 0) > (m[id].fecha || 0)) nuevos.push(r[id]);
+        for (const id in m) if (!r[id] || (m[id].fecha || 0) > (r[id].fecha || 0)) { r[id] = m[id]; suben.add(k); }
+        une[k] = r;
+      }
+      if (nuevos.length) { await P.recibirAnalisis(nuevos, uid); if (!sigue()) return; avisar('progreso'); }
+      { const s2 = sincDe(uid); for (const k of bajar) if (!suben.has(k)) s2.tramos[k] = tramos[k]; pon(SINC + uid, s2); }
+      subidos = [...suben].slice(0, 20); if (suben.size > 20) otra = true;   // el resto, en la siguiente vuelta
+      for (const k of subidos) { tramos[k] = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); escribe.push(poneDoc(docu(uid, k), une[k])); }
+      if (s.todo && suben.size > 20) { const s2 = sincDe(uid); s2.sucios = [...suben]; s2.todo = 0; pon(SINC + uid, s2); }
+    }
+    const sale = Object.assign({}, junto, { tramos });
+    if (escribe.length || !d || firme(sale) !== firme(nube)) {
+      // va todo junto, y solo si nadie ha escrito entre medias; si no, se vuelve a empezar
+      try { await fs(uid, ':commit', { writes: [poneDoc(docu(uid), sale, d ? d.vez : null), ...escribe] }); }
+      catch (e) { if (/FAILED_PRECONDITION|ABORTED|ALREADY_EXISTS|^409$/.test(e.cod)) { await new Promise(ok => setTimeout(ok, 200 + Math.random() * 600)); continue; } throw e; }
+      if (!sigue()) return;
+    }
+    if (P) { const s = sincDe(uid); for (const k of subidos) s.tramos[k] = tramos[k]; s.sucios = s.sucios.filter(k => !subidos.includes(k)); if (!otra) s.todo = 0; pon(SINC + uid, s); }
+    return;
+  }
+  throw new Fallo('No he podido guardar en la nube. Lo intentaré otra vez.', 'ocupado');
+}
+
+/* ───── Entrar, registrarse y salir ───── */
+/* Se lleva a la cuenta que entra lo que hay en la que está puesta (si no es de correo) */
+async function pasar(id, p, llevar) {
+  const de = reg.activa, mio = local(), lleva = llevar && !enNube() && de !== id;
+  poner(id, p);
+  if (lleva) {
+    escribir(fundir(local(), mio)); if (root.Partidas) await root.Partidas.pasarAnalisis(de, id);
+    if (reg.viejas === de) reg.viejas = id; quita(FOTO + de); quita(SINC + de); delete reg.perfiles[de]; guardaReg();
+  }
+  const s = sincDe(id); if (enNube()) { s.todo = 1; pon(SINC + id, s); }
+}
+/* El usuario de chess.com tal como lo escribe chess.com. Error si no existe; sin conexión se da por bueno */
+async function mirarChess(u) {
+  u = String(u || '').trim().replace(/^@/, ''); if (!u) return '';
+  if (!/^[\w-]{2,40}$/.test(u)) throw new Fallo('Ese usuario de chess.com no está bien escrito.', 'usuario');
+  let r; try { r = await fetch('https://api.chess.com/pub/player/' + encodeURIComponent(u.toLowerCase())); } catch (e) { return u; }
+  if (r.status === 404) throw new Fallo(`chess.com no conoce a «${u}». Mire cómo está escrito.`, 'usuario'); if (!r.ok) return u;
+  const j = await r.json().catch(() => ({})); return String(j.url || '').split('/').pop() || u;
+}
+const usuario = () => lee(PRE + 'usuario', {}).chesscom || '';
+function ponUsuario(u) { const us = lee(PRE + 'usuario', {}); us.chesscom = u; pon(PRE + 'usuario', us); pon(PRE + 'fuente', 'chesscom'); quita(PRE + 'stats'); cambio('usuario'); cambio('fuente'); if (perfil() && perfil().tipo === 'local') { perfil().nombre = u; guardaReg(); } }
+const deNube = correo => ({ tipo: 'nube', correo, nombre: correo.split('@')[0] });
+async function registrar({ correo, clave, chess, llevar }) {
+  const u = await mirarChess(chess), r = await auth('signUp', { email: correo, password: clave, returnSecureToken: true });
+  guardaSesion(r.localId, r.idToken, r.refreshToken, r.expiresIn); await pasar(r.localId, deNube(correo), llevar); if (u && u !== usuario()) ponUsuario(u);
+  auth('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: r.idToken }).catch(() => {});
+  await sincronizar().catch(() => {});   // la cuenta ya existe: si falla, se sube luego
+}
+async function entrar({ correo, clave, llevar }) {
+  const r = await auth('signInWithPassword', { email: correo, password: clave, returnSecureToken: true });
+  guardaSesion(r.localId, r.idToken, r.refreshToken, r.expiresIn); await pasar(r.localId, deNube(r.email || correo), llevar);
+  await sincronizar().catch(() => {});
+}
+async function entrarLocal(u, llevar) { u = await mirarChess(u); if (!u) throw new Fallo('Escriba su usuario de chess.com.', 'usuario'); await pasar('cc:' + u.toLowerCase(), { tipo: 'local', nombre: u }, llevar); if (usuario() !== u) ponUsuario(u); }
+/* Antes de salir se sube lo último. Lo de esta cuenta queda guardado aquí por si no había conexión */
+async function salir() {
+  const id = reg.activa; if (id === 'invitado') return;
+  if (enNube()) { await Promise.race([sincronizar().catch(() => {}), new Promise(ok => setTimeout(ok, 6000))]); quitaSesion(id); }
+  poner('invitado'); estado = '';
+}
+const olvidada = correo => auth('sendOobCode', { requestType: 'PASSWORD_RESET', email: correo });
+async function borrarCuenta(clave) {   // la nube y este aparato
+  const id = reg.activa; if (!enNube()) return; const r = await auth('signInWithPassword', { email: perfil().correo, password: clave, returnSecureToken: true });
+  if (r.localId !== id) throw new Fallo('El correo o la contraseña no son correctos.', 'INVALID_PASSWORD'); guardaSesion(id, r.idToken, r.refreshToken, r.expiresIn);
+  clearTimeout(reloj); if (enMarcha) await enMarcha.catch(() => {}); clearTimeout(reloj);
+  for (;;) {
+    const l = (await fs(id, `/usuarios/${id}/analisis?pageSize=300&mask.fieldPaths=nada`)).documents || []; if (!l.length) break;
+    await fs(id, ':commit', { writes: l.map(d => ({ delete: d.name })) });
+  }
+  await fs(id, ':commit', { writes: [{ delete: docu(id) }] }); await auth('delete', { idToken: r.idToken });
+  quitaSesion(id); poner('invitado'); quita(FOTO + id); quita(SINC + id); delete reg.perfiles[id]; guardaReg(); estado = '';
+  if (root.Partidas) await root.Partidas.borrarAnalisis(id).catch(() => {});
+}
+/* Las cuentas que hay en este aparato, sin la que está puesta */
+const otras = () => Object.entries(reg.perfiles).filter(([id]) => id !== reg.activa).map(([id, p]) => Object.assign({ id }, p));
+const cambiarA = id => { if (reg.perfiles[id] && reg.perfiles[id].tipo === 'local') poner(id); };
+function seguirSin() { reg.empezado = 1; guardaReg(); }
+
+root.addEventListener('storage', e => { if (e.key === REG && e.newValue && JSON.parse(e.newValue).activa !== reg.activa) location.reload(); });   // cambió de cuenta en otra pestaña
+root.addEventListener('online', () => pronto(500));
+document.addEventListener('visibilitychange', () => { if (enNube()) sincronizar().catch(() => {}); });   // al salir sube lo último; al volver trae lo de otro aparato
+root.addEventListener('load', () => pronto(100));
+root.Cuenta = { activa, perfil, viejas: () => reg.viejas, empezado: () => !!reg.empezado, configurada, enNube, hayAvance: hay, cambio, cambioAnalisis, visto, estaVisto, usuario, ponUsuario, mirarChess, registrar, entrar, entrarLocal, salir, olvidada, borrarCuenta, otras, cambiarA, seguirSin, sincronizar, estado: () => estado };
+})(typeof self !== 'undefined' ? self : this);
