@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a14">
+<title>Su cuenta · Profesor de ajedrez</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+/* La bienvenida y la cuenta (1.2.0). Lo que hace está en cuenta.js; aquí solo la pantalla. */
+:root{--home:#090a14; --pink:#ff4fa3; --green:#3dff99; --cyan:#5ee8ff; --red:#ff8095; --ink:#fff; --muted:rgba(235,235,245,.68); --line:rgba(94,232,255,.22); --card:rgba(16,20,33,.94)}
+*{box-sizing:border-box}
+html,body{margin:0; min-height:100%; background:var(--home); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif; font-size:16px; -webkit-tap-highlight-color:transparent}
+button,input{font:inherit; color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan); outline-offset:2px}
+[hidden]{display:none!important}
+main{max-width:520px; margin:0 auto; padding:16px 12px calc(env(safe-area-inset-bottom,0px) + 40px)}
+h1{font-size:26px; line-height:1.2; margin:12px 4px 6px}
+h2{font-size:18px; margin:0 0 8px}
+p{line-height:1.45; margin:6px 0}
+.nota{color:var(--muted); font-size:15px}
+.intro{margin:0 4px 16px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin:0 0 12px}
+.modos{display:grid; grid-template-columns:1fr 1fr; gap:4px; background:rgba(255,255,255,.06); border-radius:12px; padding:4px; margin:0 0 14px}
+.modos button{border:0; background:none; border-radius:9px; min-height:44px}
+.modos button[aria-pressed=true]{background:var(--cyan); color:var(--home); font-weight:600}
+label{display:block; font-size:15px; margin:12px 0 4px}
+label small{color:var(--muted); font-size:14px}
+input:not([type=checkbox]){width:100%; min-height:48px; background:rgba(255,255,255,.06); border:1px solid rgba(94,232,255,.35); border-radius:10px; padding:10px 12px}
+.si-no{display:flex; gap:10px; align-items:center; min-height:44px; margin-top:12px; line-height:1.35}
+.si-no input{flex:none; width:22px; height:22px; accent-color:var(--cyan)}
+.btn{display:block; width:100%; min-height:48px; border:1px solid var(--line); background:none; border-radius:12px; padding:0 14px; font-weight:600; margin-top:12px}
+.btn.si{background:var(--cyan); color:var(--home); border-color:var(--cyan)}
+.btn.mal{color:var(--red); border-color:rgba(255,128,149,.45)}
+.btn:disabled{opacity:.5}
+section+.card,.btn+.card{margin-top:12px} #vEntrar,#vCuenta{margin-bottom:12px}
+.liso{border:0; background:none; color:var(--cyan); min-height:44px; padding:0; margin-top:4px}
+.dice{min-height:0; margin:10px 0 0} .dice.error{color:var(--red)} .dice.bien{color:var(--green)}
+.quien{display:flex; gap:14px; align-items:center}
+.quien i{flex:none; width:56px; height:56px; border-radius:50%; background:var(--cyan); color:var(--home); font-weight:700; font-size:26px; line-height:56px; font-style:normal; text-align:center}
+.quien div{min-width:0} .quien b{display:block; font-size:19px; overflow:hidden; text-overflow:ellipsis}
+.av{list-style:none; margin:0; padding:0} .av li{padding:10px 0; border-top:1px solid var(--line)} .av li:first-child{border:0; padding-top:0}
+.av span{display:flex; justify-content:space-between; gap:12px} .av span b{font-variant-numeric:tabular-nums}
+.barra{height:8px; background:rgba(255,255,255,.1); border-radius:4px; overflow:hidden; margin-top:8px} .barra i{display:block; height:100%; background:var(--green)}
+.otra{display:flex; align-items:center; gap:10px; width:100%; min-height:52px; text-align:left; border:1px solid var(--line); background:none; border-radius:12px; padding:8px 14px; margin-top:8px}
+.otra b{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis} .otra small{color:var(--muted); font-size:14px}
+summary{cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600}
+</style>
+</head>
+<body>
+<script src="nube.js"></script>
+<script src="cuenta.js"></script>
+<script src="nav.js" data-aqui="cuenta"></script>
+<main>
+  <section id="vEntrar" hidden>
+    <h1 id="eTit">Aprenda de sus propias partidas</h1>
+    <p class="nota intro" id="eTxt">Traigo sus partidas de chess.com, le explico cada fallo en vídeo y guardo por dónde va.</p>
+    <form class="card" id="fCorreo">
+      <div class="modos" id="modos" role="group" aria-label="Crear una cuenta o entrar"><button type="button" data-m="crear">Crear cuenta</button><button type="button" data-m="entrar">Entrar</button></div>
+      <div id="cChess"><label for="chess">Usuario de chess.com <small>(para traer sus partidas)</small></label><input id="chess" name="chess" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></div>
+      <label for="correo">Correo</label><input id="correo" type="email" name="email" autocomplete="username" autocapitalize="off" required>
+      <label for="clave">Contraseña <small id="cPista"></small></label><input id="clave" type="password" name="password" minlength="6" required>
+      <label class="si-no" id="cLlevar"><input type="checkbox" id="llevar" checked><span>Añadir a la cuenta el avance que ya hay en este aparato</span></label>
+      <button class="btn si" id="bCorreo"></button>
+      <p class="dice" id="dCorreo" role="status"></p>
+      <button type="button" class="liso" id="bOlvido">He olvidado la contraseña</button>
+    </form>
+    <form class="card" id="fChess">
+      <h2 id="lTit">Solo con chess.com</h2>
+      <p class="nota" id="lTxt"></p>
+      <label for="soloChess">Usuario de chess.com</label><input id="soloChess" name="usuario" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" required>
+      <button class="btn" id="bChess">Ver mis partidas</button>
+      <p class="dice" id="dChess" role="status"></p>
+    </form>
+    <button class="btn" id="bSin">Seguir sin cuenta</button>
+    <button class="btn" id="bVolver" hidden>Volver</button>
+  </section>
+
+  <section id="vCuenta" hidden>
+    <div class="card"><div class="quien"><i id="ini" aria-hidden="true"></i><div><b id="nom"></b><span class="nota" id="est" role="status"></span></div></div>
+      <button class="btn si" id="bPasar" hidden>Crear una cuenta con correo</button>
+      <button class="btn si" id="bOtraVez" hidden>Volver a entrar</button></div>
+    <div class="card"><h2>Su avance</h2><ul class="av" id="av"></ul></div>
+    <form class="card" id="fUsuario"><h2>Sus partidas</h2><label for="miChess">Usuario de chess.com</label><input id="miChess" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" required><button class="btn">Guardar</button><p class="dice" id="dUsuario" role="status"></p></form>
+    <button class="btn" id="bSalir">Salir o cambiar de cuenta</button>
+    <button class="btn" id="bClave" hidden>Cambiar la contraseña</button><p class="dice" id="dClave" role="status"></p>
+  </section>
+
+  <section class="card" id="cOtras" hidden><h2>Otras cuentas en este aparato</h2><div id="otras"></div></section>
+  <section class="card" id="cInst" hidden><h2>Tenerlo como una app</h2><p class="nota" id="iTxt"></p><button class="btn" id="bInst" hidden>Instalar</button></section>
+  <details class="card"><summary>Qué se guarda y dónde</summary><div id="priv"></div>
+    <form id="fBorrar" hidden><h2 style="margin-top:16px">Borrar la cuenta</h2><p class="nota">Se borra la cuenta y todo su avance, en la nube y en este aparato. No se puede deshacer.</p><label for="claveB">Su contraseña</label><input id="claveB" type="password" autocomplete="current-password" required><button class="btn mal">Borrar mi cuenta para siempre</button><p class="dice" id="dBorrar" role="status"></p></form>
+  </details>
+</main>
+<script src="partidas.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), C = self.Cuenta, Q = new URLSearchParams(location.search), PRE = 'arana.profesor.';
+const lee = (k, d) => { try { const v = localStorage.getItem(PRE + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const cola = () => { const q = new URLSearchParams(); for (const k of ['plat', 'app']) if (Q.get(k)) q.set(k, Q.get(k)); return q.toString() ? '?' + q : ''; };
+const aPartidas = () => location.replace('profesor.html' + cola()), otraVez = () => location.replace('cuenta.html' + cola());
+const dice = (id, txt, clase) => { const p = $(id); p.textContent = txt || ''; p.className = 'dice ' + (clase || ''); };
+/* Mientras trabaja, el botón no se puede volver a pulsar; si falla, se dice por qué */
+async function hacer(boton, donde, espera, f) {
+  boton.disabled = true; dice(donde, espera);
+  try { await f(); } catch (e) { console.warn(e); dice(donde, e && e.cod ? e.message : 'No he podido hacerlo. Inténtelo otra vez.', 'error'); } finally { boton.disabled = false; }
+}
+let modo = 'crear';
+const nube = C.configurada(), p = C.perfil();
+const llevable = () => !C.enNube() && C.hayAvance();
+function ponerModo(m) {
+  modo = m; $('#modos').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); const crear = m === 'crear';
+  $('#cChess').hidden = !crear; $('#bOlvido').hidden = crear; $('#bCorreo').textContent = crear ? 'Crear mi cuenta' : 'Entrar'; $('#cPista').textContent = crear ? '(6 caracteres o más)' : '';
+  $('#clave').autocomplete = crear ? 'new-password' : 'current-password'; $('#cLlevar').hidden = !llevable(); dice('#dCorreo');
+}
+$('#modos').onclick = e => { const b = e.target.closest('button'); if (b) ponerModo(b.dataset.m); };
+function verEntrar(m, correo) {
+  $('#vEntrar').hidden = false; $('#vCuenta').hidden = true; $('#fCorreo').hidden = !nube; $('#fChess').hidden = !!p; $('#bSin').hidden = !!p; $('#bVolver').hidden = !p;
+  if (p) { $('#eTit').textContent = m === 'crear' ? 'Guarde su avance en la nube' : 'Vuelva a entrar'; $('#eTxt').textContent = m === 'crear' ? 'Con una cuenta de correo, su avance le sigue a cualquier aparato.' : 'Su avance sigue guardado en este aparato.'; }
+  $('#lTit').textContent = nube ? 'Solo con chess.com' : 'Entre con su usuario de chess.com';
+  $('#lTxt').textContent = 'Sin contraseña. El avance se guarda solo en este aparato' + (nube ? ': para tenerlo en otros, cree una cuenta con correo.' : '.');
+  $('#bChess').classList.toggle('si', !nube); $('#chess').value = C.usuario(); if (correo) $('#correo').value = correo; ponerModo(m || 'crear'); scrollTo(0, 0);
+}
+$('#fCorreo').onsubmit = e => { e.preventDefault(); const crear = modo === 'crear', o = { correo: $('#correo').value.trim(), clave: $('#clave').value, chess: $('#chess').value, llevar: llevable() && $('#llevar').checked };
+  hacer($('#bCorreo'), '#dCorreo', crear ? 'Creando su cuenta…' : 'Entrando y trayendo su avance…', async () => { await (crear ? C.registrar(o) : C.entrar(o)); aPartidas(); }); };
+$('#fChess').onsubmit = e => { e.preventDefault(); hacer($('#bChess'), '#dChess', 'Buscando en chess.com…', async () => { await C.entrarLocal($('#soloChess').value, llevable()); aPartidas(); }); };
+$('#bOlvido').onclick = () => { const c = $('#correo').value.trim(); if (!c) { dice('#dCorreo', 'Escriba arriba su correo y vuelva a pulsar.', 'error'); return $('#correo').focus(); } hacer($('#bOlvido'), '#dCorreo', 'Un momento…', async () => { await C.olvidada(c); dice('#dCorreo', 'Si hay una cuenta con ese correo, le llegará un mensaje para poner otra contraseña. Mire también en «no deseado».', 'bien'); }); };
+$('#bSin').onclick = () => { C.seguirSin(); aPartidas(); }; $('#bVolver').onclick = otraVez;
+
+/* ───── Su cuenta ───── */
+const EST = { subiendo: 'Guardando…', bien: 'Avance guardado en la nube', red: 'Sin conexión: se guardará al volver', sesion: 'Hay que volver a entrar para guardar en la nube', fallo: 'No he podido guardar en la nube. Lo intentaré otra vez' };
+function pintarEstado() { if (!p) return; const e = C.estado(); $('#est').textContent = p.tipo === 'nube' ? (EST[e] || p.correo) : 'Solo en este aparato'; $('#bOtraVez').hidden = e !== 'sesion'; }
+async function verCuenta() {
+  $('#vCuenta').hidden = false; $('#ini').textContent = (p.nombre || '?').slice(0, 1).toUpperCase(); $('#nom').textContent = p.correo || p.nombre; $('#miChess').value = C.usuario();
+  $('#bPasar').hidden = p.tipo === 'nube' || !nube; $('#bClave').hidden = $('#fBorrar').hidden = p.tipo !== 'nube'; pintarEstado(); await pintarAvance();
+}
+let clases = null, temas = null;
+async function pintarAvance() {
+  if (!clases) { clases = await fetch('clases/indice.json').then(r => r.json()).catch(() => []); await new Promise(ok => { const s = document.createElement('script'); s.src = 'teoria/temas.js'; s.onload = s.onerror = ok; document.head.appendChild(s); }); temas = self.Teoria ? self.Teoria.TEMAS : []; }
+  const v = lee('clases', []), t = lee('teoria', {}), an = (await Partidas.analisis().catch(() => [])).filter(e => !e.vacia).length, tj = Object.values(lee('repertorio', {}).tarjetas || {});
+  const f = (txt, n, de) => `<li><span>${txt}<b>${de ? `${n} de ${de}` : n}</b></span>${de ? `<div class="barra" aria-hidden="true"><i style="width:${Math.min(100, 100 * n / de)}%"></i></div>` : ''}</li>`;
+  $('#av').innerHTML = f('Clases vistas', clases.filter(c => v.includes(c.n)).length, clases.length) + f('Vídeos de teoría vistos', temas.filter(x => t[x.id] && t[x.id].visto).length, temas.length) +
+    f('Ejercicios resueltos', temas.reduce((a, x) => a + ((t[x.id] || {}).ok || []).length, 0), temas.reduce((a, x) => a + x.practicas.length, 0)) + f('Jugadas del repertorio aprendidas', tj.filter(x => x.c >= 3).length) + f('Partidas analizadas', an);
+}
+$('#fUsuario').onsubmit = e => { e.preventDefault(); hacer($('#fUsuario button'), '#dUsuario', 'Buscando en chess.com…', async () => { const u = await C.mirarChess($('#miChess').value); C.ponUsuario(u); $('#miChess').value = u; dice('#dUsuario', 'Guardado. Sus partidas salen en «Partidas».', 'bien'); }); };
+$('#bPasar').onclick = () => verEntrar('crear'); $('#bOtraVez').onclick = () => verEntrar('entrar', p.correo);
+$('#bSalir').onclick = async () => { $('#bSalir').disabled = true; $('#bSalir').textContent = 'Guardando y saliendo…'; try { await C.salir(); otraVez(); } catch (e) { $('#bSalir').disabled = false; $('#bSalir').textContent = 'Salir o cambiar de cuenta'; dice('#dClave', 'No hay sitio en este aparato para guardar su avance, así que no he salido.', 'error'); } };
+$('#bClave').onclick = () => hacer($('#bClave'), '#dClave', 'Un momento…', async () => { await C.olvidada(p.correo); dice('#dClave', `Le he enviado un correo a ${p.correo} para poner otra. Mire también en «no deseado».`, 'bien'); });
+$('#fBorrar').onsubmit = e => { e.preventDefault(); hacer($('#fBorrar button'), '#dBorrar', 'Borrando…', async () => { await C.borrarCuenta($('#claveB').value); otraVez(); }); };
+
+/* ───── Lo demás ───── */
+const otras = C.otras().filter(o => o.tipo === 'local' || nube);
+$('#cOtras').hidden = !otras.length; if (!p) $('#vEntrar').before($('#cOtras'));   // al salir de una, las demás van delante
+$('#otras').innerHTML = otras.map((o, i) => `<button class="otra" data-i="${i}"><b>${esc(o.correo || o.nombre)}</b><small>${o.tipo === 'nube' ? 'pide contraseña' : 'chess.com'}</small></button>`).join('');
+$('#otras').onclick = async e => { const b = e.target.closest('button'); if (!b) return; const o = otras[+b.dataset.i]; b.disabled = true; if (o.tipo === 'nube') { if (p) { await C.salir(); return location.replace('cuenta.html?entrar=' + encodeURIComponent(o.id) + cola().replace('?', '&')); } b.disabled = false; verEntrar('entrar', o.correo); return $('#clave').focus(); } if (C.enNube()) await C.salir(); C.cambiarA(o.id); aPartidas(); };
+$('#priv').innerHTML = '<p class="nota">Sus partidas son públicas en chess.com: las leo de allí y se quedan en este aparato. Nunca le pido la contraseña de chess.com.</p>' + (nube ? '<p class="nota">Con una cuenta de correo se guardan en Firebase, un servicio de Google: su correo, su usuario de chess.com, los vídeos vistos, los ejercicios, el repertorio y el resumen de sus partidas analizadas. La contraseña la guarda Google cifrada: nadie la ve. Su avance solo lo ven usted y quien administra la app.</p><p class="nota">Sin cuenta de correo, no se sube nada.</p>' : '<p class="nota">Su avance se queda en este aparato: no se sube nada.</p>') + '<p class="nota">No hay anuncios ni se siguen sus visitas.</p>';
+if (!matchMedia('(display-mode: standalone)').matches && !navigator.standalone) {
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) { $('#cInst').hidden = false; $('#iTxt').textContent = 'En Safari, pulse Compartir y luego «Añadir a pantalla de inicio». El icono nuevo empieza vacío: entre con su cuenta de correo y sale todo su avance.'; }
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); $('#cInst').hidden = $('#bInst').hidden = false; $('#iTxt').textContent = 'Con su icono, a pantalla completa y también sin conexión.'; $('#bInst').onclick = async () => { e.prompt(); await e.userChoice; $('#cInst').hidden = true; }; });
+}
+addEventListener('cuenta-estado', pintarEstado); addEventListener('progreso', () => { if (p) { pintarAvance(); $('#miChess').value = C.usuario(); } });
+const pide = Q.get('entrar') && C.otras().find(o => o.id === Q.get('entrar'));
+if (p) verCuenta(); else { verEntrar(pide || otras.some(o => o.tipo === 'nube') ? 'entrar' : 'crear', pide && pide.correo); if (pide) $('#clave').focus(); }
+</script>
+</body>
+</html>

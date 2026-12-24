@@ -37,6 +37,8 @@ textarea{width:100%; min-height:130px; font:13px/1.4 var(--mono)}
 .btn{border:0; border-radius:10px; min-height:44px; padding:0 16px; background:var(--cyan); color:var(--home); font-weight:600}
 .btn.sec{background:none; color:var(--ink); border:1px solid var(--line)}
 .btn.vid{background:var(--pink); color:#fff}
+.visto{color:var(--green); font-weight:600}
+.btn.ya::after{content:'✓ Visto'; margin-left:8px; background:var(--green); color:var(--home); border-radius:6px; padding:2px 7px; font-size:12.5px; font-weight:700}
 .nota{color:var(--muted); font-size:13.5px; line-height:1.45; margin:8px 0 0}
 .lista{display:flex; flex-direction:column; gap:6px; margin-top:10px}
 .partida{display:flex; align-items:center; gap:10px; text-align:left; border:1px solid var(--line); background:rgba(255,255,255,.03); border-radius:12px; padding:10px 12px; min-height:52px}
@@ -82,6 +84,8 @@ details summary{cursor:pointer; padding:12px 0 4px; color:var(--muted); font-siz
 </style>
 </head>
 <body>
+<script src="nube.js"></script>
+<script src="cuenta.js"></script>
 <script src="nav.js" data-aqui="partidas"></script>
 <main>
   <section class="card" id="traer">
@@ -190,19 +194,19 @@ details summary{cursor:pointer; padding:12px 0 4px; color:var(--muted); font-siz
 const M = self.AjedrezMotor, P = self.Profesor, L = self.Leccion, B = self.Partidas, $ = s => document.querySelector(s);
 const K = { usuario: 'arana.profesor.usuario', fuente: 'arana.profesor.fuente', hist: 'arana.profesor.historial', prof: 'arana.profesor.prof' };
 const lee = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
-const pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return; } Cuenta.cambio(k); };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /* ───── De dónde vienen las partidas ───── */
 let fuente = lee(K.fuente, 'chesscom');
-$('#usuario').value = (lee(K.usuario, {})[fuente]) || (fuente === 'chesscom' ? 'JRJ3333' : '');
+$('#usuario').value = lee(K.usuario, {})[fuente] || '';
 $('#prof').value = String(lee(K.prof, 13));
 $('#prof').onchange = () => pon(K.prof, +$('#prof').value);
 function elegirFuente(f) {
   fuente = f;
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
   $('#fUsuario').classList.toggle('oculto', f === 'pgn'); $('#fPgn').classList.toggle('oculto', f !== 'pgn');
-  const us = lee(K.usuario, {}); $('#usuario').value = us[f] || (f === 'chesscom' ? 'JRJ3333' : '');
+  const us = lee(K.usuario, {}); $('#usuario').value = us[f] || '';
   $('#usuario').placeholder = f === 'lichess' ? 'Usuario de Lichess' : 'Usuario de chess.com';
 }
 document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => elegirFuente(b.dataset.f); });
@@ -256,6 +260,7 @@ function empezar() {
   pararLote(); origen = fuente; pon(K.fuente, origen); yo = $('#usuario').value.trim(); cubierto = Infinity; sueltas = null; partidas = [];
   $('#fPeriodo').classList.remove('oculto'); $('#bNuevas').classList.remove('oculto');
   if (origen === 'lichess') { if (!yo) { pintarTodo(); return msg('Escriba su usuario de Lichess.'); } sueltas = []; pintarTodo(); return lichess(); }
+  if (!yo) { pintarTodo(); $('#cuentas').open = true; return msg('Escriba aquí abajo su usuario de chess.com y traigo sus partidas.'); }
   mostrar(); traer();
 }
 /* Una partida suelta (Lichess, PGN) con la misma forma que las guardadas */
@@ -293,7 +298,7 @@ function pintarLista() {
   $('#lista').innerHTML = partidas.slice(0, cuantas).map((p, k) => {
     const [rt, rc] = resultadoPara(p), rival = p.lado === 0 ? p.negras : p.lado === 1 ? p.blancas : `${p.blancas} – ${p.negras}`, a = analizada(p), elo = p.lado === 0 ? p.eloB : p.eloN;
     const fecha = p.fin ? new Date(p.fin * 1000).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-    return `<button class="partida" data-k="${k}"><span class="res ${rc}">${esc(rt)}</span><span class="q"><b>${p.lado >= 0 ? 'contra ' : ''}${esc(rival)}${p.lado >= 0 ? ` (${p.lado ? 'negras' : 'blancas'})` : ''}</b><small>${[fecha, P.RITMOS[p.ritmo], esc(p.url ? B.familia(p.apertura) : p.apertura), p.lado >= 0 && elo ? 'su Elo ' + elo : ''].filter(Boolean).join(' · ')}${a && !a.vacia ? ` · <span style="color:var(--cyan)">precisión ${a.precision}%</span>` : ''}</small></span><span aria-hidden="true">›</span></button>`;
+    return `<button class="partida" data-k="${k}"><span class="res ${rc}">${esc(rt)}</span><span class="q"><b>${p.lado >= 0 ? 'contra ' : ''}${esc(rival)}${p.lado >= 0 ? ` (${p.lado ? 'negras' : 'blancas'})` : ''}</b><small>${[fecha, P.RITMOS[p.ritmo], esc(p.url ? B.familia(p.apertura) : p.apertura), p.lado >= 0 && elo ? 'su Elo ' + elo : ''].filter(Boolean).join(' · ')}${a && !a.vacia ? ` · <span style="color:var(--cyan)">precisión ${a.precision}%</span>` : ''}${p.link && Cuenta.estaVisto('par:' + p.link) ? ' · <span class="visto">✓ vídeo visto</span>' : ''}</small></span><span aria-hidden="true">›</span></button>`;
   }).join('');
   $('#lista').querySelectorAll('.partida').forEach(b => { b.onclick = () => analizarPartida(partidas[+b.dataset.k]); });
 }
@@ -385,8 +390,9 @@ function pintarAnalisis() {
     dib(); setTimeout(dib, 300);   // las piezas son imágenes: se repinta cuando han cargado
   });
   $('#eLista').querySelectorAll('[data-v]').forEach(b => { b.onclick = () => {
-    const j = conPrevia(an.jugadas[+b.dataset.v]); verVideo(`Jugada ${j.num}`, () => Errores3D.guionError(j), () => L.guionError(j, (ambos ? j.lado : lado) === 1));
-  }; });
+    const j = conPrevia(an.jugadas[+b.dataset.v]); verVideo(`Jugada ${j.num}`, () => Errores3D.guionError(j), () => L.guionError(j, (ambos ? j.lado : lado) === 1), claveVideo('err', j.i), b);
+  }; ponerTic(b, claveVideo('err', +b.dataset.v)); });
+  ponerTic($('#bVideo'), claveVideo('par')); ponerTic($('#bPuzles'), claveVideo('puz'));
   $('#bPuzles').classList.toggle('oculto', ambos || !guionPuzles());
   // el vídeo de la partida se va preparando, para que empiece al tocarlo
   try { Visor.adelantar(Errores3D.guionPartida(an, lado, opcionesVideo())); mias.slice(0, 8).forEach(j => Visor.adelantar(Errores3D.guionError(conPrevia(j)), true)); } catch (e) { console.warn('vídeo:', e && e.message); }
@@ -428,6 +434,7 @@ const analizada = p => p.link ? porLink.get(p.link) : null;
 const orden = () => [...hist.values()].filter(e => !e.vacia).sort((a, b) => jugada(b) - jugada(a));
 const recientes = () => orden().slice(0, 60);   // para saber qué se le repite ahora, no hace años
 async function cargarHistorial() {
+  hist = new Map(); porLink = new Map();
   try { (await B.analisis()).forEach(apuntar); } catch (e) {}
   const viejas = lee(K.hist, []).filter(e => e && e.id && !hist.has(e.id)); viejas.forEach(apuntar);
   if (viejas.length) B.guardarAnalisis(viejas).catch(() => {});
@@ -491,6 +498,8 @@ $('#bLote').onclick = async () => {
   } catch (e) { if (mia === analizando) { lote = 0; pintarLote(); $('#loteTxt').textContent = (e && e.message) || 'No he podido analizar las partidas.'; } }
   finally { if (!lote) despierta(false); }
 };
+// ha llegado avance de otro aparato: se repinta, y si allí cambió de usuario, se traen sus partidas
+addEventListener('progreso', () => cargarHistorial().then(() => { const u = lee(K.usuario, {}).chesscom || ''; if (origen === 'chesscom' && u !== yo) { elegirFuente('chesscom'); empezar(); } else pintarTodo(); }));
 cargarHistorial().then(() => { if (fuente === 'pgn') elegirFuente('chesscom'); empezar(); });
 // si deja el profesor abierto, al volver otro día trae lo nuevo
 let visto = Date.now(); document.addEventListener('visibilitychange', () => { if (document.hidden) { visto = Date.now(); return; } if (origen === 'chesscom' && Date.now() - visto > 3600e3) traer(); });
@@ -498,16 +507,19 @@ let visto = Date.now(); document.addEventListener('visibilitychange', () => { if
 /* ───── Los vídeos: se ven en visor.js; si el aparato no puede con el 3D, en el tablero plano de antes (leccion.js) ───── */
 const VER = 4;   // sube si cambia lo que se guarda de un análisis
 let rep = null;
-function verVideo(titulo, guion, plano) {
-  Visor.abrir({ titulo, guion, fallo: async () => { if (!plano) return; $('#video').hidden = false; if (!rep) rep = new L.Reproductor($('#vCanvas')); rep.parar(); rep.voz(true); await rep.prepararVoz('voz/'); if (!$('#video').hidden) rep.reproducir(plano()); $('#vOtra').onclick = () => { rep.parar(); rep.reproducir(plano()); }; } });
+/* El tic verde de los vídeos ya vistos. Una partida pegada no tiene enlace: no se apunta */
+const claveVideo = (que, i) => { const t = actual.an.partida.tags, l = t.Link || t.Site || ''; return /^https?:/.test(l) ? `${que}:${l}${i == null ? '' : '#' + i}` : ''; };
+const ponerTic = (b, clave) => { if (b) b.classList.toggle('ya', !!clave && Cuenta.estaVisto(clave)); };
+function verVideo(titulo, guion, plano, clave, boton) {
+  Visor.abrir({ titulo, guion, clave, alCerrar: () => { ponerTic(boton, clave); pintarLista(); }, fallo: async () => { if (!plano) return; $('#video').hidden = false; if (!rep) rep = new L.Reproductor($('#vCanvas')); rep.parar(); rep.voz(true); await rep.prepararVoz('voz/'); if (!$('#video').hidden) rep.reproducir(plano()); $('#vOtra').onclick = () => { rep.parar(); rep.reproducir(plano()); }; } });
 }
 $('#vCerrar').onclick = () => { if (rep) rep.parar(); $('#video').hidden = true; };
 const conPrevia = j => Object.assign({ previa: j.i ? actual.an.partida.ucis[j.i - 1] : null }, j);
 function opcionesVideo() { const otras = actual.hist.filter(e => e.id !== idDe(actual.an)); return { nivel: actual.niv, elo: actual.elo, repetidos: P.repetidos(otras), nHist: otras.length }; }
 const rivalDe = () => { const t = actual.an.partida.tags; return (actual.lado ? t.White : t.Black) || 'tu rival'; };
 const guionPuzles = () => Errores3D.guionPuzles(actual.an.jugadas.filter(j => j.texto && j.lado === actual.lado).map(conPrevia), actual.lado, rivalDe());
-$('#bVideo').onclick = () => { if (!actual) return; const { an, lado } = actual, o = opcionesVideo(); verVideo(`Contra ${rivalDe()}`, () => Errores3D.guionPartida(an, lado, o), () => L.guionPartida(an, lado, '', o)); };
-$('#bPuzles').onclick = () => { if (actual) verVideo(`Puzles contra ${rivalDe()}`, guionPuzles); };
+$('#bVideo').onclick = () => { if (!actual) return; const { an, lado } = actual, o = opcionesVideo(); verVideo(`Contra ${rivalDe()}`, () => Errores3D.guionPartida(an, lado, o), () => L.guionPartida(an, lado, '', o), claveVideo('par'), $('#bVideo')); };
+$('#bPuzles').onclick = () => { if (actual) verVideo(`Puzles contra ${rivalDe()}`, guionPuzles, null, claveVideo('puz'), $('#bPuzles')); };
 window.__profesor = { partidas: () => partidas, hist: () => hist, analizarPartida, leerPGN: P.leerPGN, verVideo, estado: () => actual };
 </script>
 </body>

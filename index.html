@@ -7,7 +7,11 @@
 <title>Profesor de ajedrez</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>location.replace('ajedrez/profesor.html' + location.search);</script>
+<script>
+// la primera vez en este aparato, la bienvenida (cuenta.html); después, directamente a sus partidas
+let ya = false; try { ya = Object.keys(localStorage).some(k => k.startsWith('arana.profesor.') && k !== 'arana.profesor.cuenta') || JSON.parse(localStorage.getItem('arana.profesor.cuenta') || '{}').empezado; } catch (e) {}
+location.replace('ajedrez/' + (ya ? 'profesor.html' : 'cuenta.html') + location.search);
+</script>
 </head>
 <body style="background:#090a14;color:#fff;font-family:system-ui,sans-serif"><a href="ajedrez/profesor.html" style="color:#5ee8ff">Abrir el profesor de ajedrez</a></body>
 </html>

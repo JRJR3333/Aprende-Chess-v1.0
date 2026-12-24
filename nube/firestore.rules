@@ -1,0 +1,16 @@
+rules_version = '2';
+// Cada persona solo puede leer y escribir lo suyo. Lo demás está cerrado.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /usuarios/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['datos']) && request.resource.data.datos is string;
+      match /analisis/{tramo} {
+        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['datos']) && request.resource.data.datos is string;
+      }
+    }
+  }
+}

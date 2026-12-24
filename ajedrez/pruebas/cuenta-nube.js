@@ -1,0 +1,76 @@
+// Las cuentas de principio a fin, en Chromium y con el emulador de Firebase (ver nube/LEEME.md):
+//   npx firebase emulators:start --only auth,firestore --project demo-ajedrez      y en otra terminal
+//   node ajedrez/pruebas/cuenta-nube.js [carpeta para capturas]
+'use strict';
+const assert = require('assert'), http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
+const RAIZ = path.join(__dirname, '../..'), FOTOS = process.argv[2], P = 'demo-ajedrez', TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.m4a': 'audio/mp4' };
+const juego = (n, w, b) => ({ url: `https://www.chess.com/game/live/${n}`, end_time: Math.floor(Date.now() / 1000) - 86400 - n, time_class: 'rapid', rules: 'chess', white: { username: w, rating: 1476, result: 'win' }, black: { username: b, rating: 1450, result: 'resigned' },
+  pgn: `[White "${w}"]\n[Black "${b}"]\n[Result "1-0"]\n[UTCDate "2026.12.20"]\n[UTCTime "10:00:0${n}"]\n[Link "https://www.chess.com/game/live/${n}"]\n\n1. e4 e5 2. Nf3 Nc6 3. d4 exd4 1-0` });
+const NUBE = { proyecto: P, clave: 'prueba' };
+(async () => {
+  const srv = http.createServer((q, r) => { const f = path.join(RAIZ, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': TIPO[path.extname(f)] || 'text/plain' }); r.end(e ? '' : d); }); }).listen(0);
+  const base = `http://localhost:${srv.address().port}/`, nav = await chromium.launch(), errores = [], N = Date.now(), CLAVE = 'prueba-1234';
+  let red = true;
+  async function movil(conNube = true) {   // un aparato nuevo
+    const c = await nav.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
+    await c.route('**/ajedrez/nube.js', r => r.fulfill({ contentType: 'text/javascript', body: 'self.NUBE = ' + JSON.stringify(conNube ? NUBE : { proyecto: '', clave: '' }) }));
+    const emu = puerto => async r => { if (!red) return r.abort(); const q = r.request(), u = new URL(q.url()), resp = await fetch(puerto === 9099 ? `http://127.0.0.1:9099/${u.host}${u.pathname}${u.search}` : `http://127.0.0.1:8080${u.pathname}${u.search}`, { method: q.method(), headers: { 'Content-Type': q.headers()['content-type'] || 'application/json', ...(q.headers().authorization ? { Authorization: q.headers().authorization } : {}) }, body: q.postData() || undefined }); r.fulfill({ status: resp.status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: await resp.text() }); };
+    await c.route(/(identitytoolkit|securetoken)\.googleapis\.com/, emu(9099)); await c.route(/firestore\.googleapis\.com/, emu(8080));
+    await c.route(/api\.chess\.com/, r => { const m = /player\/([^/]+)(\/.*)?$/.exec(r.request().url()), u = m[1], k = m[2] || '', H = { 'Access-Control-Allow-Origin': '*' };
+      if (u === 'noexiste') return r.fulfill({ status: 404, headers: H, json: {} });
+      if (!k) return r.fulfill({ headers: H, json: { url: 'https://www.chess.com/member/' + (u === 'jrj3333' ? 'JRJ3333' : u) } });
+      if (k === '/games/archives') return r.fulfill({ headers: H, json: { archives: [`https://api.chess.com/pub/player/${u}/games/2026/12`] } });
+      if (k === '/stats') return r.fulfill({ headers: H, json: {} });
+      return r.fulfill({ headers: H, json: { games: u === 'jrj3333' ? [juego(1, 'JRJ3333', 'ana'), juego(2, 'JRJ3333', 'luis')] : [juego(1, 'JRJ3333', 'ana')] } }); });
+    const p = await c.newPage(); p.on('pageerror', e => errores.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errores.push(m.text()); }); return p;
+  }
+  const foto = async (p, n) => { if (FOTOS) await p.screenshot({ path: path.join(FOTOS, n + '.png'), fullPage: false }); };
+  const ve = (p, u) => p.goto(base + u, { waitUntil: 'load' }), ls = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem('arana.profesor.' + k)), k);
+  const quieto = p => p.waitForFunction(() => Cuenta.estado() === 'bien'), partidas = async (p, n) => { await p.waitForFunction(n => document.querySelectorAll('.partida').length === n, n); };
+  const verClase = (p, n) => p.evaluate(n => { const v = JSON.parse(localStorage.getItem('arana.profesor.clases') || '[]'); pon(VISTAS, [...v, n]); return lista(true); }, n);
+  const crear = async (p, correo, chess) => { if (await p.locator('[data-m=crear]').getAttribute('aria-pressed') !== 'true') await p.click('[data-m=crear]'); await p.fill('#chess', chess); await p.fill('#correo', correo); await p.fill('#clave', CLAVE); await p.click('#bCorreo'); await p.waitForURL(/profesor\.html/); };
+  const entrar = async (p, correo) => { await p.click('[data-m=entrar]'); await p.fill('#correo', correo); await p.fill('#clave', CLAVE); await p.click('#bCorreo'); await p.waitForURL(/profesor\.html/); };
+  const salir = async p => { await ve(p, 'ajedrez/cuenta.html'); await p.click('#bSalir'); await p.waitForSelector('#vEntrar:not([hidden])'); };
+  const bien = t => console.log('✓', t), uno = `uno${N}@ejemplo.com`, dos = `dos${N}@ejemplo.com`;
+
+  const A = await movil(); await ve(A, ''); await A.waitForURL(/cuenta\.html/); await foto(A, '1-bienvenida');
+  await A.fill('#chess', 'noexiste'); await A.fill('#correo', uno); await A.fill('#clave', CLAVE); await A.click('#bCorreo'); await A.waitForSelector('#dCorreo.error'); assert.match(await A.textContent('#dCorreo'), /no conoce/);
+  await crear(A, uno, 'jrj3333'); await partidas(A, 2); bien('se registra con correo y salen sus partidas'); await foto(A, '2-partidas');
+  await ve(A, 'ajedrez/clases.html'); await A.waitForSelector('.clase'); await verClase(A, 5); await verClase(A, 6); assert.strictEqual(await A.locator('.clase.vista i').count(), 2); await foto(A, '3-clases');
+  await A.waitForTimeout(1700); await quieto(A);
+  await ve(A, 'ajedrez/teoria.html'); await A.evaluate(() => { apuntar('escalera', x => { x.visto = 1; x.ok.push(0); }); Partidas.guardarAnalisis({ id: 'an1', link: 'https://www.chess.com/game/live/1', jugada: 1766000000, fecha: 5, precision: 80, grave: 1, error: 1, imprecision: 0, causas: {} }); lista(); }); await foto(A, '4-teoria');
+  await A.evaluate(() => Cuenta.sincronizar());
+
+  const B = await movil(); await ve(B, 'ajedrez/clases.html'); await B.waitForSelector('.clase'); await verClase(B, 4);   // sin cuenta también se puede ver
+  await ve(B, 'ajedrez/cuenta.html'); await entrar(B, uno); await partidas(B, 2); await quieto(B);
+  assert.deepStrictEqual(await ls(B, 'clases'), [4, 5, 6]); assert.deepStrictEqual((await ls(B, 'teoria')).escalera, { visto: 1, ok: [0] }); assert.strictEqual((await B.evaluate(() => Partidas.analisis())).length, 1); assert.strictEqual((await ls(B, 'usuario')).chesscom, 'JRJ3333');
+  bien('en otro aparato sale su avance, sumado al que ya tenía');
+  await ve(A, 'ajedrez/clases.html'); await A.waitForFunction(() => document.querySelectorAll('.clase.vista').length === 3); bien('y vuelve al primero');
+
+  await salir(A); assert.strictEqual(await ls(A, 'clases'), null); await foto(A, '5-salir'); await crear(A, dos, 'ana'); await partidas(A, 1); assert.strictEqual(await ls(A, 'clases'), null); assert.strictEqual((await A.evaluate(() => Partidas.analisis())).length, 0);
+  assert.match(await A.textContent('.partida'), /Perdí/);   // la misma partida, vista desde el otro lado
+  await ve(A, 'ajedrez/clases.html'); await A.waitForSelector('.clase'); await verClase(A, 1); bien('otra cuenta en el mismo aparato empieza de cero');
+  await salir(A); await entrar(A, uno); assert.deepStrictEqual(await ls(A, 'clases'), [4, 5, 6]); await salir(A); await entrar(A, dos); assert.deepStrictEqual(await ls(A, 'clases'), [1]); bien('cada cuenta recupera lo suyo');
+
+  const robo = await A.evaluate(async ([P, otro]) => { const s = Object.values(JSON.parse(localStorage.getItem('arana.profesor.sesion')))[0], r = await fetch(`https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents/usuarios/${otro}`, { headers: { Authorization: 'Bearer ' + s.idt } }); return r.status; }, [P, await B.evaluate(() => Cuenta.activa())]);
+  assert.strictEqual(robo, 403); bien('nadie puede leer lo de otro');
+
+  red = false; await ve(B, 'ajedrez/clases.html'); await B.waitForSelector('.clase'); await verClase(B, 2); await B.waitForFunction(() => Cuenta.estado() === 'red'); red = true; await B.evaluate(() => dispatchEvent(new Event('online'))); await quieto(B);
+  // el permiso dura una hora: al caducar se renueva solo
+  await B.evaluate(() => { const s = JSON.parse(localStorage.getItem('arana.profesor.sesion')); for (const k in s) s[k].exp = 0; localStorage.setItem('arana.profesor.sesion', JSON.stringify(s)); }); await verClase(B, 3); await B.waitForTimeout(1700); await quieto(B);
+  await salir(A); await entrar(A, uno); assert.deepStrictEqual(await ls(A, 'clases'), [2, 3, 4, 5, 6]); bien('sin conexión no se pierde nada, y la sesión se renueva sola');
+  await Promise.all([ve(A, 'ajedrez/repertorio.html'), ve(B, 'ajedrez/teoria.html')]); await Promise.all([A.evaluate(() => { Cuenta.visto('rep:a'); return Cuenta.sincronizar(); }), B.evaluate(() => { Cuenta.visto('rep:b'); return Cuenta.sincronizar(); })]); await A.evaluate(() => Cuenta.sincronizar());
+  assert.deepStrictEqual(Object.keys(await ls(A, 'vistos')).sort(), ['rep:a', 'rep:b']); bien('dos aparatos a la vez no se pisan');
+
+  await ve(A, 'ajedrez/cuenta.html'); await A.waitForSelector('#av li'); await A.waitForTimeout(500); await foto(A, '6-cuenta'); await A.click('details summary'); await A.fill('#claveB', 'otra-cosa'); await A.click('#fBorrar button'); await A.waitForSelector('#dBorrar.error');
+  await A.fill('#claveB', CLAVE); await A.click('#fBorrar button'); await A.waitForSelector('#vEntrar:not([hidden])'); await A.click('[data-m=entrar]'); await A.fill('#correo', uno); await A.fill('#clave', CLAVE); await A.click('#bCorreo'); await A.waitForSelector('#dCorreo.error'); bien('borrar la cuenta la borra');
+
+  // sin Firebase todavía: perfiles de este aparato. Y lo que ya había antes de las cuentas sigue ahí
+  const D = await movil(false); await ve(D, 'ajedrez/motor.js'); await D.evaluate(() => { localStorage.setItem('arana.profesor.clases', '[1,2,3]'); localStorage.setItem('arana.profesor.periodo', '"30"'); });
+  await ve(D, ''); await D.waitForURL(/profesor\.html/); await partidas(D, 2); assert.deepStrictEqual(await ls(D, 'clases'), [1, 2, 3]); bien('quien ya la usaba sigue igual, sin registrarse');
+  await D.evaluate(() => Partidas.guardarAnalisis({ id: 'viejo', fecha: 1 })); await ve(D, 'ajedrez/cuenta.html'); assert.ok(await D.isHidden('#fCorreo')); await foto(D, '7-sin-nube'); await D.fill('#soloChess', 'jrj3333'); await D.click('#bChess'); await D.waitForURL(/profesor\.html/); await partidas(D, 2);
+  assert.deepStrictEqual(await ls(D, 'clases'), [1, 2, 3]); assert.strictEqual((await D.evaluate(() => Partidas.analisis())).length, 1);
+  await salir(D); await D.evaluate(() => Partidas.guardarAnalisis({ id: 'invitado', fecha: 1 })); await D.fill('#soloChess', 'ana'); await D.click('#bChess'); await D.waitForURL(/profesor\.html/); await partidas(D, 1); assert.strictEqual(await ls(D, 'clases'), null);
+  await ve(D, 'ajedrez/cuenta.html'); await D.click('.otra'); await D.waitForURL(/profesor\.html/); await partidas(D, 2); assert.deepStrictEqual(await ls(D, 'clases'), [1, 2, 3]); assert.deepStrictEqual((await D.evaluate(() => Partidas.analisis())).map(e => e.id), ['viejo']); bien('perfiles de chess.com en un mismo aparato');
+  assert.deepStrictEqual(errores, []); bien('sin errores en la consola'); await nav.close(); srv.close();
+})().catch(e => { console.error('✗', e); process.exit(1); });
