@@ -106,7 +106,7 @@ async function pgn(url) { const r = await pedir('pgn', 'get', url); return r ? r
 /* Los análisis son de cada cuenta (1.2.0, cuenta.js). Los de antes no dicen de quién son: son de Cuenta.viejas(). Su clave en el almacén
    lleva la cuenta detrás («…@cuenta»); fuera de aquí se ve siempre la de siempre */
 const quien = () => root.Cuenta ? root.Cuenta.activa() : 'invitado', duenno = e => e.cuenta || (root.Cuenta ? root.Cuenta.viejas() : 'invitado');
-const limpia = e => { const x = Object.assign({}, e, { id: e.base || e.id }); delete x.base; delete x.cuenta; return x; };
+const limpia = e => { const x = Object.assign({}, e, { id: e.base || e.id }); delete x.base; delete x.cuenta; delete x.rival; return x; };   // rival: hasta la 1.3.0 se guardaba el nombre; no hace falta y no se sube
 const marca = (e, c) => c === 'invitado' && duenno({}) === c ? e : Object.assign({}, e, { id: e.id + '@' + c, base: e.id, cuenta: c });
 async function analisis() {
   const yo = quien(), m = new Map(); for (const e of await pedir('analisis', 'getAll')) if (duenno(e) === yo) { const x = limpia(e), y = m.get(x.id); if (!y || (x.fecha || 0) >= (y.fecha || 0)) m.set(x.id, x); }
@@ -142,6 +142,17 @@ async function borrarAnalisis(cuenta) {
   const ids = (await pedir('analisis', 'getAll')).filter(e => duenno(e) === cuenta).map(e => e.id), d = await abrir(); if (!d) { ids.forEach(i => mem.analisis.delete(i)); return; }
   await new Promise((ok, no) => { const t = d.transaction('analisis', 'readwrite'); ids.forEach(i => t.objectStore('analisis').delete(i)); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); });
 }
+/* Al borrar una cuenta (después de borrarAnalisis): las partidas de esos usuarios, sus jugadas y sus análisis enteros. Se quedan las que también son de «otros»
+   (los usuarios de las demás cuentas de este aparato). todo: no hay nadie más, así que se van también los de partidas pegadas */
+async function borrarPartidas(usuarios, otros, todo) {
+  const os = [...(otros || []).map(norma), ...(await pedir('analisis', 'getAll')).map(e => e.de).filter(Boolean)], us = [...new Set([].concat(usuarios).map(norma))].filter(u => u && !os.includes(u)), es = (p, x) => p.usuario === x || norma(p.blancas) === x || norma(p.negras) === x;
+  const ps = us.length ? (await pedir('partidas', 'getAll')).filter(p => us.some(u => es(p, u)) && !os.some(o => es(p, o))) : [], urls = ps.map(p => p.url), links = ps.map(p => p.link || p.url);
+  const enteros = (await pedir('estado', 'getAllKeys')).filter(k => k.startsWith('entero:') && (todo || links.some(l => k.startsWith('entero:' + l + '20')))), ix = await pedir('estado', 'get', 'enteros');   // detrás del enlace va la fecha
+  const quita = { partidas: urls, pgn: urls, estado: [...enteros, ...us.map(u => 'sync:' + u)] }, d = await abrir();
+  if (ix) await poner({ estado: [{ k: 'enteros', ids: ix.ids.filter(x => !enteros.includes('entero:' + x)) }] });
+  if (!d) { for (const s in quita) quita[s].forEach(k => mem[s].delete(k)); return; }
+  await new Promise((ok, no) => { const t = d.transaction(Object.keys(quita), 'readwrite'); for (const s in quita) for (const k of quita[s]) t.objectStore(s).delete(k); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); });
+}
 /* El análisis entero de una partida abierta (0.70.0): al volver a ella, sus errores y vídeos salen al momento. Se guardan los 40 últimos */
 async function guardarEntero(id, an) {
   const ix = (await pedir('estado', 'get', 'enteros')) || { k: 'enteros', ids: [] }, sobra = ix.ids.filter(x => x !== id); ix.ids = [id, ...sobra].slice(0, 40);
@@ -173,6 +184,6 @@ function resumen(ps) {
   return r;
 }
 
-const API = { PERIODOS, desdeDe, sincronizar, alDia, ultima, lista, pgn, analisis, jugadorDe, jugadorPuesto, historialDe, guardarAnalisis, porTramo, recibirAnalisis, pasarAnalisis, borrarAnalisis, guardarEntero, entero, resumen, familia, nombreAp, puntosDe, deChessCom, Freno };
+const API = { PERIODOS, desdeDe, sincronizar, alDia, ultima, lista, pgn, analisis, jugadorDe, jugadorPuesto, historialDe, guardarAnalisis, porTramo, recibirAnalisis, pasarAnalisis, borrarAnalisis, borrarPartidas, guardarEntero, entero, resumen, familia, nombreAp, puntosDe, deChessCom, Freno };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Partidas = API;
 })(typeof self !== 'undefined' ? self : this);

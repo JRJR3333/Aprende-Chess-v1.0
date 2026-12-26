@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a14">
+<title>Privacidad y licencias · Profesor de ajedrez</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="estilo.css">
+<style>
+/* Qué se guarda, quién responde y las licencias. Si cambia lo que se guarda (NUBE_CLAVES en cuenta.js), se cambia también aquí. */
+main{max-width:640px}
+h1{font-size:26px; line-height:1.2; margin:12px 4px 6px} h3{font-size:16px; margin:16px 0 4px}
+p,li{line-height:1.5} ul{margin:6px 0; padding-left:20px} li{margin:4px 0; overflow-wrap:anywhere}
+main a{color:var(--cyan)} .intro{margin:0 4px 16px}
+</style>
+</head>
+<body>
+<script src="nube.js"></script>
+<script src="cuenta.js"></script>
+<script src="nav.js" data-aqui="privacidad"></script>
+<main>
+  <h1>Privacidad y licencias</h1>
+  <p class="intro nota">En vigor desde la versión que está usando.</p>
+
+  <section class="card"><h2>En pocas palabras</h2><ul>
+    <li data-nube>Sin cuenta de correo, su avance se queda en este aparato.</li>
+    <li data-local>Su avance se queda en este aparato. La app no lo recibe ni lo guarda en ningún otro sitio.</li>
+    <li data-nube>Con cuenta de correo, se guarda en Firebase, de Google, para que le siga a otros aparatos.</li>
+    <li>No hay anuncios, no se venden datos y no se siguen sus visitas.</li>
+    <li>Nunca se le pide la contraseña de chess.com ni la de Lichess.</li>
+    <li data-local>Puede descargar sus datos cuando quiera en <a href="cuenta.html">Su cuenta</a> y volver a cargarlos ahí o en otro aparato. Si borra los datos del navegador sin una copia, el avance se pierde. Para borrarlos, borre los datos de esta web en su navegador.</li>
+    <li data-nube>Puede descargar sus datos o borrar la cuenta cuando quiera, en <a href="cuenta.html">Su cuenta</a>.</li></ul></section>
+
+  <section class="card" id="sResp"><h2>Quién responde de sus datos</h2>
+    <p id="responsable"></p></section>
+
+  <section class="card"><h2>Qué se guarda</h2>
+    <h3>En este aparato</h3>
+    <p>Sus partidas, que son públicas en chess.com, sus análisis, su avance y sus preferencias. Si sale de su cuenta sin borrarla, su correo y su avance siguen en este navegador: en un aparato compartido, borre después los datos de esta web.</p>
+    <div data-nube><h3>En la nube, solo con cuenta de correo</h3>
+    <ul><li>Su correo y su contraseña. La contraseña la guarda Google protegida; quien lleva la app no puede verla.</li>
+      <li>Su usuario de chess.com o Lichess, sus Elos y sus preferencias.</li>
+      <li>Los vídeos vistos y por dónde va, los ejercicios, el repertorio y qué días ha practicado.</li>
+      <li>Un resumen de cada partida analizada: enlace, primeras jugadas, fecha, Elo, ritmo, precisión y tipos de fallo. No se guarda aparte el nombre de su rival, aunque el enlace lleva a la partida pública.</li>
+      <li>Google anota además la dirección IP y el tipo de navegador al entrar, por seguridad.</li></ul></div></section>
+
+  <section class="card" data-nube><h2>Para qué y con qué permiso</h2>
+    <p>Para darle el servicio que pide al crear la cuenta: guardar su avance y llevarlo a sus otros aparatos (artículo 6.1.b del RGPD). El correo se usa para entrar, confirmar la cuenta y cambiar la contraseña.</p>
+    <p>Quien lleva la app puede contar cuántas cuentas hay y cuántas practican. Es un recuento de totales, sin nombres ni correos, para saber si la app sirve (interés legítimo, artículo 6.1.f). Puede oponerse escribiendo al contacto de arriba.</p>
+    <p>No se toman decisiones automáticas que le afecten legalmente. El correo es necesario para tener cuenta, pero puede usar la app sin ella.</p></section>
+
+  <section class="card"><h2>Quién más interviene</h2><ul>
+    <li data-nube><b>Google (Firebase)</b> guarda las cuentas por encargo de la app. El registro funciona desde centros de datos de Estados Unidos, y otros datos pueden tratarse también fuera de la Unión Europea. Vea sus <a href="https://firebase.google.com/terms/data-processing-terms" rel="noopener">condiciones de tratamiento de datos</a> y su <a href="https://firebase.google.com/support/privacy" rel="noopener">información de privacidad</a>.</li>
+    <li><b>GitHub</b> aloja esta web y recibe su dirección IP al abrirla, como cualquier web.</li>
+    <li><b>chess.com y Lichess</b> reciben su dirección IP y el usuario que escriba cuando se piden las partidas.</li></ul></section>
+
+  <section class="card" data-nube><h2>Cuánto tiempo</h2>
+    <p>Mientras tenga la cuenta. Al borrarla se eliminan sus datos de la nube y de este aparato. Google puede tardar hasta 180 días en quitar los datos de acceso de sus copias, y guarda las direcciones IP unas semanas. En otros aparatos donde haya entrado puede quedar una copia hasta que borre los datos de esta web.</p></section>
+
+  <section class="card" data-nube><h2>Sus derechos</h2>
+    <p>Puede pedir ver, corregir, borrar o llevarse sus datos, limitar su uso u oponerse. Lo más rápido es hacerlo usted en <a href="cuenta.html">Su cuenta</a>; para lo demás, escriba al contacto de arriba. Si cree que no se ha respetado algo, puede reclamar ante la <a href="https://www.aepd.es" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
+    <p>Para crear una cuenta hay que tener 14 años o más.</p></section>
+
+  <section class="card" id="licencias"><h2>Licencias</h2>
+    <p>Esta app usa trabajo de otras personas. Gracias a todas.</p>
+    <ul><li><b>Stockfish 19</b>, el motor que analiza: <a href="stockfish/COPYING.txt">GPL v3</a>, sin garantía. Compilado para la web por Nathan Rugg. Código fuente: <a href="https://github.com/nmrugg/stockfish.js" rel="noopener">stockfish.js</a>, versión 19.0.1, y <a href="https://github.com/official-stockfish/Stockfish" rel="noopener">Stockfish</a>.</li>
+      <li><b>Piezas «cburnett»</b>, de Colin M.L. Burnett: GPL v2 o posterior; aquí se usan con la <a href="stockfish/COPYING.txt">GPL v3</a>. <a href="https://github.com/lichess-org/lila/tree/master/public/piece/cburnett" rel="noopener">Originales</a>.</li>
+      <li><b>Voz Supertonic 2</b>, de Supertone: programa con <a href="voz/LICENSE-supertonic.txt">licencia MIT</a>; modelo de voz con <a href="voz/LICENSE-modelo-openrail.txt">licencia OpenRAIL-M</a>, reducido a 8 bits por <a href="https://github.com/k2-fsa/sherpa-onnx" rel="noopener">sherpa-onnx</a>. Al usar esa voz, usted también acepta sus restricciones de uso (párrafo 5 y anexo A): entre otras, no engañar, acosar, suplantar a nadie ni hacer daño. Las voces de los vídeos están generadas por ordenador.</li>
+      <li><b>three.js</b>: <a href="clases/tres/LICENSE-three.txt">licencia MIT</a>.</li>
+      <li><b>onnxruntime-web 1.18.0</b>, de Microsoft: <a href="https://github.com/microsoft/onnxruntime/blob/v1.18.0/LICENSE" rel="noopener">licencia MIT</a>.</li></ul>
+    <p>Esta app no tiene relación con chess.com ni con Lichess.</p></section>
+</main>
+<script>
+'use strict';
+/* Sin registro, la app no guarda datos de nadie nuevo y sobra lo de la nube. Quien ya tenía cuenta con correo lo sigue viendo. */
+const NUBE_SI = Cuenta.registro() || Cuenta.enNube();
+document.querySelectorAll('[data-nube]').forEach(x => { x.hidden = !NUBE_SI; }); document.querySelectorAll('[data-local]').forEach(x => { x.hidden = NUBE_SI; });
+/* Quién responde. Hace falta para abrir el registro: sin esto no se publica con registro (lo comprueba pruebas/privacidad.js). */
+const RESPONSABLE = { nombre: '', correo: 'aprendechess.app@gmail.com' };
+{ const p = document.querySelector('#responsable'), { nombre, correo } = RESPONSABLE;
+  if (!correo) document.querySelector('#sResp').hidden = true;
+  else { const a = document.createElement('a'); a.href = 'mailto:' + correo; a.textContent = correo; p.append(nombre ? `${nombre}. Contacto: ` : 'Para cualquier duda, escriba a ', a, '.'); if (!nombre) document.querySelector('#sResp h2').textContent = 'Contacto'; } }
+</script>
+</body>
+</html>
