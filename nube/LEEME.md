@@ -21,4 +21,4 @@ En **Authentication → Plantillas** se puede poner en español el correo de «c
 
 ## Probarlo sin Firebase de verdad
 
-`node ajedrez/pruebas/cuenta.js` prueba las reglas de unir avances. Con el emulador (`npx firebase emulators:start --only auth,firestore`, necesita Java), `node ajedrez/pruebas/cuenta-nube.js` prueba en Chromium el registro, dos aparatos, dos cuentas y que nadie lee lo de otro.
+`node ajedrez/pruebas/cuenta.js` prueba las reglas de unir avances. Con el emulador (`npx firebase-tools@15.40.0 emulators:start --config nube/firebase.json --only auth,firestore --project demo-ajedrez`, necesita Java 21), `node ajedrez/pruebas/cuenta-nube.js` prueba en Chromium el registro, dos aparatos, dos cuentas y que nadie lee lo de otro.
