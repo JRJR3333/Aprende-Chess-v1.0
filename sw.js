@@ -1,5 +1,5 @@
 // Guarda el profesor para que abra sin conexión. Cambie la versión al publicar cambios.
-const V = 'profesor-v4';
+const V = 'profesor-v8';
 const FILES = ['./', './index.html', './ajedrez/motor.js', './ajedrez/piezas.js', './ajedrez/profesor.html', './ajedrez/profesor.js', './ajedrez/partidas.js', './ajedrez/repertorio.html', './ajedrez/repertorio/lineas.js', './ajedrez/repertorio/entreno.js', './ajedrez/repertorio/errores.js', './ajedrez/nav.js', './ajedrez/nube.js', './ajedrez/cuenta.js', './ajedrez/cuenta.html', './ajedrez/privacidad.html', './ajedrez/hoy.js', './ajedrez/leccion.js', './ajedrez/clases.html', './ajedrez/clases/dibujo.js', './ajedrez/clases/tres/clase3d.js', './ajedrez/clases/tres/guion.js', './ajedrez/clases/tres/errores.js', './ajedrez/clases/tres/sonido.js', './ajedrez/clases/tres/reproductor.js', './ajedrez/ideas.js', './ajedrez/visor.js', './ajedrez/clases/tres/three.min.js', './ajedrez/clases/indice.json', './ajedrez/teoria.html', './ajedrez/teoria/temas.js', './ajedrez/teoria/tablero.js', './ajedrez/voz/voz.js', './ajedrez/voz/obrero.js', './ajedrez/stockfish/stockfish-19-lite-single.js', './ajedrez/stockfish/stockfish-19-lite-single.wasm', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES))); self.skipWaiting(); });
 // Lo que pesa y no cambia (la voz de los vídeos, 105 MB) va aparte: una versión nueva no obliga a descargarlo otra vez (0.70.0)
@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(x => { const c = x.clone(); if (x.ok) caches.open(esFijo(e.request.url) ? FIJO : V).then(k => k.put(e.request, c)).catch(() => {}); return x; })));
     return;
   }
-  // Red primero (para ver cambios), caché si no hay conexión
+  // Red primero (para ver cambios), caché si no hay conexión. Si el servidor da un error no se guarda, y sale la última copia buena (1.3.1)
   const fresh = new URL(e.request.url).origin === location.origin ? new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : e.request;
-  e.respondWith(fetch(fresh).then(r => { const copy = r.clone(); caches.open(V).then(c => c.put(e.request, copy)).catch(()=>{}); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+  e.respondWith(fetch(fresh).then(r => { if (!r.ok) return caches.match(e.request, { ignoreSearch: true }).then(c => c || r); const copy = r.clone(); caches.open(V).then(c => c.put(e.request, copy)).catch(()=>{}); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
