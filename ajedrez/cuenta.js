@@ -71,7 +71,7 @@ if (!reg) {
 }
 const guardaReg = () => pon(REG, reg);
 const activa = () => reg.activa, perfil = id => reg.perfiles[id || reg.activa] || null, enNube = () => (perfil() || {}).tipo === 'nube';
-const configurada = () => !!(root.NUBE && root.NUBE.proyecto && root.NUBE.clave);
+const configurada = () => !!(root.NUBE && root.NUBE.proyecto && root.NUBE.clave), registro = () => configurada() && !!root.NUBE.registro;   // registro: ¿se admiten cuentas nuevas?
 const sincDe = id => Object.assign({ t: {}, tramos: {}, sucios: [], todo: 0 }, lee(SINC + id, {}));
 function foto() { const f = {}; for (const k of DE_CUENTA) { const v = LS.getItem(PRE + k); if (v != null) f[k] = v; } return f; }
 function revelar(f) { for (const k of DE_CUENTA) if (f[k] != null) LS.setItem(PRE + k, f[k]); else LS.removeItem(PRE + k); }
@@ -219,6 +219,7 @@ function ponUsuario(u) { const us = lee(PRE + 'usuario', {}); us.chesscom = u; p
 const deNube = correo => ({ tipo: 'nube', correo, nombre: correo.split('@')[0] });
 const CLAVE_MIN = 8;   // solo para cuentas nuevas: las de antes pueden tener 6
 async function registrar({ correo, clave, chess, llevar }) {
+  if (!registro()) throw new Fallo('Ahora no se pueden crear cuentas con correo.', 'OPERATION_NOT_ALLOWED');
   if (String(clave || '').length < CLAVE_MIN) throw new Fallo(`La contraseña necesita al menos ${CLAVE_MIN} caracteres.`, 'WEAK_PASSWORD');
   const u = await mirarChess(chess), r = await auth('signUp', { email: correo, password: clave, returnSecureToken: true });
   guardaSesion(r.localId, r.idToken, r.refreshToken, r.expiresIn); await pasar(r.localId, deNube(correo), llevar); if (u && u !== usuario()) ponUsuario(u);
@@ -278,5 +279,5 @@ root.addEventListener('storage', e => { if (e.key === REG && e.newValue && JSON.
 root.addEventListener('online', () => pronto(500));
 document.addEventListener('visibilitychange', () => { if (enNube()) sincronizar().catch(() => {}); });   // al salir sube lo último; al volver trae lo de otro aparato
 root.addEventListener('load', () => pronto(100));
-root.Cuenta = { activa, perfil, viejas: () => reg.viejas, empezado: () => !!reg.empezado, configurada, enNube, hayAvance: hay, cambio, cambioAnalisis, visto, estaVisto, hecho, racha, segundo, usuario, ponUsuario, mirarChess, registrar, entrar, entrarLocal, salir, olvidada, confirmado, reenviar, datos, borrarCuenta, CLAVE_MIN, otras, cambiarA, seguirSin, sincronizar, estado: () => estado };
+root.Cuenta = { activa, perfil, viejas: () => reg.viejas, empezado: () => !!reg.empezado, configurada, enNube, hayAvance: hay, registro, cambio, cambioAnalisis, visto, estaVisto, hecho, racha, segundo, usuario, ponUsuario, mirarChess, registrar, entrar, entrarLocal, salir, olvidada, confirmado, reenviar, datos, borrarCuenta, CLAVE_MIN, otras, cambiarA, seguirSin, sincronizar, estado: () => estado };
 })(typeof self !== 'undefined' ? self : this);

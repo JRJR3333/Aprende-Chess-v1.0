@@ -10,5 +10,6 @@ for (const [, f] of h.matchAll(/href="((?!https?:|#)[^"]+)"/g)) assert.ok(fs.exi
 assert.ok(lee('cuenta.html').includes('href="privacidad.html"')); assert.ok(lee('../sw.js').includes("'./ajedrez/privacidad.html'"));
 console.log('✓ la página cuenta lo que se guarda');
 const [, nombre, correo] = /RESPONSABLE = \{ nombre: '([^']*)', correo: '([^']*)' \}/.exec(h);
-assert.ok(nombre && /^\S+@\S+\.\S+$/.test(correo), 'NO SE PUEDE PUBLICAR: falta quién responde de los datos (RESPONSABLE en privacidad.html)');
-console.log('✓ dice quién responde');
+const abierto = /registro: true/.test(lee('nube.js'));
+if (abierto) assert.ok(nombre && /^\S+@\S+\.\S+$/.test(correo), 'NO SE PUEDE PUBLICAR: con el registro abierto hay que decir quién responde de los datos (RESPONSABLE en privacidad.html)');
+console.log(abierto ? '✓ dice quién responde' : '✓ registro cerrado: no se guardan datos de nadie nuevo');

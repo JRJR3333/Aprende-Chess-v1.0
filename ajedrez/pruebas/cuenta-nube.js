@@ -6,14 +6,14 @@ const assert = require('assert'), http = require('http'), fs = require('fs'), pa
 const RAIZ = path.join(__dirname, '../..'), FOTOS = process.argv[2], P = 'demo-ajedrez', TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.m4a': 'audio/mp4' };
 const juego = (n, w, b) => ({ url: `https://www.chess.com/game/live/${n}`, end_time: Math.floor(Date.now() / 1000) - 86400 - n, time_class: 'rapid', rules: 'chess', white: { username: w, rating: 1476, result: 'win' }, black: { username: b, rating: 1450, result: 'resigned' },
   pgn: `[White "${w}"]\n[Black "${b}"]\n[Result "1-0"]\n[UTCDate "2026.12.20"]\n[UTCTime "10:00:0${n}"]\n[Link "https://www.chess.com/game/live/${n}"]\n\n1. e4 e5 2. Nf3 Nc6 3. d4 exd4 1-0` });
-const NUBE = { proyecto: P, clave: 'prueba' };
+const NUBE = { proyecto: P, clave: 'prueba', registro: true };
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(RAIZ, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': TIPO[path.extname(f)] || 'text/plain' }); r.end(e ? '' : d); }); }).listen(0);
   const base = `http://localhost:${srv.address().port}/`, nav = await chromium.launch(), errores = [], N = Date.now(), CLAVE = 'prueba-1234';
   let red = true;
-  async function movil(conNube = true) {   // un aparato nuevo
+  async function movil(conNube = true, registro = true) {   // un aparato nuevo
     const c = await nav.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
-    await c.route('**/ajedrez/nube.js', r => r.fulfill({ contentType: 'text/javascript', body: 'self.NUBE = ' + JSON.stringify(conNube ? NUBE : { proyecto: '', clave: '' }) }));
+    await c.route('**/ajedrez/nube.js', r => r.fulfill({ contentType: 'text/javascript', body: 'self.NUBE = ' + JSON.stringify(conNube ? { ...NUBE, registro } : { proyecto: '', clave: '' }) }));
     const emu = puerto => async r => { if (!red) return r.abort(); const q = r.request(), u = new URL(q.url()), resp = await fetch(puerto === 9099 ? `http://127.0.0.1:9099/${u.host}${u.pathname}${u.search}` : `http://127.0.0.1:8080${u.pathname}${u.search}`, { method: q.method(), headers: { 'Content-Type': q.headers()['content-type'] || 'application/json', ...(q.headers().authorization ? { Authorization: q.headers().authorization } : {}) }, body: q.postData() || undefined }); r.fulfill({ status: resp.status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: await resp.text() }); };
     await c.route(/(identitytoolkit|securetoken)\.googleapis\.com/, emu(9099)); await c.route(/firestore\.googleapis\.com/, emu(8080));
     await c.route(/api\.chess\.com/, r => { const m = /player\/([^/]+)(\/.*)?$/.exec(r.request().url()), u = m[1], k = m[2] || '', H = { 'Access-Control-Allow-Origin': '*' };
@@ -73,6 +73,13 @@ const NUBE = { proyecto: P, clave: 'prueba' };
   await A.fill('#claveB', CLAVE); await A.click('#fBorrar button'); await A.waitForSelector('#vEntrar:not([hidden])'); await A.click('[data-m=entrar]'); await A.fill('#correo', uno); await A.fill('#clave', CLAVE); await A.click('#bCorreo'); await A.waitForSelector('#dCorreo.error'); bien('borrar la cuenta la borra');
   { const q = await A.evaluate(async uno => ({ ls: JSON.stringify(Object.entries(localStorage)).includes(uno), ps: (await Partidas.lista({})).map(p => p.url.slice(-1)), pgn: await Partidas.pgn('https://www.chess.com/game/live/2'), an: await Partidas.entero('https://www.chess.com/game/live/22026.12.20') }), uno);
     assert.deepStrictEqual(q, { ls: false, ps: ['1'], pgn: '', an: null }); bien('y no deja nada suyo aquí; la partida que también es de la otra cuenta se queda'); }
+
+  // con el registro cerrado: no se crean cuentas, se entra con chess.com y quien ya tenía cuenta sigue entrando
+  { const C = await movil(true, false); await ve(C, 'ajedrez/cuenta.html'); assert.ok(await C.isHidden('#fCorreo') && await C.isVisible('#fChess') && await C.isVisible('#bYa')); await foto(C, '8-sin-registro');
+    await assert.rejects(C.evaluate(() => Cuenta.registrar({ correo: 'z@ejemplo.com', clave: 'prueba-1234' })), /no se pueden crear/);
+    await ve(C, 'ajedrez/privacidad.html'); assert.ok(!/Firebase|Pendiente/.test(await C.innerText('main')));
+    await ve(C, 'ajedrez/cuenta.html'); await C.click('#bYa'); assert.ok(await C.isHidden('#modos') && await C.isHidden('#cEdad')); await C.fill('#correo', dos); await C.fill('#clave', CLAVE); await C.click('#bCorreo'); await C.waitForURL(/profesor\.html/); assert.deepStrictEqual(await ls(C, 'clases'), [1]);
+    await ve(C, 'ajedrez/privacidad.html'); assert.match(await C.innerText('main'), /Firebase/); bien('con el registro cerrado solo entra quien ya tenía cuenta'); }
 
   // sin Firebase todavía: perfiles de este aparato. Y lo que ya había antes de las cuentas sigue ahí
   const D = await movil(false); await ve(D, 'ajedrez/motor.js'); await D.evaluate(() => { localStorage.setItem('arana.profesor.clases', '[1,2,3]'); localStorage.setItem('arana.profesor.periodo', '"30"'); });
