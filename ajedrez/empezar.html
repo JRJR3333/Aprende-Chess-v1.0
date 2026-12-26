@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a14">
+<title>Profesor de ajedrez</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="estilo.css">
+<style>
+/* La bienvenida (1.7.0): un solo dato y, con él, su primer fallo (lo busca profesor.html?primero=1). Quien ya tiene avance o cuenta no pasa por aquí. */
+main{max-width:520px}
+h1{font-size:28px; line-height:1.2; margin:20px 4px 6px}
+.intro{margin:0 4px 20px}
+label{display:block; margin:0 4px 6px}
+#usuario{width:100%; min-height:48px}
+form .btn{width:100%; min-height:48px; margin-top:12px}
+.dice{margin:10px 4px 0} .dice.error{color:var(--red)}
+#salidas{display:flex; gap:8px; margin-top:8px} #salidas .btn{flex:1; margin:0}
+.otras{display:flex; flex-direction:column; align-items:center; margin:16px 0}
+.otras a,.otras button{display:flex; align-items:center; min-height:44px; padding:0 12px; border:0; background:none; color:var(--cyan); text-decoration:none}
+.otras a.nota{color:var(--muted); text-decoration:underline}
+</style>
+</head>
+<body>
+<script src="nube.js"></script>
+<script src="cuenta.js"></script>
+<script>if (Cuenta.perfil() || Cuenta.hayAvance()) location.replace('profesor.html' + location.search);</script>
+<script src="nav.js" data-aqui="empezar"></script>
+<main>
+  <h1>Vea en qué falla en sus partidas</h1>
+  <p class="nota intro">Miro sus últimas partidas y le explico el error que más le costó. En vídeo y en español.</p>
+  <form id="f" novalidate>
+    <label for="usuario" id="lUs"></label><input type="text" id="usuario" name="usuario" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="go">
+    <button class="btn" id="bVer">Ver mi primer fallo</button>
+    <p class="nota dice" id="dice" role="status"></p>
+    <div id="salidas" hidden></div>
+  </form>
+  <div class="otras">
+    <button type="button" id="bLic"></button>
+    <a id="aPgn" href="profesor.html">Pegar una partida</a>
+    <a id="aCla" href="clases.html">Solo quiero mirar las clases</a>
+    <a class="nota" id="aPriv" href="privacidad.html">Privacidad y licencias</a>
+  </div>
+  <div id="instalarAqui"></div>
+</main>
+<script src="instalar.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search), GRATIS = 'Gratis y sin contraseña: sus partidas son públicas.';
+const va = (url, mas) => { const q = new URLSearchParams(mas); for (const k of ['plat', 'app']) if (Q.get(k)) q.set(k, Q.get(k)); return url + (q.toString() ? '?' + q : ''); };
+let lichess = false, vez = 0;
+function dice(t, mal) { $('#dice').textContent = t; $('#dice').classList.toggle('error', !!mal); $('#salidas').hidden = true; }
+function sitio(l) { lichess = l; $('#lUs').textContent = 'Su usuario de ' + (l ? 'Lichess' : 'chess.com'); $('#bLic').textContent = l ? 'Juego en chess.com' : 'Juego en Lichess'; dice(GRATIS); }
+/* Qué se puede hacer si no contesta: volver a probar, y otra cosa */
+function salidas(...bs) { $('#salidas').innerHTML = ''; for (const [t, f] of bs) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sec'; b.textContent = t; b.onclick = f; $('#salidas').append(b); } $('#salidas').hidden = false; }
+const clases = () => { Cuenta.seguirSin(); location.replace(va('clases.html')); }, pegar = () => { Cuenta.seguirSin(); location.replace(va('profesor.html', 'pegar=1')); }, otraVez = () => $('#f').requestSubmit();
+/* ¿Existe? 'si', 'no' o 'nada' (no contesta). chess.com a veces corta una de sus dos direcciones: se prueban las dos */
+async function existe(u) {
+  const us = encodeURIComponent(u.toLowerCase()), de = lichess ? ['https://lichess.org/api/user/' + us] : ['https://api.chess.com/pub/player/' + us, `https://api.chess.com/pub/player/${us}/games/archives`];
+  for (const d of de) try { const c = new AbortController(), t = setTimeout(() => c.abort(), 10000), r = await fetch(d, { signal: c.signal }); clearTimeout(t); if (r.status === 404) return 'no'; if (r.ok) return 'si'; } catch (e) {}
+  return 'nada';
+}
+$('#f').onsubmit = async e => {
+  e.preventDefault(); const u = $('#usuario').value.trim().replace(/^@/, ''), donde = lichess ? 'Lichess' : 'chess.com', mia = ++vez;
+  if (!u) { dice(`Escriba su usuario de ${donde}.`, true); return $('#usuario').focus(); }
+  if (!/^[\w-]{2,40}$/.test(u)) { dice('Ese usuario no está bien escrito.', true); return $('#usuario').focus(); }
+  $('#bVer').disabled = true; dice(`Buscando en ${donde}…`); const r = await existe(u); if (mia !== vez) return;
+  if (r === 'si') try {
+    if (lichess) { const us = JSON.parse(localStorage.getItem('arana.profesor.usuario') || '{}'); us.lichess = u; localStorage.setItem('arana.profesor.usuario', JSON.stringify(us)); localStorage.setItem('arana.profesor.fuente', '"lichess"'); Cuenta.seguirSin(); }
+    else await Cuenta.entrarLocal(u, false);
+    return location.replace(va('profesor.html', 'primero=1'));
+  } catch (x) { $('#bVer').disabled = false; return dice(x && x.cod ? x.message : 'No he podido guardar su usuario en este aparato.', true); }
+  $('#bVer').disabled = false;
+  if (r === 'no') { dice(`${donde} no conoce a «${u}». Mire cómo está escrito.`, true); return $('#usuario').focus(); }
+  if (navigator.onLine === false) { dice('No hay conexión.', true); return salidas(['Reintentar', otraVez], ['Mirar las clases', clases]); }
+  dice(`${donde} no contesta ahora.`, true); salidas(['Reintentar', otraVez], ['Pegar una partida', pegar]);
+};
+$('#bLic').onclick = () => { vez++; $('#bVer').disabled = false; sitio(!lichess); $('#usuario').focus(); };
+$('#aPgn').onclick = e => { e.preventDefault(); pegar(); }; $('#aCla').onclick = e => { e.preventDefault(); clases(); };
+sitio(false);
+</script>
+</body>
+</html>

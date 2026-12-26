@@ -1,0 +1,64 @@
+// La entrada con un solo dato, el primer fallo y «Ahora le toca» (1.7.0): node ajedrez/pruebas/siguiente.js [carpeta para capturas]
+// Primero lo que decide siguiente.js, y después las páginas en Chromium con un chess.com de mentira y Stockfish de verdad.
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path'), { chromium, devices } = require('playwright');
+const RAIZ = path.join(__dirname, '..', '..'), FOTOS = process.argv[2], S = require('../siguiente.js'), { TEMAS } = require('../teoria/temas.js'), TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.css': 'text/css', '.png': 'image/png' };
+let fallos = 0; const bien = (si, m) => { console.log(si ? '✓' : '✗', m); if (!si) fallos++; };
+const hoy = Math.floor(Date.now() / 1000), DIA = 86400;
+
+/* ───── Lo que decide ───── */
+{ const g = (id, dias, res, ritmo, jugadas) => ({ id, link: id, fin: hoy - dias * DIA, res, lado: 0, ritmo, jugadas, blancas: 'Yo', negras: 'Rival' + id }), el = ps => (S.partida(ps) || {}).id;
+  bien(el([g('a', 1, '0-1', 'blitz', 30), g('b', 5, '0-1', 'rapid', 30), g('c', 0, '1-0', 'rapid', 30)]) === 'b', 'elige la derrota a ritmo lento antes que la de blitz');
+  bien(el([g('a', 1, '0-1', 'rapid', 4), g('b', 90, '0-1', 'rapid', 30)]) === 'b', 'no elige una de menos de diez jugadas'); bien(el([g('a', 3, '1-0', 'rapid', 30), g('b', 1, '1/2-1/2', 'rapid', 30)]) === 'b', 'sin derrotas, la última'); bien(el([]) === undefined, 'sin partidas, ninguna');
+  const an = (causas, grave) => ({ causas, grave: grave || 0, error: 0 }), ps = [g('a', 0, '0-1', 'rapid', 30), g('b', 1, '0-1', 'rapid', 30)], A = { a: an({ 'pieza-colgada': 1 }, 1), b: an({ 'pieza-colgada': 2, posicion: 5 }, 1) };
+  const de = (ya, visto, hechos) => S.pasos({ todas: ps, analizada: p => ya.includes(p.id) ? A[p.id] : null, analisis: ya.map(k => A[k]), visto: () => visto, temas: TEMAS, hechos: hechos || {}, entera: new Set() }).map(x => x.que).join();
+  bien(S.pasos({ todas: [], analizada: () => null, analisis: [], visto: () => false, temas: TEMAS }).length === 0, 'sin partidas no hay tarjeta'); bien(de([], false) === 'primero,clase', 'nada analizado: su primer fallo');
+  bien(de(['a', 'b'], false) === 'video,tema,clase', 'primero el vídeo, luego practicar'); bien(de(['b'], true) === 'ultima,clase', 'un fallo visto en una sola partida no «se repite»');
+  const contar = S.temaDe('pieza-colgada', TEMAS, {}).tema, todo = {}; for (const t of TEMAS.filter(t => (t.causas || []).includes('pieza-colgada'))) todo[t.id] = { ok: t.practicas.map((_, i) => i) };
+  bien(de(['a', 'b'], true, todo) === 'clase' && S.temaDe('pieza-colgada', TEMAS, todo).repaso, `con «${contar.titulo}» terminado, no lo vuelve a mandar`); }
+
+/* ───── Las páginas ───── */
+const pgn = (id, res) => `[Event "Live Chess"]\n[White "Prueba"]\n[Black "Rival${id}"]\n[Result "${res}"]\n[WhiteElo "1200"]\n[BlackElo "1210"]\n[TimeControl "600"]\n[Link "https://www.chess.com/game/live/${id}"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Bc5 5. O-O d6 6. h3 O-O 7. Nc3 h6 8. a3 a6 9. Nxe5 Nxe5 10. Bb3 Be6 11. Bxe6 fxe6 12. Qh5 Nxh5 ${res}`;
+const partida = (id, dias, res) => ({ url: 'https://www.chess.com/game/live/' + id, rules: 'chess', time_class: 'rapid', time_control: '600', end_time: hoy - dias * DIA, white: { username: 'Prueba', rating: 1200, result: res === '1-0' ? 'win' : 'resigned' }, black: { username: 'Rival' + id, rating: 1210, result: res === '1-0' ? 'resigned' : 'win' }, pgn: pgn(id, res) });
+const srv = http.createServer((q, r) => { const f = path.join(RAIZ, decodeURIComponent(new URL(q.url, 'http://x').pathname)); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TIPO[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
+(async () => {
+  await new Promise(ok => srv.listen(0, ok)); const W = `http://localhost:${srv.address().port}/index.html`, B = new URL('ajedrez/', W).href, nav = await chromium.launch();
+  const abrir = async (movil, juegos, url) => {   // juegos: lista, o el código de error de chess.com
+    const { defaultBrowserType, ...o } = devices[movil], c = await nav.newContext({ ...o, serviceWorkers: 'block' }), p = await c.newPage(), est = { juegos }; p.on('pageerror', e => bien(false, 'error en la página: ' + e.message));
+    await c.route(/\/voz\/.*(onnx|bin|wasm|tts\.json)/, r => r.abort()); await c.route('**/lichess.org/**', r => r.abort());
+    await c.route('**/api.chess.com/**', r => { const u = r.request().url(), j = est.juegos, d = x => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(x) }); if (typeof j === 'number') return j ? r.fulfill({ status: j, headers: { 'access-control-allow-origin': '*' }, body: '{}' }) : r.abort();
+      const mes = g => { const x = new Date(g.end_time * 1000); return `${x.getUTCFullYear()}/${String(x.getUTCMonth() + 1).padStart(2, '0')}`; };
+      if (/archives$/.test(u)) return d({ archives: [...new Set(j.map(mes))].sort().map(m => 'https://api.chess.com/pub/player/prueba/games/' + m) }); const m = u.match(/games\/(\d+\/\d+)$/); if (m) return d({ games: j.filter(g => mes(g) === m[1]) }); if (/stats$/.test(u)) return d({}); return d({ username: 'Prueba' }); });
+    await p.goto(url || W); return { c, p, est };
+  };
+  const foto = (p, n, o) => FOTOS && p.screenshot({ path: path.join(FOTOS, n + '.png'), ...o }), busca = (p, re) => p.waitForFunction(s => new RegExp(s).test(document.querySelector('#buTit').textContent), re, { timeout: 30000 }).then(() => true, () => false);
+  const entrar = async p => { await p.fill('#usuario', 'Prueba'); await p.click('#bVer'); }, dice = (p, re) => p.waitForFunction(s => new RegExp(s).test(document.querySelector('#dice').textContent), re, { timeout: 15000 }).then(() => true, () => false);
+  const recorrido = async (movil, m) => {
+    const { c, p } = await abrir(movil, [partida(1, 0, '1-0'), partida(2, 2, '0-1'), partida(3, 4, '0-1')]);
+    await p.waitForURL(/empezar/); bien(await p.evaluate(() => document.querySelectorAll('main input').length === 1 && !document.querySelector('.nv nav') && document.documentElement.scrollWidth <= innerWidth), `${m}: la entrada pide un solo dato, sin pestañas y sin desbordar`); await foto(p, 'entrada-' + m);
+    const iph = /iPhone/.test(movil); bien((await p.locator('#instalarAqui h2').count() === 1) === iph, iph ? `${m}: cómo instalarla, antes de tener avance` : `${m}: sin los pasos del iPhone`);
+    bien(await p.evaluate(() => [...document.querySelectorAll('main a, main button, .nv-c')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 43.5).length === 0), `${m}: botones de 44 px`);
+    const t0 = Date.now(); await entrar(p); await p.waitForURL(/profesor/); await p.waitForSelector('#busca', { state: 'visible' }); await p.waitForFunction(() => /Mirando la jugada/.test(document.querySelector('#buPasos').textContent), null, { timeout: 30000 }).catch(() => {}); await foto(p, 'buscando-' + m);
+    bien(/3 partidas encontradas/.test(await p.innerText('#buPasos')) && /la última que perdió/.test(await p.innerText('#buPasos')), `${m}: encuentra las tres y elige la última derrota`);
+    await p.waitForSelector('#aRes.primero', { state: 'visible', timeout: 90000 }); console.log(`   del botón al fallo: ${((Date.now() - t0) / 1000).toFixed(1)} s aquí`);
+    const t = await p.innerText('#ficha'); bien(/El error que más le costó/.test(t) && await p.locator('#eLista article').count() === 1 && /Rival2/.test(t), `${m}: enseña un solo error, el de esa partida`);
+    bien(await p.evaluate(() => document.querySelector('#errores').getBoundingClientRect().top < document.querySelector('#leccionTxt').getBoundingClientRect().top), `${m}: el error sale lo primero`); bien(!/correo|contraseña/i.test(t), `${m}: no pide el correo`); bien(/solo en este aparato/.test(t) && /inicio/.test(t) === iph, `${m}: dice dónde queda el avance`);
+    await foto(p, 'primer-fallo-' + m, { fullPage: true }); bien(!/primero/.test(p.url()), `${m}: al recargar no vuelve a buscar`);
+    const pr = p.locator('#eLista a.btn'); if (await pr.count()) bien(/teoria\.html\?.*t=.*m=practica/.test(await pr.getAttribute('href')), `${m}: «Practicar este fallo» lleva a sus ejercicios`);
+    await p.click('#volver'); await p.waitForSelector('#ahora', { state: 'visible' }); await p.waitForFunction(() => /Rival2/.test(document.querySelector('#ahTit').textContent), null, { timeout: 5000 }).catch(() => {}); bien(/Ver qué falló contra Rival2/.test(await p.innerText('#ahora')) && await p.locator('#ahora .btn').count() === 1, `${m}: al volver, «Ahora le toca» el vídeo de esa partida`); bien(!await p.isVisible('#hoy'), `${m}: sin racha vacía`); await foto(p, 'ahora-' + m);
+    const uno = await p.innerText('#ahTit'); await p.click('#ahOtra'); await p.waitForFunction(x => document.querySelector('#ahTit').textContent !== x, uno, { timeout: 3000 }).catch(() => {}); bien(await p.innerText('#ahTit') !== uno, `${m}: «Hacer otra cosa» cambia`); await p.evaluate(() => { document.querySelector('#ahOtra').click(); });
+    await p.reload(); await p.waitForFunction(() => /Ver el vídeo/.test(document.querySelector('#ahBot').textContent), null, { timeout: 8000 }).catch(() => {}); await p.click('#ahBot'); bien(await p.waitForFunction(() => Visor.abierto(), null, { timeout: 10000 }).then(() => true, () => false), `${m}: el botón abre el vídeo de un toque`);
+    await p.goBack(); await p.waitForTimeout(300); await p.evaluate(() => { Cuenta.hecho('v', 'x'); Cuenta.hecho('e', 'y'); }); await p.click('#volver'); await p.waitForTimeout(400); bien(/1 día de racha/.test(await p.innerText('#hoy')) && /1 de 3/.test(await p.innerText('#hoy')), `${m}: la racha, en una línea`);
+    bien(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${m}: Partidas no desborda`); await p.goto(W); await p.waitForURL(/profesor/); bien(true, `${m}: la próxima vez entra en Partidas`); await p.goto(B + 'empezar.html'); await p.waitForURL(/profesor/); await c.close();
+  };
+  await recorrido('iPhone 13', 'iphone'); await recorrido('Pixel 5', 'android');
+  {   // lo que puede ir mal en la entrada
+    const { c, p, est } = await abrir('iPhone SE', 404); await p.click('#bVer'); bien(await dice(p, 'Escriba su usuario'), 'vacío: lo dice'); await entrar(p); bien(await dice(p, 'no conoce'), 'usuario que no existe: lo dice'); bien(!await p.evaluate(() => Cuenta.perfil()), '…y no crea la cuenta');
+    est.juegos = 403; await p.click('#bVer'); bien(await dice(p, 'no contesta') && await p.locator('#salidas button').count() === 2, 'chess.com no contesta: dos salidas'); await foto(p, 'no-contesta'); bien(!await p.evaluate(() => Cuenta.perfil()), '…y tampoco crea la cuenta');
+    await p.click('#salidas button >> nth=1'); await p.waitForURL(/profesor/); bien(await p.waitForSelector('#pgn', { state: 'visible', timeout: 5000 }).then(() => true, () => false), '«Pegar una partida» abre dónde pegarla'); await c.close(); }
+  { const { c, p } = await abrir('iPhone 13', []); await entrar(p); bien(await busca(p, 'aún no tiene partidas'), 'cuenta sin partidas: lo dice'); await p.click('#buSal .btn >> nth=1'); await p.waitForURL(/clases/); bien(true, '…y se puede ir a las clases'); await c.close(); }
+  { const { c, p } = await abrir('iPhone 13', [partida(7, 200, '0-1')]); await entrar(p); await p.waitForSelector('#aRes.primero', { state: 'visible', timeout: 90000 }).catch(() => {}); bien(/Rival7/.test(await p.innerText('#ficha')), 'si hace meses que no juega, mira más atrás'); await c.close(); }
+  { const { c, p } = await abrir('iPhone 13', [partida(8, 1, '0-1')]); await entrar(p); await p.waitForURL(/profesor/); await p.waitForSelector('#buDejar', { state: 'visible' }); await p.click('#buDejar'); bien(await p.waitForSelector('#vLista', { state: 'visible', timeout: 3000 }).then(() => true, () => false), '«Dejarlo» vuelve a sus partidas'); await p.waitForTimeout(3000); bien(!await p.isVisible('#ficha'), '…y no le abre nada después'); bien(/Ver su primer fallo/.test(await p.innerText('#ahora')), '…y se lo ofrece en «Ahora le toca»'); await foto(p, 'ahora-nuevo'); await c.close(); }
+  { const { c, p } = await abrir('iPhone 13', []); await p.click('.nv-c'); await p.waitForURL(/cuenta\.html\?entrar=1/); bien(await p.isVisible('#clave'), '«Ya tengo cuenta» lleva a entrar con correo'); await p.goto(B + 'empezar.html'); await p.click('#aCla'); await p.waitForURL(/clases/); await p.goto(W); await p.waitForURL(/profesor/); bien(!await p.isVisible('#ahora'), 'sin usuario ni partidas, un solo aviso y sin «Ahora le toca»'); await c.close(); }
+  await nav.close(); srv.close(); console.log(fallos ? `${fallos} fallos` : 'Siguiente: todo bien.'); process.exit(fallos ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

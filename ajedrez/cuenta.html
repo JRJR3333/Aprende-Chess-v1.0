@@ -151,7 +151,7 @@ if (!matchMedia('(display-mode: standalone)').matches && !navigator.standalone) 
 }
 addEventListener('cuenta-estado', pintarEstado); addEventListener('progreso', () => { if (p) { pintarAvance(); $('#miChess').value = C.usuario(); } });
 const pide = Q.get('entrar') && C.otras().find(o => o.id === Q.get('entrar'));
-if (p) verCuenta(); else { verEntrar(pide || otras.some(o => o.tipo === 'nube') ? 'entrar' : 'crear', pide && pide.correo); if (pide) $('#clave').focus(); }
+if (p) verCuenta(); else { verEntrar(pide || Q.get('entrar') || otras.some(o => o.tipo === 'nube') ? 'entrar' : 'crear', pide && pide.correo); if (pide) $('#clave').focus(); }
 </script>
 </body>
 </html>

@@ -89,6 +89,7 @@
 <script src="clases/tres/sonido.js"></script>
 <script src="clases/tres/reproductor.js"></script>
 <script src="visor.js"></script>
+<script src="siguiente.js"></script>
 <script src="teoria/temas.js"></script>
 <script src="teoria/tablero.js"></script>
 <script>
@@ -116,8 +117,7 @@ function mini(c, t) {   // la posición más característica: la del primer golp
 /* Lo que más falla en sus partidas (el historial del profesor) → el tema que lo trabaja y que aún no ha hecho */
 let analisis = [];
 function recomendado() {
-  const tot = {}; for (const h of analisis) for (const k in h.causas || {}) tot[k] = (tot[k] || 0) + h.causas[k];
-  for (const [k] of Object.entries(tot).filter(([k]) => k !== 'posicion').sort((a, b) => b[1] - a[1])) { const t = T.TEMAS.find(t => (t.causas || []).includes(k) && !completo(t)); if (t) return [t, `Lo que más le pasa: ${P.CAUSA_TXT[k]}.`]; }
+  for (const { causa } of Siguiente.causas(analisis)) { const t = Siguiente.temaDe(causa, T.TEMAS, lee(CLAVE, {})); if (t && !t.repaso) return [t.tema, `Lo que más le pasa: ${P.CAUSA_TXT[causa]}.`]; }
   const t = T.TEMAS.find(t => !completo(t)); return t ? [t, 'Para seguir por donde iba.'] : null;
 }
 const completo = t => hechoDe(t.id).ok.length >= t.practicas.length;
