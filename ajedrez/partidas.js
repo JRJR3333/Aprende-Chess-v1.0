@@ -112,6 +112,29 @@ async function analisis() {
   const yo = quien(), m = new Map(); for (const e of await pedir('analisis', 'getAll')) if (duenno(e) === yo) { const x = limpia(e), y = m.get(x.id); if (!y || (x.fecha || 0) >= (y.fecha || 0)) m.set(x.id, x); }
   return [...m.values()];
 }
+/* De qué jugador es cada análisis: en una cuenta se puede cambiar de usuario, y los fallos de uno no son del otro. Va en «de»: su usuario
+   de chess.com en minúsculas, o «li:usuario» en Lichess. Los de antes no lo llevan: se saca de la partida guardada y se apunta */
+const jugadorDe = (u, fuente) => u ? (fuente === 'lichess' ? 'li:' : '') + norma(u) : '';
+function jugadorPuesto() {   // el que está elegido en «Partidas»
+  const lee = k => { try { return JSON.parse(root.localStorage.getItem('arana.profesor.' + k)); } catch (e) { return null; } }, us = lee('usuario') || {};
+  return lee('fuente') === 'lichess' ? jugadorDe(us.lichess, 'lichess') : jugadorDe(us.chesscom);
+}
+function deQuien(e, p) {   // e: un análisis sin «de»; p: su partida
+  if (!p) return ''; const b = norma(p.blancas), n = norma(p.negras), r = norma(e.rival);
+  return r && r === b && r !== n ? n : r && r === n && r !== b ? b : p.usuario === b || p.usuario === n ? p.usuario : '';
+}
+/* Los análisis de un jugador. Los que no se sabe de quién son no se borran, y solo salen si en esta cuenta no hay de nadie más */
+async function historialDe(jugador) {
+  if (!jugador) return analisis();
+  const yo = quien(), sin = (await pedir('analisis', 'getAll')).filter(e => !e.de && duenno(e) === yo);
+  if (sin.length) {
+    const ps = new Map(); for (const p of await pedir('partidas', 'getAll')) { ps.set(p.url, p); if (p.link) ps.set(p.link, p); }
+    const sabidos = sin.map(e => { const x = limpia(e), de = deQuien(e, ps.get(e.link || String(x.id).split(/\d{4}\.\d\d\.\d\d/)[0])); return de && Object.assign(x, { de }); }).filter(Boolean);
+    if (sabidos.length && quien() === yo) await guardarAnalisis(sabidos);
+  }
+  const es = await analisis(), hay = new Set(es.map(e => e.de).filter(Boolean)), solo = hay.size === 1 && hay.has(jugador);
+  return es.filter(e => e.de ? e.de === jugador : solo);
+}
 async function porTramo(tramoDe) { const r = {}; for (const e of await analisis()) { const k = tramoDe(e); (r[k] || (r[k] = {}))[e.id] = e; } return r; }
 const recibirAnalisis = (es, cuenta) => poner({ analisis: es.map(e => marca(e, cuenta)) });
 const pasarAnalisis = async (de, a) => poner({ analisis: (await pedir('analisis', 'getAll')).filter(e => duenno(e) === de).map(e => Object.assign({}, e, { base: e.base || e.id, cuenta: a })) });
@@ -125,7 +148,12 @@ async function guardarEntero(id, an) {
   await poner({ estado: [{ k: 'entero:' + id, an }, ix, ...sobra.slice(39).map(x => ({ k: 'entero:' + x }))] });
 }
 const entero = async id => { const r = await pedir('estado', 'get', 'entero:' + id); return r && r.an || null; };
-const guardarAnalisis = async es => { es = [].concat(es); await poner({ analisis: es.map(e => marca(e, quien())) }); if (root.Cuenta) root.Cuenta.cambioAnalisis(es); };
+const guardarAnalisis = async es => {
+  es = await Promise.all([].concat(es).map(async e => {   // la misma partida, analizada por los dos que la jugaron: cada uno guarda el suyo
+    const y = e.de && await pedir('analisis', 'get', marca(e, quien()).id); return y && y.de && y.de !== e.de ? Object.assign({}, e, { id: e.id + '~' + e.de }) : e;
+  }));
+  await poner({ analisis: es.map(e => marca(e, quien())) }); if (root.Cuenta) root.Cuenta.cambioAnalisis(es);
+};
 
 /* ───── Cómo le va: en total, con cada color y con cada apertura (sin Stockfish, al momento) ───── */
 const puntosDe = p => p.res === '1/2-1/2' ? .5 : (p.res === '1-0') === (p.lado === 0) ? 1 : 0;
@@ -145,6 +173,6 @@ function resumen(ps) {
   return r;
 }
 
-const API = { PERIODOS, desdeDe, sincronizar, alDia, ultima, lista, pgn, analisis, guardarAnalisis, porTramo, recibirAnalisis, pasarAnalisis, borrarAnalisis, guardarEntero, entero, resumen, familia, nombreAp, puntosDe, deChessCom, Freno };
+const API = { PERIODOS, desdeDe, sincronizar, alDia, ultima, lista, pgn, analisis, jugadorDe, jugadorPuesto, historialDe, guardarAnalisis, porTramo, recibirAnalisis, pasarAnalisis, borrarAnalisis, guardarEntero, entero, resumen, familia, nombreAp, puntosDe, deChessCom, Freno };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Partidas = API;
 })(typeof self !== 'undefined' ? self : this);
