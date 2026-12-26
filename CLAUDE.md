@@ -42,4 +42,12 @@ https://jrjr3333.github.io/Aprende-Chess-v1.0/ (GitHub Pages desde `master`, car
 
 `for t in aspecto clases cuenta partidas profesor reglas repertorio stockfish teoria; do node ajedrez/pruebas/$t.js || break; done`
 
-Y abrir las cuatro secciones en Chromium a 390×844, sin errores en la consola.
+Y `node ajedrez/pruebas/paginas.js`: abre todas las páginas en Chromium a 390×844, sin errores, sin conexión y con el servidor caído.
+
+GitHub las pasa solo en cada propuesta (`.github/workflows/pruebas.yml`), con `cuenta-nube.js` y `version.js` (si cambia la web, suben `version.json` y `sw.js`; una clase nueva no lo necesita). Una prueba en rojo se arregla: no se quita ni se salta.
+
+## Publicar y volver atrás
+
+- Publicar: pruebas en verde y al día con `master`, el sí del dueño, y unir. `vigilancia.yml` comprueba que lo publicado es lo de `master` y que las cuentas responden; también lo mira cada día. Si falla, abre una incidencia asignada al dueño del repositorio y la cierra sola al arreglarse.
+- Volver atrás: `git revert` del cambio en una propuesta nueva, subiendo `version.json` y `sw.js` (nunca bajándolos), y se une igual. No se borra historia.
+- Antes de volver a una versión anterior, mirar si guardaba en la nube menos datos: `fundir()` de la 1.3.0 y anteriores quita los que no conoce.

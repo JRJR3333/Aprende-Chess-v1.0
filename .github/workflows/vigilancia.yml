@@ -1,0 +1,46 @@
+# Mira que la web publicada y las cuentas funcionan: al publicar y una vez al día. Si algo falla, abre una incidencia asignada al dueño del repositorio
+# (GitHub le avisa por correo) y la cierra sola cuando se arregla.
+name: Vigilancia
+on:
+  push:
+    branches: [master]
+  schedule:
+    - cron: '17 6 * * *'   # 7:17 en Madrid en invierno, 8:17 en verano
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: vigilancia
+  cancel-in-progress: true
+jobs:
+  vigilancia:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Mirar la web y las cuentas
+        id: mirar
+        env:
+          INFORME: ${{ runner.temp }}/informe.md
+        run: node ajedrez/pruebas/vigilar.js --publicado
+      - name: Avisar o dar por arreglado
+        if: ${{ !cancelled() && github.ref == 'refs/heads/master' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BIEN: ${{ steps.mirar.outcome == 'success' }}
+          INFORME: ${{ runner.temp }}/informe.md
+          ENLACE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITULO='Vigilancia: la web o las cuentas no funcionan'
+          n=$(gh issue list --state open --author 'app/github-actions' --json number,title --jq "map(select(.title == \"$TITULO\"))[0].number // empty")
+          if [ "$BIEN" = true ]; then
+            [ -z "$n" ] || gh issue close "$n" --comment "Ya funciona todo: $ENLACE"
+            exit 0
+          fi
+          { if [ -s "$INFORME" ]; then cat "$INFORME"; else echo "La comprobación no ha podido terminar."; fi; printf '\nDetalle: %s\n' "$ENLACE"; } > cuerpo.md
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file cuerpo.md
+          else gh issue create --title "$TITULO" --body-file cuerpo.md --assignee "$GITHUB_REPOSITORY_OWNER"; fi

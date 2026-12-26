@@ -32,6 +32,7 @@ textarea{width:100%; min-height:130px; font:13px/1.4 var(--mono)}
 .periodos button{border:1px solid var(--line); background:none; border-radius:10px; min-height:44px; font-size:15px}
 .periodos button[aria-pressed=true]{background:var(--cyan); color:var(--home); border-color:var(--cyan); font-weight:600}
 #cuentas{margin-top:8px}
+.dice{color:var(--red); margin:8px 0 0} .dice:empty{display:none}
 .cuenta{display:flex; align-items:center; gap:10px; margin:0 0 4px}
 .cuenta p{flex:1; margin:0}
 .wdl{display:flex; height:10px; border-radius:5px; overflow:hidden; margin:12px 0 6px; gap:2px}
@@ -96,6 +97,7 @@ textarea{width:100%; min-height:130px; font:13px/1.4 var(--mono)}
         <textarea id="pgn" placeholder="Pegue aquí el PGN de una o varias partidas" spellcheck="false"></textarea>
         <div class="fila" style="margin-top:8px"><input type="text" id="yoPgn" placeholder="Su nombre en la partida (opcional)" autocapitalize="off" spellcheck="false"><button class="btn" id="bPgn">Leer</button></div>
       </div>
+      <p class="dice" id="cMsg" role="alert"></p>
       <label class="nota" style="display:block">Análisis de una partida
         <select id="prof" aria-label="Profundidad del análisis">
           <option value="10">Rápido</option><option value="13" selected>Normal</option><option value="16">Fino (más lento)</option>
@@ -184,7 +186,7 @@ $('#usuario').value = lee(K.usuario, {})[fuente] || '';
 $('#prof').value = String(lee(K.prof, 13));
 $('#prof').onchange = () => pon(K.prof, +$('#prof').value);
 function elegirFuente(f) {
-  fuente = f;
+  fuente = f; $('#cMsg').textContent = '';
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
   $('#fUsuario').classList.toggle('oculto', f === 'pgn'); $('#fPgn').classList.toggle('oculto', f !== 'pgn');
   const us = lee(K.usuario, {}); $('#usuario').value = us[f] || '';
@@ -192,12 +194,12 @@ function elegirFuente(f) {
 }
 document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => elegirFuente(b.dataset.f); });
 elegirFuente(fuente);
-const msg = t => { $('#msg').textContent = t; };
+const msg = t => { $('#msg').textContent = t; }, msgCuenta = t => { $('#cMsg').textContent = t; };   // msgCuenta: junto al formulario, que se ve aunque no haya partidas
 const num = n => n.toLocaleString('es-ES'), plural = (n, a, b) => `${num(n)} ${n === 1 ? a : b}`;
 
 /* ───── Las partidas (0.66.0): se traen solas al abrir y se eligen por periodo ───── */
 const CUANTAS = 5;   // las que se ven de entrada: debajo hay más cosas
-let partidas = [], yo = '', origen = 'chesscom', periodo = lee('arana.profesor.periodo', '30'), cuantas = CUANTAS, traida = 0, cubierto = Infinity;
+let partidas = [], yo = '', origen = 'chesscom', periodo = lee('arana.profesor.periodo', '30'), cuantas = CUANTAS, traida = 0, cubierto = Infinity, vista = '';
 $('#periodos').innerHTML = B.PERIODOS.map(p => `<button type="button" data-p="${p.id}">${p.txt}</button>`).join('');
 const pintarPeriodo = () => $('#periodos').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === periodo));
 $('#periodos').onclick = e => { const b = e.target.closest('button'); if (!b) return; periodo = b.dataset.p; pon('arana.profesor.periodo', periodo); pararLote(); pintarPeriodo(); mostrar(); if (origen === 'chesscom' && B.desdeDe(periodo) < cubierto) traer(); };
@@ -209,7 +211,7 @@ async function mostrar() {
   const f = filtroDe(), quien = yo, per = periodo;
   const ps = sueltas ? sueltas.filter(p => origen === 'pgn' || ((p.fin || Infinity) >= f.desde && (!f.ritmo || p.ritmo === f.ritmo))) : await B.lista({ ...f, usuario: yo });
   if (quien !== yo || per !== periodo || f.ritmo !== $('#ritmo').value) return;   // ya ha elegido otra cosa
-  partidas = ps; cuantas = CUANTAS; pintarTodo();
+  partidas = ps; const que = [yo, per, f.ritmo, origen].join('|'); if (que !== vista) { vista = que; cuantas = CUANTAS; } pintarTodo();   // si solo llegan partidas nuevas, la lista sigue igual de larga
 }
 const pintarTodo = () => { pintarEstado(); pintarResumen(); pintarLista(); pintarHistorial(); pintarLote(); };
 /* Qué se enseña arriba (1.4.0): las partidas o, si no hay, un solo aviso con una sola cosa que hacer. fase: 'sin' (falta el usuario), 'trae', 'fallo' o 'bien' */
@@ -264,7 +266,7 @@ async function lichess() {
   catch (e) { if (mia !== traida) return; const txt = e instanceof TypeError ? 'Compruebe la conexión y pruebe otra vez.' : (e && e.message) || 'No he podido traer las partidas.'; fase = 'fallo'; fallo = { txt, nadie: /no conoce|no existe|no encuentr/i.test(txt) }; msg(txt); mostrar(); }
 }
 $('#bTraer').onclick = () => {
-  const u = $('#usuario').value.trim(); if (!u) return msg('Escriba su nombre de usuario.');
+  const u = $('#usuario').value.trim(); if (!u) return msgCuenta('Escriba su nombre de usuario.'); msgCuenta('');
   const us = lee(K.usuario, {}); us[fuente] = u; pon(K.usuario, us); empezar();
 };
 /* Con la cuenta elegida: lo guardado sale al momento y lo nuevo llega después */
@@ -284,7 +286,7 @@ function deTags(pgn, quien, leida) {
 async function leer(p) { return p.leida || Object.assign(P.leerPartida(await B.pgn(p.url)), { meta: p }); }
 $('#bPgn').onclick = () => {
   const gs = P.leerPGN($('#pgn').value), malas = gs.filter(g => g.error), bien = gs.filter(g => !g.error);
-  if (!bien.length) return msg(malas.length ? malas[0].error : 'No encuentro ninguna partida en el texto.');
+  msgCuenta(''); if (!bien.length) return msgCuenta(malas.length ? malas[0].error : 'No encuentro ninguna partida en el texto.');
   traida++; pararLote(); origen = 'pgn'; yo = $('#yoPgn').value.trim(); sueltas = bien.map(g => deTags('', yo, g)); fase = 'bien';
   msg(`He leído ${plural(bien.length, 'partida', 'partidas')}.` + (malas.length ? ` ${malas.length} no se pudieron leer.` : ''));
   mostrar().then(() => { if (bien.length === 1) analizarPartida(partidas[0]); });
@@ -348,7 +350,7 @@ function abrirFicha(p) {
   $('#aBarra').style.width = '0'; $('#aTxt').textContent = 'Preparando el análisis…'; scrollTo(0, 0); $('#volver').focus({ preventScroll: true });
 }
 function cerrarFicha() {
-  const k = partidas.indexOf(abierta); analizando++; abierta = null; cerrarVideo(); $('#ficha').hidden = true; $('#vLista').hidden = false; pintarTodo(); scrollTo(0, arriba);
+  const k = partidas.findIndex(p => p === abierta || p.url && p.url === abierta.url); analizando++; abierta = null; cerrarVideo(); $('#ficha').hidden = true; $('#vLista').hidden = false; pintarTodo(); scrollTo(0, arriba);
   const b = $(`#lista [data-k="${k}"]`); if (b) b.focus({ preventScroll: true });
 }
 $('#volver').onclick = () => { if (history.state && history.state.partida) history.back(); else cerrarFicha(); };
