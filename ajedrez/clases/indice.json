@@ -5,7 +5,8 @@
   "titulo": "Clase 1 · La Italiana",
   "nombre": "Negras contra la Italiana: el plan y la trampa del hígado frito",
   "duracion": 176.6,
-  "fecha": "2026-12-21"
+  "fecha": "2026-12-21",
+  "oculta": true
  },
  {
   "n": 2,
@@ -13,7 +14,8 @@
   "titulo": "Clase 2 · Contra 1.d4",
   "nombre": "Negras contra 1.d4: un plan sólido y la trampa del elefante",
   "duracion": 227,
-  "fecha": "2026-12-21"
+  "fecha": "2026-12-21",
+  "oculta": true
  },
  {
   "n": 3,
@@ -31,7 +33,8 @@
   "nombre": "La Escocesa entera: qué te van a jugar y qué contestas",
   "duracion": 142.52,
   "fecha": "2026-12-23",
-  "formato": 3
+  "formato": 3,
+  "mencion": true
  },
  {
   "n": 5,
@@ -40,7 +43,11 @@
   "nombre": "El mate que no viste: mira qué amenaza su última jugada",
   "duracion": 362.44,
   "fecha": "2026-12-23",
-  "formato": 3
+  "formato": 3,
+  "comentada": true,
+  "general": {
+   "nombre": "El mate que nadie vio: qué amenaza la última jugada del rival"
+  }
  },
  {
   "n": 6,
@@ -49,7 +56,11 @@
   "nombre": "Cuenta antes de cambiar: tres cambios que te costaron caro",
   "duracion": 410.54,
   "fecha": "2026-12-24",
-  "formato": 3
+  "formato": 3,
+  "comentada": true,
+  "general": {
+   "nombre": "Contar antes de cambiar: tres cambios que salieron caros"
+  }
  },
  {
   "n": 7,
@@ -58,6 +69,10 @@
   "nombre": "Mira antes de saltar: tres caballos al centro que salieron mal",
   "duracion": 345.13,
   "fecha": "2026-12-25",
-  "formato": 3
+  "formato": 3,
+  "comentada": true,
+  "general": {
+   "nombre": "Mirar antes de saltar: tres caballos al centro que salieron mal"
+  }
  }
 ]

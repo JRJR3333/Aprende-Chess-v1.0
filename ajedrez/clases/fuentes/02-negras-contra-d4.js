@@ -39,4 +39,4 @@ E.push({ titulo: 'Rápidas y bala', texto: 'En bala, contra todo lo que no sea 1
 E.push({ titulo: 'Resumen', texto: '1. Contra 2.c4: ...e6 y no guardes el peón con ...b5.  2. Cf6, Ae7, enroque, Cbd7.  3. Libera el alfil: c6, dxc4, Cd5, e5.  4. Si 6.Cxd5??, ¡Cxd5!', pre: L,
   flechas: [['e6', 'd5', V], ['c8', 'e6', R]], marcas: ['d5', 'c8'],
   voz: 'Resumen. Contra el gambito de dama, peón e seis, y si alguna vez comes en c cuatro, no lo defiendas con b cinco. El plan: caballo f seis, alfil e siete, enroque y caballo b d siete. Libera tu alfil con c seis, comer en c cuatro, caballo d cinco y e cinco. Y si te comen en d cinco con el caballo, recuerda la trampa del elefante. Hasta mañana.', min: 5 });
-module.exports = { n: 2, tema: 'Aperturas', titulo: 'Clase 2 · Contra 1.d4', nombre: 'Negras contra 1.d4: un plan sólido y la trampa del elefante', yo: 1, rival: 'Rival (1480)', juan: 'JRJ3333 (1476)', escenas: E };
+module.exports = { n: 2, tema: 'Aperturas', titulo: 'Clase 2 · Contra 1.d4', nombre: 'Negras contra 1.d4: un plan sólido y la trampa del elefante', yo: 1, rival: 'Rival (1480)', juan: 'Jugador (1476)', oculta: true, escenas: E };

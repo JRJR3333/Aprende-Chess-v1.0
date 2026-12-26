@@ -2,7 +2,7 @@
    yo quiera»). A pantalla completa, con barra para moverse, pausa, escenas, voz y «Guardar». No descarga ningún vídeo por su cuenta.
      Visor.abrir({ titulo, json: 'clases/04.json', audio: 'clases/04.m4a' })    un vídeo publicado
      Visor.abrir({ titulo, guion: () => guion })                                uno hecho aquí (formato de clases/tres/guion.js)
-   Opcional: clave (con qué nombre se apunta como visto, cuenta.js) · nombre (del archivo al guardar) · alAcabar() · alCerrar(visto 0..1) · fallo(error): si este aparato no puede; si no está, lo dice.
+   Opcional: aviso (una frase que hay que leer antes: se abre parado, con ella delante, y se quita al darle a reproducir) · clave (con qué nombre se apunta como visto, cuenta.js) · nombre (del archivo al guardar) · alAcabar() · alCerrar(visto 0..1) · fallo(error): si este aparato no puede; si no está, lo dice.
    Hay que llamarlo dentro de un toque: Safari solo deja sonar así. Los dos primeros parámetros son rutas desde la página.
    La voz de los hechos aquí pesa unos 100 MB: no se descarga nunca sin que lo elija quien la usa (1.5.0). «Atrás» cierra el vídeo sin salir de la página.
    La página carga: motor.js, voz/voz.js, clases/tres/guion.js, sonido.js, reproductor.js y visor.js (para solo publicados, basta con
@@ -114,15 +114,17 @@ async function abrir(opc) {
       decir('Abriendo el vídeo…');
       lienzo(1080, 1920); ok = await R.deGuion(o.guion(), p);
     } else {
-      const a = U.audio; a.src = o.audio; a.play().then(() => { if (mio !== ped || !R.estado()) a.pause(); }).catch(() => {});   // dentro del toque
+      const a = U.audio; a.src = o.audio; if (!o.aviso) a.play().then(() => { if (mio !== ped || !R.estado()) a.pause(); }).catch(() => {});   // dentro del toque
       ok = await R.deClase(async () => {
-        const r = await fetch(o.json); if (!r.ok) throw new Error('No he podido traer el vídeo (' + r.status + ').'); const C = await r.json();
+        const r = await fetch(o.json); if (!r.ok) throw new Error('No he podido traer el vídeo (' + r.status + ').'); const C = root.General ? root.General.video(await r.json(), o.titulo) : await r.json();
         if (C.formato !== 3) { lienzo(720, 1280); const v = root.ClaseAjedrez.Clase(U.lienzo, C); while (!v.listo()) await new Promise(ok => setTimeout(ok, 50)); return v; }
         lienzo(1080, 1920); const { Clase3D } = await import(BASE + 'clases/tres/clase3d.js'); return Clase3D(U.lienzo, C);
       }, a);
     }
     if (!ok || mio !== ped) return; mandos(true); decir(''); avisa('pinta');
-    const sitio = o.json && root.Cuenta ? root.Cuenta.segundo(o.json) : 0; R.seguir(sitio > 2 && sitio < R.estado().total ? sitio - 2 : 0);   // dos segundos antes, para coger el hilo
+    const sitio = o.json && root.Cuenta ? root.Cuenta.segundo(o.json) : 0;
+    if (o.aviso) { if (sitio > 2 && sitio < R.estado().total) R.ir(sitio - 2); avisa('pausa'); aviso(o.aviso); return; }
+    R.seguir(sitio > 2 && sitio < R.estado().total ? sitio - 2 : 0);   // dos segundos antes, para coger el hilo
     if (sitio) { aviso('Sigue donde lo dejó.'); U.sin.hidden = false; const antes = U.sin.textContent; U.sin.textContent = 'Desde el principio'; const quita = () => { if (U.sin.textContent === 'Desde el principio') { U.sin.textContent = antes; decir(''); } }; U.sin.onclick = () => { quita(); if (mio === ped) R.seguir(0); }; setTimeout(quita, 5000); }
   } catch (e) {
     console.warn('vídeo:', e && e.message); if (mio !== ped) return; const q = o;
@@ -151,5 +153,5 @@ async function guardar() {
 }
 /* Al abrir una página con vídeos hechos aquí: deja lista la gráfica, y la voz solo si ya está guardada (no descarga 105 MB sin que él pida un vídeo) */
 async function preparar() { root.Reproductor3D.adelantar(); try { if (await caches.match(BASE + 'voz/vocoder.int8.onnx', { ignoreSearch: true })) await voz(); } catch (e) {} }
-root.Visor = { abrir, preparar, cerrar: () => { if (U && !U.d.hidden) cerrar(); }, voz, adelantar: (guion, inicio) => { if (piper) root.Reproductor3D.adelantar(guion, piper, inicio); else { root.Reproductor3D.adelantar(); guardada().then(si => si && voz().then(p => root.Reproductor3D.adelantar(guion, p, inicio))).catch(() => {}); } }, sinVoz: () => sinVoz, estado: () => R && U && !U.d.hidden ? Object.assign({ aviso: U.espera.hidden ? '' : U.txt.textContent }, R.estado()) : null };
+root.Visor = { abrir, abierto: () => !!U && !U.d.hidden, preparar, cerrar: () => { if (U && !U.d.hidden) cerrar(); }, voz, adelantar: (guion, inicio) => { if (piper) root.Reproductor3D.adelantar(guion, piper, inicio); else { root.Reproductor3D.adelantar(); guardada().then(si => si && voz().then(p => root.Reproductor3D.adelantar(guion, p, inicio))).catch(() => {}); } }, sinVoz: () => sinVoz, estado: () => R && U && !U.d.hidden ? Object.assign({ aviso: U.espera.hidden ? '' : U.txt.textContent }, R.estado()) : null };
 })(self);

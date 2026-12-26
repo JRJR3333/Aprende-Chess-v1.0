@@ -28,10 +28,11 @@ function construir(F) {
 const voz = () => VOZ;
 const dur = f => +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString();
 // La pone (o la cambia) en clases/indice.json
-function apuntar(C) {
+function apuntar(C, F) {
   const nn = String(C.n).padStart(2, '0');
   const idxF = path.join(DIR, 'indice.json'), idx = fs.existsSync(idxF) ? JSON.parse(fs.readFileSync(idxF, 'utf8')) : [];
   const item = { n: C.n, tema: C.tema, titulo: C.titulo, nombre: C.nombre, duracion: C.duracion, fecha: new Date().toISOString().slice(0, 10) }; if (C.formato) item.formato = C.formato;
+  for (const k of ['comentada', 'general', 'mencion', 'oculta']) if (F[k]) item[k] = F[k];   // para quien no es el jugador de las partidas: ../general.js
   const k = idx.findIndex(x => x.n === C.n); if (k >= 0) idx[k] = Object.assign(idx[k], item, { fecha: idx[k].fecha }); else idx.push(item); idx.sort((a, b) => a.n - b.n);
   fs.writeFileSync(idxF, JSON.stringify(idx, null, 1) + '\n');
   console.log(`Clase ${nn}: ${C.escenas.length} escenas, ${C.duracion} s → ${nn}.json y ${nn}.m4a`);
@@ -39,7 +40,8 @@ function apuntar(C) {
 async function main() {
   const [, , fuente, ...resto] = process.argv; if (!fuente) { console.error('Uso: node hacer.js fuentes/NN-tema.js [--video salida.mp4]'); process.exit(1); }
   const F = require(path.resolve(fuente));
-  if (F.formato === 3) { const C3 = await require('./tres/hacer3d.js').hacer(F, resto, { voz, dur }); if (C3) apuntar(C3); return; }
+  if (/tus partidas/i.test(F.tema) && !(F.comentada && F.general && F.general.nombre)) throw new Error('Falta «comentada: true, general: { nombre: … }» en la clase (ver ../general.js).');
+  if (F.formato === 3) { const C3 = await require('./tres/hacer3d.js').hacer(F, resto, { voz, dur }); if (C3) apuntar(C3, F); return; }
   const nn = String(F.n).padStart(2, '0'), C = { n: F.n, tema: F.tema, titulo: F.titulo, nombre: F.nombre, yo: F.yo, rival: F.rival, juan: F.juan, reloj: F.reloj || '10:00', escenas: construir(F) };
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'clase-')), modelo = voz();
   require('./tres/hacer3d.js').decirTodo(C.escenas.map((e, i) => ({ txt: e.voz, crudo: path.join(tmp, i + '.wav') })), modelo);
@@ -51,7 +53,7 @@ async function main() {
   const m4a = path.join(DIR, nn + '.m4a'); execFileSync('ffmpeg', ['-v', 'error', '-y', ...ins, '-filter_complex', mezcla, '-map', '[out]', '-ac', '1', '-c:a', 'aac', '-b:a', '24k', m4a]);
   C.duracion = +TOTAL.toFixed(1); for (const e of C.escenas) { delete e.t; delete e.dur; }
   fs.writeFileSync(path.join(DIR, nn + '.json'), JSON.stringify(C));
-  apuntar(C);
+  apuntar(C, F);
   const iv = resto.indexOf('--video'); if (iv >= 0) await video(C, resto[iv + 1] || path.join(tmp, nn + '.mp4'), m4a, tmp);
   fs.rmSync(tmp, { recursive: true, force: true });
 }

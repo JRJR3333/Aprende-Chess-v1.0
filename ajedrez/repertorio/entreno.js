@@ -134,8 +134,8 @@ function cuesta(fen, linea, lado, cp) {
 /* Un error y su castigo, en una escena. de: 'tuyo' (lo que no hay que jugar) o 'suyo' (cómo aprovecharlo). null si no se puede explicar */
 function escenaError(a, l, i, e, de) {
   const j = l.jugadas[i], mio = de === 'tuyo', lado = new M.Pos(j.fen).side, golpes = [], g = (voz, x) => golpes.push(Object.assign({ voz, cam: 'medio' }, x));
-  const veces = mio ? (e.yo > 1 ? `Tú lo has jugado ${e.yo} veces.` : e.n > 1 ? `En tus partidas ha salido ${e.n} veces.` : e.n ? 'Ha salido en una de tus partidas.' : 'Parece natural, pero no funciona.') : e.n - e.yo > 1 ? `Te lo han jugado ${e.n - e.yo} veces.` : 'Ha salido en tus partidas.';
-  g(`${mio ? 'Lo que no debes jugar aquí es' : 'Si tu rival se equivoca y juega'} |${dice(j.fen, e.u)}${mio ? '' : ', tienes que aprovecharlo'}. ${veces}`, { an: [`${e.u} ${e.cp >= 250 ? '??' : '?'}`] });
+  const veces = root.General && !root.General.propia() ? (mio ? 'Parece natural, pero no funciona.' : '') : mio ? (e.yo > 1 ? `Tú lo has jugado ${e.yo} veces.` : e.n > 1 ? `En tus partidas ha salido ${e.n} veces.` : e.n ? 'Ha salido en una de tus partidas.' : 'Parece natural, pero no funciona.') : e.n - e.yo > 1 ? `Te lo han jugado ${e.n - e.yo} veces.` : 'Ha salido en tus partidas.';
+  g(`${mio ? 'Lo que no debes jugar aquí es' : 'Si tu rival se equivoca y juega'} |${dice(j.fen, e.u)}${mio ? '' : ', tienes que aprovecharlo'}. ${veces}`.trim(), { an: [`${e.u} ${e.cp >= 250 ? '??' : '?'}`] });
   let fen = tras(j.fen, e.u); const f0 = fen, pv = e.pv.slice(), r = pv[0], id = pule(I.ideas(fen, r, pv, { rival: mio, mate: e.mate }), mio).slice(0, 2);
   g(`${mio ? 'Está mal, porque te contestan' : 'La respuesta es'} |${dice(fen, r)}.${id.length ? ` La idea es ${juntar(id.map(x => x.que))}.` : ''}`, { an: [`${r} !`], cam: 'cerca', senala: id.length ? [unicas(id.flatMap(x => x.senala))] : [] });
   // se enseña el resto del castigo hasta donde se ve lo que cuesta

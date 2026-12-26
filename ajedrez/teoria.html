@@ -55,6 +55,7 @@
 <body>
 <script src="nube.js"></script>
 <script src="cuenta.js"></script>
+<script src="general.js"></script>
 <script src="nav.js" data-aqui="teoria"></script>
 <main>
   <div id="indice">
@@ -66,6 +67,7 @@
     <div class="modos" id="modos" role="group" aria-label="Cómo verlo">
       <button data-m="video" aria-haspopup="dialog">▶ Vídeo</button><button data-m="pasos">Paso a paso</button><button data-m="mapa">Mapa</button><button data-m="practica">Practicar</button>
     </div>
+    <p class="nota" id="aviso" hidden></p>
     <section id="pTablero" hidden>
       <div class="ejs" id="ejs" role="group" aria-label="Ejercicios"></div>
       <div id="tablero"></div>
@@ -91,7 +93,7 @@
 <script src="teoria/tablero.js"></script>
 <script>
 'use strict';
-const M = self.AjedrezMotor, P = self.Profesor, L = self.Leccion, G = self.Guion3D, T = self.Teoria, $ = s => document.querySelector(s);
+const M = self.AjedrezMotor, P = self.Profesor, L = self.Leccion, G = self.Guion3D, T = Object.assign({}, self.Teoria, { TEMAS: General.de(self.Teoria.TEMAS) }), $ = s => document.querySelector(s);
 const Q = new URLSearchParams(location.search), CLAVE = 'arana.profesor.teoria';   // { idTema: { visto: 1, ok: [ejercicios resueltos] } }
 const lee = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return; } Cuenta.cambio(k); };
@@ -136,15 +138,16 @@ const minis = () => $('#lista').querySelectorAll('.tema').forEach(b => mini(b.qu
 let tema = null, modo = '', arriba = 0, turno = 0, clases = null;
 const tab = new TableroVivo($('#tablero'), { alMover: u => ejercicio.jugada(u) });
 const hayVideo = t => !!t.escenas && !(t.videoClase && clases && clases.includes(t.clase));   // videoClase: su vídeo es esa clase, en cuanto esté publicada
-async function abrir(id, m) {
+async function abrir(id, m, directo) {
   const t = T.TEMAS.find(x => x.id === id); if (!t) return;
   if (!tema) { arriba = scrollY; history.pushState({ tema: id }, ''); } tema = t; $('#pTablero').hidden = true;
   $('#indice').hidden = true; $('#ficha').hidden = false; scrollTo(0, 0);
   $('#fTit').innerHTML = `${esc(t.titulo)}<small>${esc(t.nombre)}</small>`;
   $('#modos [data-m=video]').hidden = !hayVideo(t); $('#modos [data-m=pasos]').hidden = !t.escenas; $('#modos [data-m=mapa]').hidden = !t.mapa; $('#modos').hidden = !t.escenas;
+  $('#aviso').textContent = General.aviso(t.id); $('#aviso').hidden = !General.aviso(t.id);
   $('#enlaces').innerHTML = (t.clase && (!clases || clases.includes(t.clase)) ? `<a class="btn vid" data-ir="clases.html" data-q="n=${t.clase}">▶ Ver la clase en vídeo</a>` : '') + (t.repertorio && document.querySelector('.nv a[href^="repertorio"]') ? `<a class="btn sec" data-ir="repertorio.html" data-q="ap=${t.repertorio}">Ver en mi repertorio</a>` : '');
   $('#enlaces').querySelectorAll('a').forEach(a => { a.href = enlace(a.dataset.ir, a.dataset.q); });
-  poner(m && (m !== 'video' || hayVideo(t)) && (m === 'practica' || (m === 'mapa' ? t.mapa : t.escenas)) ? m : t.escenas ? 'pasos' : 'practica');
+  poner(m && (m !== 'video' || hayVideo(t)) && (m === 'practica' || (m === 'mapa' ? t.mapa : t.escenas)) ? m : t.escenas ? 'pasos' : 'practica', directo);
 }
 function cerrarFicha() { turno++; Visor.cerrar(); tema = null; $('#ficha').hidden = true; $('#indice').hidden = false; lista(); scrollTo(0, arriba); }
 $('#volver').onclick = () => { if (history.state && history.state.tema) history.back(); else cerrarFicha(); };
@@ -152,8 +155,8 @@ addEventListener('popstate', () => {
   if (tema && Visor.estado()) { Visor.cerrar(); history.pushState({ tema: tema.id }, ''); return; }   // «atrás» con el vídeo abierto: solo cierra el vídeo
   if (tema) cerrarFicha();
 });
-function poner(m) {
-  if (m === 'video') { if (!modo || $('#pTablero').hidden) poner('pasos'); verVideo(); return; }   // el vídeo va encima: al cerrarlo, la ficha sigue donde estaba
+function poner(m, directo) {
+  if (m === 'video') { if (!modo || $('#pTablero').hidden) poner('pasos'); verVideo(directo); return; }   // el vídeo va encima: al cerrarlo, la ficha sigue donde estaba
   modo = m; turno++; $('#pTablero').hidden = false;
   document.querySelectorAll('#modos button').forEach(b => { if (b.dataset.m !== 'video') b.setAttribute('aria-pressed', b.dataset.m === m); });
   $('#ejs').hidden = $('#bPrac').hidden = m !== 'practica'; $('#bPasos').hidden = m !== 'pasos'; $('#tRes').hidden = true; $('#tMapa').hidden = m !== 'mapa';
@@ -273,17 +276,18 @@ $('#ePista').onclick = () => ejercicio.pista();
 $('#eSig').onclick = () => { const s = ejercicio.siguiente(); if (!s) return; if (s[0] === tema) ejercicio.empezar(s[1]); else abrir(s[0].id); };
 
 /* ───── El vídeo en 3D, en el reproductor del profesor (visor.js), encima de la ficha ───── */
-const verVideo = () => {
+const verVideo = directo => {   // directo: desde un enlace, sin haber podido leer la ficha
   const t = tema, visto = () => apuntar(t.id, x => { x.visto = 1; });
-  Visor.abrir({ titulo: t.titulo, nombre: `teoria ${t.titulo}`, json: `teoria/${t.id}.json`, audio: `teoria/${t.id}.m4a`, alAcabar: visto, alCerrar: v => { if (v > .8) visto(); } });
+  Visor.abrir({ titulo: t.titulo, nombre: `teoria ${t.titulo}`, aviso: directo ? General.aviso(t.id) : '', json: `teoria/${t.id}.json`, audio: `teoria/${t.id}.m4a`, alAcabar: visto, alCerrar: v => { if (v > .8) visto(); } });
 };
 
 addEventListener('progreso', () => { if (!tema) lista(); });   // visto en otro aparato
 lista(); [150, 600].forEach(t => setTimeout(minis, t));   // las piezas son imágenes: se repinta cuando han cargado
-fetch('clases/indice.json', { cache: 'no-cache' }).then(r => r.json()).then(ix => { clases = ix.map(c => c.n); }).catch(() => {}).then(() => { if (Q.get('t')) abrir(Q.get('t'), Q.get('m')); });
+fetch('clases/indice.json', { cache: 'no-cache' }).then(r => r.json()).then(ix => { clases = General.clases(ix).map(c => c.n); }).catch(() => {}).then(() => { if (Q.get('t')) abrir(Q.get('t'), Q.get('m'), true); });
 // los 60 últimos análisis de sus partidas, para recomendarle un tema
 self.Partidas.analisis().then(a => { analisis = (a || []).filter(e => e && !e.vacia).sort((x, y) => (y.jugada || 0) - (x.jugada || 0)).slice(0, 60); if (analisis.length && !tema) lista(); }).catch(() => {});
 setTimeout(() => Reproductor3D.adelantar(), 1000);   // la gráfica, lista para el primer vídeo
+General.vigilar();
 window.__teoria = { abrir, poner, tab, ejercicio, pasos, mapa, verVideo };
 </script>
 </body>

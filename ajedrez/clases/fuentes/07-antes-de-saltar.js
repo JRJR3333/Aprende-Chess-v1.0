@@ -9,7 +9,7 @@
 const A = { desde: 'r6r/ppk1nppp/2n1p3/1Bp5/8/2N5/PPP2PPP/3RR1K1 w - - 2 17', ult: 'd7c7' };
 const B = { desde: 'r2q1rk1/pppb1ppp/2nbpn2/8/8/2NN4/PPPQBPPP/R1B2RK1 w - - 6 10', ult: 'e8g8' };
 const C = { desde: 'r3k1nr/pp2b1pp/3p1q2/2p2b2/8/2NQ4/PPP1BPPP/R1B1R1K1 w kq - 2 13', ult: 'c8f5' };
-module.exports = { formato: 3, n: 7, tema: 'Tus partidas', titulo: 'Clase 7 · Tus partidas', nombre: 'Mira antes de saltar: tres caballos al centro que salieron mal', yo: 0, escenas: [
+module.exports = { formato: 3, n: 7, tema: 'Tus partidas', titulo: 'Clase 7 · Tus partidas', nombre: 'Mira antes de saltar: tres caballos al centro que salieron mal', yo: 0, comentada: true, general: { nombre: 'Mirar antes de saltar: tres caballos al centro que salieron mal' }, escenas: [
   { truco: 'TU FALLO DE LA SEMANA', titulo: 'Saltas sin mirar', fijate: 'Antes de saltar: ¿quién puede comer en esa casilla?', tono: 'r', ...A, golpes: [
     { voz: 'Este salto de caballo te costó una pieza entera. Y el jueves hiciste casi el mismo salto en tres partidas.', senala: [['c3-d5 r', 'd5 r']], cam: 'general' },
     { voz: 'La idea de llevar el caballo al centro es buena. Lo que falla es el momento: saltas antes de mirar qué te espera allí.', cam: 'cerca' },

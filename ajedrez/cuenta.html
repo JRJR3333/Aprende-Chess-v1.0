@@ -38,6 +38,7 @@ section+.card,.btn+.card{margin-top:12px} #vEntrar,#vCuenta{margin-bottom:12px}
 <body>
 <script src="nube.js"></script>
 <script src="cuenta.js"></script>
+<script src="general.js"></script>
 <script src="nav.js" data-aqui="cuenta"></script>
 <main>
   <section id="vEntrar" hidden>
@@ -127,12 +128,12 @@ async function verCuenta() {
 let clases = null, temas = null;
 async function pintarAvance() {
   if (!clases) { clases = await fetch('clases/indice.json').then(r => r.json()).catch(() => []); await new Promise(ok => { const s = document.createElement('script'); s.src = 'teoria/temas.js'; s.onload = s.onerror = ok; document.head.appendChild(s); }); temas = self.Teoria ? self.Teoria.TEMAS : []; }
-  const v = lee('clases', []), t = lee('teoria', {}), an = (await Partidas.analisis().catch(() => [])).filter(e => !e.vacia).length, tj = Object.values(lee('repertorio', {}).tarjetas || {});
+  const vis = General.clases(clases), v = lee('clases', []), t = lee('teoria', {}), an = (await Partidas.analisis().catch(() => [])).filter(e => !e.vacia).length, tj = Object.values(lee('repertorio', {}).tarjetas || {});
   const f = (txt, n, de) => `<li><span>${txt}<b>${de ? `${n} de ${de}` : n}</b></span>${de ? `<div class="barra" aria-hidden="true"><i style="width:${Math.min(100, 100 * n / de)}%"></i></div>` : ''}</li>`;
-  $('#av').innerHTML = f('Clases vistas', clases.filter(c => v.includes(c.n)).length, clases.length) + f('Vídeos de teoría vistos', temas.filter(x => t[x.id] && t[x.id].visto).length, temas.length) +
+  $('#av').innerHTML = f('Clases vistas', vis.filter(c => v.includes(c.n)).length, vis.length) + f('Vídeos de teoría vistos', temas.filter(x => t[x.id] && t[x.id].visto).length, temas.length) +
     f('Ejercicios resueltos', temas.reduce((a, x) => a + ((t[x.id] || {}).ok || []).length, 0), temas.reduce((a, x) => a + x.practicas.length, 0)) + f('Jugadas del repertorio aprendidas', tj.filter(x => x.c >= 3).length) + f('Partidas analizadas', an);
 }
-$('#fUsuario').onsubmit = e => { e.preventDefault(); hacer($('#fUsuario button'), '#dUsuario', 'Buscando en chess.com…', async () => { const u = await C.mirarChess($('#miChess').value); C.ponUsuario(u); $('#miChess').value = u; dice('#dUsuario', 'Guardado. Sus partidas salen en «Partidas».', 'bien'); }); };
+$('#fUsuario').onsubmit = e => { e.preventDefault(); hacer($('#fUsuario button'), '#dUsuario', 'Buscando en chess.com…', async () => { const u = await C.mirarChess($('#miChess').value); C.ponUsuario(u); $('#miChess').value = u; pintarAvance(); dice('#dUsuario', 'Guardado. Sus partidas salen en «Partidas».', 'bien'); }); };
 $('#bPasar').onclick = () => verEntrar('crear'); $('#bOtraVez').onclick = () => verEntrar('entrar', p.correo);
 $('#bSalir').onclick = async () => { $('#bSalir').disabled = true; $('#bSalir').textContent = 'Guardando y saliendo…'; try { await C.salir(); otraVez(); } catch (e) { $('#bSalir').disabled = false; $('#bSalir').textContent = 'Salir o cambiar de cuenta'; dice('#dClave', 'No hay sitio en este aparato para guardar su avance, así que no he salido.', 'error'); } };
 $('#bClave').onclick = () => hacer($('#bClave'), '#dClave', 'Un momento…', async () => { await C.olvidada(p.correo); dice('#dClave', `Le he enviado un correo a ${p.correo} para poner otra. Mire también en «no deseado».`, 'bien'); });
