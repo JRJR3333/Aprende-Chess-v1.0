@@ -88,5 +88,11 @@ const NUBE = { proyecto: P, clave: 'prueba', registro: true };
   assert.deepStrictEqual(await ls(D, 'clases'), [1, 2, 3]); assert.strictEqual((await D.evaluate(() => Partidas.analisis())).length, 1);
   await salir(D); await D.evaluate(() => Partidas.guardarAnalisis({ id: 'invitado', fecha: 1 })); await D.fill('#soloChess', 'ana'); await D.click('#bChess'); await D.waitForURL(/profesor\.html/); await partidas(D, 1); assert.strictEqual(await ls(D, 'clases'), null);
   await ve(D, 'ajedrez/cuenta.html'); await D.click('.otra'); await D.waitForURL(/profesor\.html/); await partidas(D, 2); assert.deepStrictEqual(await ls(D, 'clases'), [1, 2, 3]); assert.deepStrictEqual((await D.evaluate(() => Partidas.analisis())).map(e => e.id), ['viejo']); bien('perfiles de chess.com en un mismo aparato');
+  // una copia descargada se carga en otro aparato, se suma a lo que hay y no se mezcla con la de otro usuario
+  { await ve(D, 'ajedrez/cuenta.html'); await D.click('details summary'); const [f] = await Promise.all([D.waitForEvent('download'), D.click('#bDatos')]), copia = await f.path(), E = await movil(true, false);
+    await ve(E, 'ajedrez/cuenta.html'); await E.evaluate(() => localStorage.setItem('arana.profesor.clases', '[3,7]')); await E.click('details summary'); const carga = async (a, sel) => { await E.setInputFiles('#fCopia', a); await E.waitForSelector('#dCargar.' + sel); };
+    await carga({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') }, 'error'); assert.deepStrictEqual(await ls(E, 'clases'), [3, 7]);
+    await carga(copia, 'bien'); assert.deepStrictEqual(await ls(E, 'clases'), [1, 2, 3, 7]); assert.deepStrictEqual((await E.evaluate(() => Partidas.analisis())).map(e => e.id), ['viejo']); assert.strictEqual((await E.evaluate(() => Cuenta.usuario())).toLowerCase(), 'jrj3333'); await foto(E, '9-copia');
+    await E.evaluate(() => Cuenta.ponUsuario('ana')); await carga(copia, 'error'); bien('una copia descargada se carga en otro aparato y se suma'); }
   assert.deepStrictEqual(errores, []); bien('sin errores en la consola'); await nav.close(); srv.close();
 })().catch(e => { console.error('✗', e); process.exit(1); });

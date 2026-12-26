@@ -53,7 +53,33 @@ function rachaDe(dias, ahora) {
 /* Los análisis se suben por tramos de diez días de cuando se jugó la partida (un documento no puede pasar de 1 MB) */
 function tramoDe(e) { const d = new Date((e.jugada || (e.fecha || 0) / 1000) * 1000); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${Math.min(2, Math.floor((d.getUTCDate() - 1) / 10))}`; }
 
-if (typeof module !== 'undefined' && module.exports) { module.exports = { fundir, tramoDe, firme, rachaDe }; return; }
+/* ───── Una copia descargada, para volver a cargarla ─────
+   El archivo puede venir de cualquiera: solo se coge el avance (no los ajustes), con la forma que debe tener, y ningún texto con código. */
+function limpiarCopia(d, ahora) {
+  const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, num = x => typeof x === 'number' && isFinite(x) && x >= 0, txt = x => typeof x === 'string' && x.length < 400 && !/[<>"&]/.test(x);
+  const mapa = (x, f) => { const r = {}; for (const [k, v] of Object.entries(obj(x))) if (txt(k) && !['__proto__', 'constructor', 'prototype'].includes(k)) { const y = f(v, k); if (y !== undefined) r[k] = y; } return r; };
+  const lista = (x, f) => (Array.isArray(x) ? x : []).filter(f), nums = x => lista(x, n => num(n) && n % 1 === 0), tope = (ahora || Date.now()) + 36 * 864e5;   // ninguna fecha puede pasar del repaso más largo
+  const a = obj(obj(d).avance), r = {}, us = obj(a.usuario).chesscom;
+  if (obj(d).app !== 'Aprende Chess') return null;
+  if (a.clases) r.clases = nums(a.clases);
+  if (a.teoria) r.teoria = mapa(a.teoria, x => ({ visto: obj(x).visto ? 1 : 0, ok: nums(obj(x).ok) }));
+  if (a.vistos) r.vistos = mapa(a.vistos, x => num(x) && x <= tope ? x : undefined);
+  if (a.dias) r.dias = mapa(a.dias, (x, k) => !/^\d{4}-\d\d-\d\d$/.test(k) ? undefined : x === 1 ? 1 : Array.isArray(x) ? lista(x, txt) : undefined);
+  if (a.segundos) r.segundos = mapa(a.segundos, x => Array.isArray(x) && num(x[0]) && num(x[1]) && x[1] <= tope ? [x[0], x[1]] : undefined);
+  if (a.repertorio) {
+    const p = obj(a.repertorio), mia = x => typeof x === 'string' && /^mia-[a-z0-9]+$/.test(x);
+    r.repertorio = { tarjetas: mapa(p.tarjetas, x => num(obj(x).c) && x.c % 1 === 0 && x.c < DIAS.length && num(x.t) && x.t <= tope ? { c: x.c, t: x.t } : undefined), grupos: mapa(p.grupos, x => x === 'fijo' || x === 'cambiante' ? x : undefined),
+      propias: lista(p.propias, x => mia(obj(x).id) && txt(x.nombre) && txt(x.contra) && Array.isArray(x.lineas) && x.lineas.length && x.lineas.every(l => Array.isArray(l) && l.length === 2 && l.every(txt))).map(x => ({ id: x.id, color: x.color ? 1 : 0, nombre: x.nombre, contra: x.contra, lineas: x.lineas, propia: true })), borradas: lista(p.borradas, mia) };
+    if (Array.isArray(p.ahora) && p.ahora.length === 2 && p.ahora.every(txt)) r.repertorio.ahora = p.ahora;
+  }
+  const analisis = lista(obj(d).analisis, e => txt(obj(e).id) && e.id && num(e.fecha)).map(e => {
+    const x = { id: e.id }; for (const k of ['fecha', 'jugada', 'elo', 'precision', 'conPrisa', 'grave', 'error', 'imprecision', 'vacia']) if (num(e[k])) x[k] = e[k]; else if (e[k] === true) x[k] = true;
+    for (const k of ['ritmo', 'fin']) if (txt(e[k])) x[k] = e[k]; if (/^https:\/\/(www\.chess\.com|lichess\.org)\//.test(e.link) && txt(e.link)) x.link = e.link; x.causas = mapa(e.causas, n => num(n) ? n : undefined); return x;
+  });
+  return { usuario: typeof us === 'string' && /^[\w-]{2,40}$/.test(us) ? us : '', avance: r, analisis };
+}
+
+if (typeof module !== 'undefined' && module.exports) { module.exports = { fundir, tramoDe, firme, rachaDe, limpiarCopia }; return; }
 
 /* ───── Este aparato ───── */
 const LS = root.localStorage;
@@ -254,6 +280,14 @@ async function datos() {
   let pag = ''; do { const l = await fs(id, `/usuarios/${id}/analisis?pageSize=100${pag && '&pageToken=' + encodeURIComponent(pag)}`); for (const d of l.documents || []) r.nube.analisis[d.name.split('/').pop()] = lee1(d); pag = l.nextPageToken || ''; } while (pag);
   return r;
 }
+/* Suma a la cuenta activa una copia descargada con «datos». No quita nada de lo que ya hay */
+async function cargar(texto) {
+  let c = null; try { c = limpiarCopia(JSON.parse(texto)); } catch (e) {} if (!c) throw new Fallo('Ese archivo no es una copia de Aprende Chess.', 'copia');
+  const u = usuario(); if (u && c.usuario && u.toLowerCase() !== c.usuario.toLowerCase()) throw new Fallo(`Esa copia es de «${c.usuario}» y aquí está puesto «${u}». Entre primero con «${c.usuario}».`, 'copia');
+  const P = root.Partidas, ya = new Map(P ? (await P.analisis()).map(e => [e.id, e.fecha || 0]) : []), nuevos = c.analisis.filter(e => !ya.has(e.id) || e.fecha > ya.get(e.id));
+  escribir(fundir(local(), { v: c.avance, t: {} })); if (!u && c.usuario) ponUsuario(c.usuario); if (P && nuevos.length) { await P.recibirAnalisis(nuevos, reg.activa); cambioAnalisis(nuevos); }
+  seguirSin(); avisar('progreso'); pronto(500); return { analisis: nuevos.length };
+}
 async function borrarCuenta(clave) {   // la nube y este aparato
   const id = reg.activa; if (!enNube()) return; const r = await auth('signInWithPassword', { email: perfil().correo, password: clave, returnSecureToken: true });
   if (r.localId !== id) throw new Fallo('El correo o la contraseña no son correctos.', 'INVALID_PASSWORD'); guardaSesion(id, r.idToken, r.refreshToken, r.expiresIn);
@@ -279,5 +313,5 @@ root.addEventListener('storage', e => { if (e.key === REG && e.newValue && JSON.
 root.addEventListener('online', () => pronto(500));
 document.addEventListener('visibilitychange', () => { if (enNube()) sincronizar().catch(() => {}); });   // al salir sube lo último; al volver trae lo de otro aparato
 root.addEventListener('load', () => pronto(100));
-root.Cuenta = { activa, perfil, viejas: () => reg.viejas, empezado: () => !!reg.empezado, configurada, enNube, hayAvance: hay, registro, cambio, cambioAnalisis, visto, estaVisto, hecho, racha, segundo, usuario, ponUsuario, mirarChess, registrar, entrar, entrarLocal, salir, olvidada, confirmado, reenviar, datos, borrarCuenta, CLAVE_MIN, otras, cambiarA, seguirSin, sincronizar, estado: () => estado };
+root.Cuenta = { activa, perfil, viejas: () => reg.viejas, empezado: () => !!reg.empezado, configurada, enNube, hayAvance: hay, registro, cambio, cambioAnalisis, visto, estaVisto, hecho, racha, segundo, usuario, ponUsuario, mirarChess, registrar, entrar, entrarLocal, salir, olvidada, confirmado, reenviar, datos, cargar, borrarCuenta, CLAVE_MIN, otras, cambiarA, seguirSin, sincronizar, estado: () => estado };
 })(typeof self !== 'undefined' ? self : this);

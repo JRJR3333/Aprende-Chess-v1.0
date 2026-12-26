@@ -97,6 +97,7 @@ summary{cursor:pointer; min-height:44px; display:flex; align-items:center; font-
   <section class="card" id="cInst" hidden><h2>Tenerlo como una app</h2><p class="nota" id="iTxt"></p><button class="btn" id="bInst" hidden>Instalar</button></section>
   <details class="card"><summary>Qué se guarda y dónde</summary><div id="priv"></div>
     <button class="btn" id="bDatos">Descargar mis datos</button><p class="dice" id="dDatos" role="status"></p>
+    <button class="btn" id="bCargar">Cargar una copia</button><input type="file" id="fCopia" accept=".json,application/json" aria-label="Archivo con la copia" hidden><p class="dice" id="dCargar" role="status"></p>
     <form id="fBorrar" hidden><h2 style="margin-top:16px">Borrar la cuenta</h2><p class="nota">Se borran la cuenta, su avance y sus partidas, en la nube y en este aparato. En otro aparato donde haya entrado puede quedar una copia: bórrela desde los ajustes de su navegador. No se puede deshacer.</p><label for="claveB">Su contraseña</label><input id="claveB" type="password" autocomplete="current-password" required><button class="btn mal">Borrar mi cuenta para siempre</button><p class="dice" id="dBorrar" role="status"></p></form>
   </details>
 </main>
@@ -153,8 +154,12 @@ async function verConfirmado() {   // sin confirmar puede usarla igual: solo se 
 $('#bConf').onclick = () => hacer($('#bConf'), '#dConf', 'Un momento…', async () => { await C.reenviar(); dice('#dConf', 'Enviado. Mire también en «no deseado».', 'bien'); });
 $('#bDatos').onclick = () => hacer($('#bDatos'), '#dDatos', 'Preparando el archivo…', async () => {
   const u = URL.createObjectURL(new Blob([JSON.stringify(await C.datos(), null, 1)], { type: 'application/json' })), a = document.createElement('a');
-  a.href = u; a.download = 'aprende-chess-mis-datos.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); dice('#dDatos', 'Listo. El archivo lleva su cuenta, su avance y sus análisis.', 'bien');
+  a.href = u; a.download = 'aprende-chess-mis-datos.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); dice('#dDatos', 'Listo. Guarde el archivo: lleva su avance y sus análisis, y puede volver a cargarlo aquí o en otro aparato.', 'bien');
 });
+$('#bCargar').onclick = () => $('#fCopia').click();
+$('#fCopia').onchange = () => { const f = $('#fCopia').files[0]; if (!f) return; hacer($('#bCargar'), '#dCargar', 'Cargando la copia…', async () => {
+  if (f.size > 5e7) return dice('#dCargar', 'Ese archivo es demasiado grande.', 'error');
+  const n = (await C.cargar(await f.text())).analisis; dice('#dCargar', `Listo. He sumado su avance${n ? ` y ${n} ${n === 1 ? 'análisis' : 'análisis nuevos'}` : ''}. No se ha quitado nada.`, 'bien'); if (p) await pintarAvance(); }).finally(() => { $('#fCopia').value = ''; }); };
 let clases = null, temas = null;
 async function pintarAvance() {
   if (!clases) { clases = await fetch('clases/indice.json').then(r => r.json()).catch(() => []); await new Promise(ok => { const s = document.createElement('script'); s.src = 'teoria/temas.js'; s.onload = s.onerror = ok; document.head.appendChild(s); }); temas = self.Teoria ? self.Teoria.TEMAS : []; }

@@ -1,6 +1,6 @@
 // Prueba de unir avances de dos aparatos: node ajedrez/pruebas/cuenta.js
 'use strict';
-const assert = require('assert'), { fundir, tramoDe, firme, rachaDe } = require('../cuenta.js'), DIA = 864e5;
+const assert = require('assert'), { fundir, tramoDe, firme, rachaDe, limpiarCopia } = require('../cuenta.js'), DIA = 864e5;
 const A = { v: { clases: [1, 3], usuario: { chesscom: 'Uno' }, vistos: { a: 5, b: 9 }, teoria: { mate: { visto: 1, ok: [0] } },
   repertorio: { tarjetas: { x: { c: 2, t: 100 * DIA + 3 * DIA }, y: { c: 0, t: 90 * DIA } }, grupos: {}, ahora: ['p', 'q'], propias: [{ id: 'mia-1', lineas: [1] }, { id: 'mia-2', lineas: [1] }] } }, t: { usuario: 10, repertorio: 5 } };
 const B = { v: { clases: [2, 3], usuario: { chesscom: 'Dos' }, vistos: { a: 3 }, teoria: { mate: { visto: 0, ok: [1, 2] }, peon: { visto: 1, ok: [] } },
@@ -25,3 +25,13 @@ assert.deepStrictEqual(rachaDe({ '2026-03-30': ['v:a', 'e:b', 'e:c'] }, lunes).h
 assert.strictEqual(firme(fundir(B, A)), firme(r)); assert.strictEqual(firme(fundir(r, A)), firme(r)); assert.strictEqual(firme(fundir(r, B)), firme(r));
 assert.strictEqual(tramoDe({ jugada: Date.UTC(2026, 11, 31, 23) / 1000 }), '2026-12-2'); assert.strictEqual(tramoDe({ jugada: Date.UTC(2026, 0, 10) / 1000 }), '2026-01-0');
 console.log('✓ unir avances');
+
+// una copia descargada vuelve igual, y una manipulada no mete código ni formas raras
+{ const T = 200 * DIA, bueno = { clases: [1, 2], teoria: { mate: { visto: 1, ok: [0] } }, vistos: { 'rep:a': 5 }, dias: { '2026-12-26': ['v:1'], '2026-11-01': 1 }, segundos: { 'clase:1': [40, 9] },
+    repertorio: { tarjetas: { x: { c: 2, t: T } }, grupos: { a: 'fijo' }, propias: [{ id: 'mia-1', color: 0, nombre: 'La mía', contra: '1.e4', lineas: [['Línea 1', 'e4 e5']], propia: true }], borradas: ['mia-2'], ahora: ['p', 'q'] } };
+  const an = [{ id: 'https://www.chess.com/game/live/1', fecha: 5, precision: 80, causas: { posicion: 1 } }];
+  const c = limpiarCopia({ app: 'Aprende Chess', avance: { ...bueno, usuario: { chesscom: 'Ana' }, periodo: '90' }, analisis: an }, T); assert.deepStrictEqual(c, { usuario: 'Ana', avance: bueno, analisis: an });
+  assert.strictEqual(limpiarCopia({ avance: {} }), null); assert.strictEqual(limpiarCopia(null), null);
+  const X = '<img src=x onerror=1>', m = limpiarCopia(JSON.parse(JSON.stringify({ app: 'Aprende Chess', avance: { clases: [X, 1], vistos: { [X]: 1, a: X }, teoria: { a: 3 }, dias: { x: 1 }, repertorio: { propias: [{ id: X, nombre: 'a', contra: 'b', lineas: [['a', 'b']] }, { id: 'mia-3', nombre: X, contra: 'b', lineas: [['a', 'b']] }], tarjetas: { k: { c: 9, t: 1 }, j: { c: 1, t: 1e15 } } } }, analisis: [{ id: 'a', fecha: 1, precision: X, link: 'javascript:1', rival: 'Otro', causas: { [X]: 1 } }, { id: X, fecha: 1 }, 7] })), T);
+  assert.ok(!/onerror|javascript|Otro/.test(JSON.stringify(m))); assert.deepStrictEqual(m.avance.clases, [1]); assert.deepStrictEqual(m.avance.repertorio.propias, []); assert.deepStrictEqual(m.avance.repertorio.tarjetas, {}); assert.deepStrictEqual(m.analisis, [{ id: 'a', fecha: 1, causas: {} }]); }
+console.log('✓ cargar una copia');
