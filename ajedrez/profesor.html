@@ -240,8 +240,8 @@ async function traer() {
     const r = await B.sincronizar(yo, { desde, para: () => mia !== traida, avisa: a => { if (mia !== traida) return; if (a.meses > 2) msg(`Trayendo sus partidas de chess.com: mes ${a.hechos} de ${a.meses}…`); mostrar(); } });
     if (mia !== traida) return;
     if (r.completo) cubierto = Math.min(cubierto, desde);
-    await mostrar(); msg(`${r.nuevas ? (r.nuevas === 1 ? 'He traído 1 partida nueva' : `He traído ${num(r.nuevas)} partidas nuevas`) : 'No hay partidas nuevas'}. Al día a las ${new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}.`);
-    P.estadisticasChessCom(yo).then(pintarStats).catch(() => {});
+    if (r.nuevas) await cargarHistorial(); await mostrar(); msg(`${r.nuevas ? (r.nuevas === 1 ? 'He traído 1 partida nueva' : `He traído ${num(r.nuevas)} partidas nuevas`) : 'No hay partidas nuevas'}. Al día a las ${new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}.`);
+    P.estadisticasChessCom(yo).then(st => { if (mia !== traida) return; st.de = jugador; pon('arana.profesor.stats', st); pintarStats(st); }).catch(() => {});
   } catch (e) {
     if (mia !== traida) return; mostrar();
     msg(e instanceof TypeError ? 'No hay conexión con chess.com: le enseño las partidas que ya tenía.' : (e && e.message) || 'No he podido traer las partidas.');
@@ -259,7 +259,7 @@ $('#bTraer').onclick = () => {
 };
 /* Con la cuenta elegida: lo guardado sale al momento y lo nuevo llega después */
 function empezar() {
-  pararLote(); origen = fuente; pon(K.fuente, origen); yo = $('#usuario').value.trim(); cubierto = Infinity; sueltas = null; partidas = [];
+  pararLote(); origen = fuente; pon(K.fuente, origen); yo = $('#usuario').value.trim(); otroJugador(); cubierto = Infinity; sueltas = null; partidas = [];
   $('#fPeriodo').classList.remove('oculto'); $('#bNuevas').classList.remove('oculto');
   if (origen === 'lichess') { if (!yo) { pintarTodo(); return msg('Escriba su usuario de Lichess.'); } sueltas = []; pintarTodo(); return lichess(); }
   if (!yo) { pintarTodo(); $('#cuentas').open = true; return msg('Escriba aquí abajo su usuario de chess.com y traigo sus partidas.'); }
@@ -275,7 +275,7 @@ async function leer(p) { return p.leida || Object.assign(P.leerPartida(await B.p
 $('#bPgn').onclick = () => {
   const gs = P.leerPGN($('#pgn').value), malas = gs.filter(g => g.error), bien = gs.filter(g => !g.error);
   if (!bien.length) return msg(malas.length ? malas[0].error : 'No encuentro ninguna partida en el texto.');
-  traida++; pararLote(); origen = 'pgn'; yo = $('#yoPgn').value.trim(); sueltas = bien.map(g => deTags('', yo, g)); $('#fPeriodo').classList.add('oculto'); $('#bNuevas').classList.add('oculto');
+  traida++; pararLote(); origen = 'pgn'; yo = $('#yoPgn').value.trim(); otroJugador(); sueltas = bien.map(g => deTags('', yo, g)); $('#fPeriodo').classList.add('oculto'); $('#bNuevas').classList.add('oculto');
   msg(`He leído ${plural(bien.length, 'partida', 'partidas')}.` + (malas.length ? ` ${malas.length} no se pudieron leer.` : ''));
   mostrar().then(() => { if (bien.length === 1) analizarPartida(partidas[0]); });
 };
@@ -306,8 +306,9 @@ function pintarLista() {
 }
 $('#bMas').onclick = () => { cuantas += 50; pintarLista(); };
 
+/* El Elo de chess.com es de un jugador: el de otro no vale */
+const statsDe = () => { const st = lee('arana.profesor.stats', null); return st && (!st.de || st.de === jugador) ? st : null; };
 function pintarStats(st) {
-  pon('arana.profesor.stats', st);
   const ks = Object.keys(P.RITMOS).filter(k => st.ritmos[k]); if (!ks.length) return;
   $('#stats').classList.remove('oculto');
   $('#sCifras').innerHTML = ks.map(k => { const x = st.ritmos[k]; return `<div><b>${x.elo}</b><small>${P.RITMOS[k]}<br>${x.pct}% de puntos</small></div>`; }).join('');
@@ -315,7 +316,6 @@ function pintarStats(st) {
   $('#sNota').textContent = (alto !== bajo && st.ritmos[alto].elo - st.ritmos[bajo].elo >= 150 ? `Juega mucho mejor en ${P.RITMOS[alto].toLowerCase()} (${st.ritmos[alto].elo}) que en ${P.RITMOS[bajo].toLowerCase()} (${st.ritmos[bajo].elo}): con prisa se le escapan más cosas. ` : '') +
     'Cada partida se mide con el Elo de su ritmo.' + (st.problemas ? ` Problemas: ${st.problemas}.` : '');
 }
-{ const st = lee('arana.profesor.stats', null); if (st) pintarStats(st); }
 
 /* ───── Stockfish en su hilo ───── */
 let sf = null;
@@ -354,7 +354,7 @@ async function analizarPartida(p) {
       if (mia !== analizando) return; B.guardarEntero(clave, { v: VER, lado, depth, an: { ev: an.ev, jugadas: an.jugadas, resumen: an.resumen } }).catch(() => {});
     }
     if (lado < 0) lado = 0;   // sin saber quién era: se enseñan los errores de las blancas y de las negras
-    const eloP = P.eloDe(g.tags, lado), ambos = P.ladoDe(g.tags, yo) < 0, st = lee('arana.profesor.stats', null);
+    const eloP = P.eloDe(g.tags, lado), ambos = P.ladoDe(g.tags, yo) < 0, st = statsDe();
     // su nivel de verdad es el de las partidas lentas (rápidas): en bala y blitz pierde por el reloj, no por no saber
     const real = st && st.ritmos && st.ritmos.rapid ? st.ritmos.rapid.elo : null, elo = Math.max(eloP || 0, real || 0) || null;
     actual = { an, lado, ambos, elo, eloP, niv: ambos ? { ...P.NIVELES[2], video: 4 } : P.nivel(elo), hist: recientes() };
@@ -436,12 +436,25 @@ const analizada = p => p.link ? porLink.get(p.link) : null;
 const orden = () => [...hist.values()].filter(e => !e.vacia).sort((a, b) => jugada(b) - jugada(a));
 const recientes = () => orden().slice(0, 60);   // para saber qué se le repite ahora, no hace años
 async function cargarHistorial() {
-  hist = new Map(); porLink = new Map();
-  try { (await B.analisis()).forEach(apuntar); } catch (e) {}
-  const viejas = lee(K.hist, []).filter(e => e && e.id && !hist.has(e.id)); viejas.forEach(apuntar);
-  if (viejas.length) B.guardarAnalisis(viejas).catch(() => {});
+  const de = jugador;
+  try {
+    const viejas = lee(K.hist, []).filter(e => e && e.id); if (viejas.length) { const hay = new Set((await B.analisis()).map(e => e.id)), faltan = viejas.filter(e => !hay.has(e.id)); if (faltan.length) await B.guardarAnalisis(faltan); }
+    const es = await B.historialDe(de); if (de === jugador) for (const e of es) { const y = hist.get(e.id); if (!y || (e.fecha || 0) >= (y.fecha || 0)) apuntar(e); }   // si ha cambiado de jugador mientras, no
+  } catch (e) { console.warn('historial:', e && e.message); }
 }
-function apuntarAnalisis(e) { apuntar(e); B.guardarAnalisis(e).catch(() => {}); }
+/* Los fallos, el Elo y el análisis abierto son de quien está puesto: al cambiar de jugador se quitan y salen los suyos. No se borra nada */
+let jugador = null;
+function otroJugador() {
+  const j = B.jugadorDe(yo || (origen === 'pgn' ? lee(K.usuario, {}).chesscom : ''), origen); if (j === jugador) return;
+  const antes = jugador; jugador = j; hist = new Map(); porLink = new Map();
+  if (antes !== null) {
+    const s = lee('arana.profesor.stats', null); if (s && !s.de) pon('arana.profesor.stats', Object.assign(s, { de: antes }));   // de antes de apuntarse de quién es
+    analizando++; actual = null; document.querySelectorAll('#anal, #errores, #todas, #stats').forEach(x => x.classList.add('oculto'));
+  }
+  const st = statsDe(); if (st) pintarStats(st);
+  cargarHistorial().then(() => { if (j === jugador) pintarTodo(); });
+}
+function apuntarAnalisis(e) { if (jugador) e.de = jugador; apuntar(e); B.guardarAnalisis(e).catch(() => {}); }
 function guardarHistorial(an, lado, ambos) {
   if (ambos) return;
   const t = an.partida.tags, m = an.partida.meta || {}, id = idDe(an), r = an.resumen[lado];
@@ -452,7 +465,7 @@ function pintarHistorial() {
   const tot = {}; for (const e of h) for (const k in e.causas) tot[k] = (tot[k] || 0) + e.causas[k];
   const peores = Object.entries(tot).filter(([k]) => k !== 'posicion').sort((a, b) => b[1] - a[1]).slice(0, 3);
   const media = Math.round(h.reduce((a, e) => a + e.precision, 0) / h.length), rep = P.repetidos(h);
-  const st = lee('arana.profesor.stats', null), elo = (st && st.ritmos && st.ritmos.rapid && st.ritmos.rapid.elo) || (h.find(e => e.elo) || {}).elo, niv = elo ? P.nivel(elo) : null;
+  const st = statsDe(), elo = (st && st.ritmos && st.ritmos.rapid && st.ritmos.rapid.elo) || (h.find(e => e.elo) || {}).elo, niv = elo ? P.nivel(elo) : null;
   $('#hLista').innerHTML = `<p class="nota" style="margin-top:0">${h.length} ${h.length === 1 ? 'partida analizada' : 'partidas analizadas'} · precisión media ${media}%${elo ? ` · su nivel: Elo ${elo} (${niv.nombre})` : ''}</p>` +
     (peores.length ? '<ol style="margin:6px 0 0;padding-left:22px;line-height:1.5">' + peores.map(([k, n]) => `<li><b>${esc(P.CAUSA_TXT[k])}</b>: ${n} ${n === 1 ? 'vez' : 'veces'}, en ${rep[k]} de ${h.length} partidas. ${esc(P.CONSEJO[k])}</li>`).join('') + '</ol>' : '') +
     (niv ? `<p class="nota">Para su nivel, lo que más le va a hacer ganar: ${esc(niv.foco)}</p>` : '') + tablaRitmos(h);
@@ -502,7 +515,7 @@ $('#bLote').onclick = async () => {
 };
 // ha llegado avance de otro aparato: se repinta, y si allí cambió de usuario, se traen sus partidas
 addEventListener('progreso', () => cargarHistorial().then(() => { const u = lee(K.usuario, {}).chesscom || ''; if (origen === 'chesscom' && u !== yo) { elegirFuente('chesscom'); empezar(); } else pintarTodo(); }));
-cargarHistorial().then(() => { if (fuente === 'pgn') elegirFuente('chesscom'); empezar(); });
+if (fuente === 'pgn') elegirFuente('chesscom'); empezar();
 // si deja el profesor abierto, al volver otro día trae lo nuevo
 let visto = Date.now(); document.addEventListener('visibilitychange', () => { if (document.hidden) { visto = Date.now(); return; } if (origen === 'chesscom' && Date.now() - visto > 3600e3) traer(); });
 

@@ -37,6 +37,9 @@ jobs:
       - name: Las páginas abren, con y sin conexión
         if: '!cancelled()'
         run: node ajedrez/pruebas/paginas.js
+      - name: Dos jugadores en un aparato
+        if: '!cancelled()'
+        run: node ajedrez/pruebas/jugadores.js
       - name: Las cuentas, con un Firebase de mentira
         if: '!cancelled()'
         run: |

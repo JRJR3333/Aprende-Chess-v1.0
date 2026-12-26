@@ -71,6 +71,7 @@ summary{cursor:pointer; min-height:44px; display:flex; align-items:center; font-
       <h2 id="lTit">Solo con chess.com</h2>
       <p class="nota" id="lTxt"></p>
       <label for="soloChess">Usuario de chess.com</label><input id="soloChess" name="usuario" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" required>
+      <label class="si-no" id="cLlevar2"><input type="checkbox" id="llevar2" checked><span>Añadir a este perfil el avance que ya hay en este aparato. Si no es suyo, quite la marca: se queda donde está</span></label>
       <button class="btn" id="bChess">Ver mis partidas</button>
       <p class="dice" id="dChess" role="status"></p>
     </form>
@@ -119,7 +120,7 @@ function ponerModo(m) {
 }
 $('#modos').onclick = e => { const b = e.target.closest('button'); if (b) ponerModo(b.dataset.m); };
 function verEntrar(m, correo) {
-  $('#vEntrar').hidden = false; $('#vCuenta').hidden = true; $('#fCorreo').hidden = !nube; $('#fChess').hidden = !!p; $('#bSin').hidden = !!p; $('#bVolver').hidden = !p;
+  $('#vEntrar').hidden = false; $('#vCuenta').hidden = true; $('#fCorreo').hidden = !nube; $('#fChess').hidden = !!p; $('#cLlevar2').hidden = !llevable(); $('#bSin').hidden = !!p; $('#bVolver').hidden = !p;
   if (p) { $('#eTit').textContent = m === 'crear' ? 'Guarde su avance en la nube' : 'Vuelva a entrar'; $('#eTxt').textContent = m === 'crear' ? 'Con una cuenta de correo, su avance le sigue a cualquier aparato.' : 'Su avance sigue guardado en este aparato.'; }
   $('#lTit').textContent = nube ? 'Solo con chess.com' : 'Entre con su usuario de chess.com';
   $('#lTxt').textContent = 'Sin contraseña. El avance se guarda solo en este aparato' + (nube ? ': para tenerlo en otros, cree una cuenta con correo.' : '.');
@@ -127,12 +128,12 @@ function verEntrar(m, correo) {
 }
 $('#fCorreo').onsubmit = e => { e.preventDefault(); const crear = modo === 'crear', o = { correo: $('#correo').value.trim(), clave: $('#clave').value, chess: $('#chess').value, llevar: llevable() && $('#llevar').checked };
   hacer($('#bCorreo'), '#dCorreo', crear ? 'Creando su cuenta…' : 'Entrando y trayendo su avance…', async () => { await (crear ? C.registrar(o) : C.entrar(o)); aPartidas(); }); };
-$('#fChess').onsubmit = e => { e.preventDefault(); hacer($('#bChess'), '#dChess', 'Buscando en chess.com…', async () => { await C.entrarLocal($('#soloChess').value, llevable()); aPartidas(); }); };
+$('#fChess').onsubmit = e => { e.preventDefault(); hacer($('#bChess'), '#dChess', 'Buscando en chess.com…', async () => { await C.entrarLocal($('#soloChess').value, llevable() && $('#llevar2').checked); aPartidas(); }); };
 $('#bOlvido').onclick = () => { const c = $('#correo').value.trim(); if (!c) { dice('#dCorreo', 'Escriba arriba su correo y vuelva a pulsar.', 'error'); return $('#correo').focus(); } hacer($('#bOlvido'), '#dCorreo', 'Un momento…', async () => { await C.olvidada(c); dice('#dCorreo', 'Si hay una cuenta con ese correo, le llegará un mensaje para poner otra contraseña. Mire también en «no deseado».', 'bien'); }); };
 $('#bSin').onclick = () => { C.seguirSin(); aPartidas(); }; $('#bVolver').onclick = otraVez;
 
 /* ───── Su cuenta ───── */
-const EST = { subiendo: 'Guardando…', bien: 'Avance guardado en la nube', red: 'Sin conexión: se guardará al volver', sesion: 'Hay que volver a entrar para guardar en la nube', fallo: 'No he podido guardar en la nube. Lo intentaré otra vez' };
+const EST = { subiendo: 'Guardando…', bien: 'Avance guardado en la nube', red: 'Sin conexión: se guardará al volver', sesion: 'Hay que volver a entrar para guardar en la nube', fallo: 'No he podido guardar en la nube. Lo intentaré otra vez', parte: 'Guardado en la nube, salvo algunas partidas analizadas', roto: 'No puedo leer su avance de la nube. No lo he tocado, y lo de este aparato sigue aquí' };
 function pintarEstado() { if (!p) return; const e = C.estado(); $('#est').textContent = p.tipo === 'nube' ? (EST[e] || p.correo) : 'Solo en este aparato'; $('#bOtraVez').hidden = e !== 'sesion'; }
 async function verCuenta() {
   $('#vCuenta').hidden = false; $('#ini').textContent = (p.nombre || '?').slice(0, 1).toUpperCase(); $('#nom').textContent = p.correo || p.nombre; $('#miChess').value = C.usuario();
@@ -141,7 +142,7 @@ async function verCuenta() {
 let clases = null, temas = null;
 async function pintarAvance() {
   if (!clases) { clases = await fetch('clases/indice.json').then(r => r.json()).catch(() => []); await new Promise(ok => { const s = document.createElement('script'); s.src = 'teoria/temas.js'; s.onload = s.onerror = ok; document.head.appendChild(s); }); temas = self.Teoria ? self.Teoria.TEMAS : []; }
-  const v = lee('clases', []), t = lee('teoria', {}), an = (await Partidas.analisis().catch(() => [])).filter(e => !e.vacia).length, tj = Object.values(lee('repertorio', {}).tarjetas || {});
+  const v = lee('clases', []), t = lee('teoria', {}), an = (await Partidas.historialDe(Partidas.jugadorPuesto()).catch(() => [])).filter(e => !e.vacia).length, tj = Object.values(lee('repertorio', {}).tarjetas || {});
   const f = (txt, n, de) => `<li><span>${txt}<b>${de ? `${n} de ${de}` : n}</b></span>${de ? `<div class="barra" aria-hidden="true"><i style="width:${Math.min(100, 100 * n / de)}%"></i></div>` : ''}</li>`;
   $('#av').innerHTML = f('Clases vistas', clases.filter(c => v.includes(c.n)).length, clases.length) + f('Vídeos de teoría vistos', temas.filter(x => t[x.id] && t[x.id].visto).length, temas.length) +
     f('Ejercicios resueltos', temas.reduce((a, x) => a + ((t[x.id] || {}).ok || []).length, 0), temas.reduce((a, x) => a + x.practicas.length, 0)) + f('Jugadas del repertorio aprendidas', tj.filter(x => x.c >= 3).length) + f('Partidas analizadas', an);

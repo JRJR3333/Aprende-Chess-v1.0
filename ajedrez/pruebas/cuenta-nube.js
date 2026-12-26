@@ -62,8 +62,37 @@ const NUBE = { proyecto: P, clave: 'prueba' };
   await Promise.all([ve(A, 'ajedrez/repertorio.html'), ve(B, 'ajedrez/teoria.html')]); await Promise.all([A.evaluate(() => { Cuenta.visto('rep:a'); return Cuenta.sincronizar(); }), B.evaluate(() => { Cuenta.visto('rep:b'); return Cuenta.sincronizar(); })]); await A.evaluate(() => Cuenta.sincronizar());
   assert.deepStrictEqual(Object.keys(await ls(A, 'vistos')).sort(), ['rep:a', 'rep:b']); bien('dos aparatos a la vez no se pisan');
 
+  // lo que hay en la nube, visto y cambiado por fuera de las reglas (el emulador deja con «owner»)
+  const uid = await A.evaluate(() => Cuenta.activa()), DOC = `http://127.0.0.1:8080/v1/projects/${P}/databases/(default)/documents/usuarios/${uid}`, H = { Authorization: 'Bearer owner', 'Content-Type': 'application/json' };
+  const crudo = async (t = '') => (await (await fetch(DOC + t, { headers: H })).json()).fields.datos.stringValue, enLaNube = async t => JSON.parse(await crudo(t)), pone = (s, t = '') => fetch(DOC + t, { method: 'PATCH', headers: H, body: JSON.stringify({ fields: { datos: { stringValue: s } } }) });
+  const sinc = (p, ok = true) => p.evaluate(ok => Cuenta.sincronizar().then(() => true, () => false).then(r => { if (r !== ok) throw new Error('sincronizar: ' + Cuenta.estado()); }), ok);
+
+  const nueva = await enLaNube(); nueva.v.perfil = { elo: 1200 }; nueva.t.perfil = 7; nueva.formato = 2; await pone(JSON.stringify(nueva));
+  await A.evaluate(() => Cuenta.visto('rep:c')); await sinc(A); await A.evaluate(() => Cuenta.visto('rep:d')); await sinc(A); const tras = await enLaNube();
+  assert.deepStrictEqual([tras.v.perfil, tras.t.perfil, tras.formato], [{ elo: 1200 }, 7, 2]); assert.ok(tras.v.vistos['rep:d']); assert.strictEqual(await ls(A, 'perfil'), null); bien('lo que guardó una versión más nueva no se pierde');
+
+  const bueno = await crudo(); await pone(bueno.slice(0, 40)); await A.evaluate(() => Cuenta.visto('rep:e')); await sinc(A, false);
+  assert.strictEqual(await crudo(), bueno.slice(0, 40)); assert.strictEqual(await A.evaluate(() => Cuenta.estado()), 'roto'); assert.ok((await ls(A, 'vistos'))['rep:e']);
+  await pone(bueno); await sinc(A); assert.ok((await enLaNube()).v.vistos['rep:e']); bien('un avance ilegible no se pisa, y al arreglarse sigue');
+
+  // los análisis, solo en las páginas con partidas.js. Un tramo ilegible no frena lo demás
+  await ve(A, 'ajedrez/profesor.html'); await quieto(A); const T = '/analisis/2026-11-0', nov = Date.UTC(2026, 10, 5) / 1000, an = (id, mas) => A.evaluate(e => Partidas.guardarAnalisis(e), Object.assign({ id, jugada: nov, fecha: 5, precision: 80 }, mas));
+  await an('n1', { rival: 'ana' }); await an('viejisimo', { jugada: Date.UTC(1851, 5, 21) / 1000 }); await sinc(A); assert.deepStrictEqual(await enLaNube(T), { n1: { id: 'n1', jugada: nov, fecha: 5, precision: 80 } }); assert.ok((await enLaNube('/analisis/2007-01-0')).viejisimo);
+  await pone('{"n1":', T); await an('n2'); await an('otro', { jugada: nov + 15 * 86400 }); await sinc(A); assert.strictEqual(await crudo(T), '{"n1":'); assert.ok((await enLaNube('/analisis/2026-11-1')).otro); assert.strictEqual(await A.evaluate(() => Cuenta.estado()), 'parte');
+  await pone('{}', T); await sinc(A); assert.deepStrictEqual(Object.keys(await enLaNube(T)).sort(), ['n1', 'n2']); assert.strictEqual(await A.evaluate(() => Cuenta.estado()), 'bien'); bien('un tramo ilegible no se pisa ni frena lo demás');
+
+  // los nombres de rivales que ya se subieron se quitan una vez, sin tocar lo demás
+  const con = await enLaNube(T); con.n1.rival = 'ana'; await pone(JSON.stringify(con), T); await A.evaluate(u => { const k = 'arana.profesor.sinc:' + u, s = JSON.parse(localStorage.getItem(k)); delete s.sinRival; localStorage.setItem(k, JSON.stringify(s)); }, uid);
+  await sinc(A); delete con.n1.rival; assert.deepStrictEqual(await enLaNube(T), con); bien('el nombre del rival no queda en la nube');
+
+  const escribe = (t, n) => A.evaluate(async ([P, uid, t, n]) => { const s = JSON.parse(localStorage.getItem('arana.profesor.sesion'))[uid], d = `projects/${P}/databases/(default)/documents`; return (await fetch(`https://firestore.googleapis.com/v1/${d}:commit`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.idt }, body: JSON.stringify({ writes: [{ update: { name: `${d}/usuarios/${uid}${t}`, fields: { datos: { stringValue: 'x'.repeat(n) } } } }] }) })).status; }, [P, uid, t, n]);
+  const X = '/analisis/2025-02-1', codigos = []; for (const [t, n] of [[X, 9e5], [X, 9e5 + 1], ['', 5e5 + 1], ['/analisis/loquesea', 1], ['/analisis/2006-12-2', 1], ['/analisis/2025-13-0', 1], ['/analisis/2025-02-3', 1], [`/analisis/${new Date().getFullYear() + 2}-01-0`, 1]]) codigos.push(await escribe(t, n));
+  assert.deepStrictEqual(codigos, [200, 403, 403, 403, 403, 403, 403, 403]); await fetch(DOC + X, { method: 'DELETE', headers: H }); bien('las reglas ponen tope de tamaño y de nombre');
+
+  await ve(B, 'ajedrez/clases.html'); await quieto(B);   // B sigue dentro mientras A borra la cuenta
   await ve(A, 'ajedrez/cuenta.html'); await A.waitForSelector('#av li'); await A.waitForTimeout(500); await foto(A, '6-cuenta'); await A.click('details summary'); await A.fill('#claveB', 'otra-cosa'); await A.click('#fBorrar button'); await A.waitForSelector('#dBorrar.error');
   await A.fill('#claveB', CLAVE); await A.click('#fBorrar button'); await A.waitForSelector('#vEntrar:not([hidden])'); await A.click('[data-m=entrar]'); await A.fill('#correo', uno); await A.fill('#clave', CLAVE); await A.click('#bCorreo'); await A.waitForSelector('#dCorreo.error'); bien('borrar la cuenta la borra');
+  await B.evaluate(() => Cuenta.visto('rep:z')); await sinc(B, false); assert.strictEqual(await B.evaluate(() => Cuenta.estado()), 'sesion'); assert.strictEqual((await fetch(DOC, { headers: H })).status, 404); bien('otro aparato no la vuelve a crear');
 
   // sin Firebase todavía: perfiles de este aparato. Y lo que ya había antes de las cuentas sigue ahí
   const D = await movil(false); await ve(D, 'ajedrez/motor.js'); await D.evaluate(() => { localStorage.setItem('arana.profesor.clases', '[1,2,3]'); localStorage.setItem('arana.profesor.periodo', '"30"'); });
