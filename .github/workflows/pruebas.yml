@@ -22,7 +22,7 @@ jobs:
       - name: Reglas, clases, partidas, teoría y repertorio
         run: |
           mal=0
-          for t in clases cuenta partidas profesor reglas repertorio stockfish teoria; do
+          for t in aspecto clases cuenta partidas profesor reglas repertorio stockfish teoria; do
             echo "── $t"; node ajedrez/pruebas/$t.js || { echo "::error::Falla la prueba $t"; mal=1; }
           done
           exit $mal

@@ -18,8 +18,8 @@ css.textContent = `
 .nv{position:sticky; top:0; z-index:5; padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 0; background:rgba(9,10,20,.96); border-bottom:1px solid rgba(94,232,255,.22); color:#fff; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif}
 .nv-a{min-height:44px; display:flex; align-items:center; gap:10px; max-width:720px; margin:0 auto}
 .nv-a b{font-size:17px; flex:1}
-.nv a.nv-c{flex:none; min-width:44px; padding:10px 14px; font-size:14px; line-height:18px; font-weight:600; color:#5ee8ff; border:1px solid rgba(94,232,255,.4); border-radius:999px}
-.nv a.nv-c.si{width:36px; min-width:36px; height:36px; padding:0; line-height:34px; margin:4px; background:#5ee8ff; color:#090a14; font-size:16px}
+.nv a.nv-c{flex:none; min-width:44px; min-height:44px; padding:12px 14px; font-size:14px; line-height:18px; font-weight:600; color:#5ee8ff; border:1px solid rgba(94,232,255,.4); border-radius:999px}
+.nv a.nv-c.si{width:44px; min-width:44px; height:44px; padding:0; line-height:42px; background:#5ee8ff; color:#090a14; font-size:16px}
 .nv nav{display:flex; max-width:720px; margin:4px auto 0; overflow-x:auto; scrollbar-width:none}
 .nv nav::-webkit-scrollbar{display:none}
 .nv a{flex:1 0 auto; text-align:center; padding:12px 8px 10px; color:rgba(235,235,245,.7); text-decoration:none; font-size:15px; border-bottom:3px solid transparent; -webkit-tap-highlight-color:transparent}
