@@ -10,13 +10,16 @@
 (function (root) {
 'use strict';
 const PRE = 'arana.profesor.', REG = PRE + 'cuenta', SES = PRE + 'sesion', FOTO = PRE + 'guardado:', SINC = PRE + 'sinc:';
-const NUBE_CLAVES = ['usuario', 'fuente', 'prof', 'periodo', 'ritmo', 'stats', 'clases', 'teoria', 'teoria.grupo', 'repertorio', 'repertorio.ritmo', 'vistos'];
+const NUBE_CLAVES = ['usuario', 'fuente', 'prof', 'periodo', 'ritmo', 'stats', 'clases', 'teoria', 'teoria.grupo', 'repertorio', 'repertorio.ritmo', 'vistos', 'dias', 'segundos'];
 const DE_CUENTA = [...NUBE_CLAVES, 'historial'];   // historial: los análisis de antes de la 0.66.0, no se sube tal cual
 
 /* ───── Unir dos avances: { v: { clave: valor }, t: { clave: cuándo se cambió } } ───── */
 const DIAS = [0, 1, 3, 7, 16, 35], practicada = c => c.t - DIAS[c.c] * 864e5;   // cuándo se practicó una tarjeta (repertorio/entreno.js)
 const union = (a, b) => [...new Set([...(a || []), ...(b || [])])].sort((x, y) => x - y);
 const UNIR = {
+  // dias: { 'AAAA-MM-DD': [lo que hizo] }, y 1 en los de hace más de un mes. segundos: { vídeo: [por dónde va, cuándo] }
+  dias: (a, b) => { const r = Object.assign({}, b, a); for (const k in b) if (a[k]) r[k] = a[k] === 1 || b[k] === 1 ? 1 : [...new Set([...a[k], ...b[k]])].sort(); return r; },
+  segundos: (a, b) => { const r = Object.assign({}, a); for (const k in b) if (!r[k] || b[k][1] > r[k][1] || (b[k][1] === r[k][1] && b[k][0] > r[k][0])) r[k] = b[k]; return r; },
   clases: union,
   vistos: (a, b) => { const r = Object.assign({}, b, a); for (const k in b) if (a[k]) r[k] = Math.min(a[k], b[k]); return r; },
   teoria: (a, b) => { const r = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[k] || {}, y = b[k] || {}; r[k] = { visto: x.visto || y.visto ? 1 : 0, ok: union(x.ok, y.ok) }; } return r; },
@@ -39,10 +42,18 @@ function fundir(a, b) {
 }
 /* Texto igual para datos iguales, sin que importe el orden de las claves */
 const firme = o => JSON.stringify(o, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort((p, q) => p[0] < q[0] ? -1 : 1)) : x);
+/* La racha: días seguidos con algo hecho, hasta hoy (o hasta ayer, si hoy aún no ha hecho nada). Los días son los del reloj del aparato */
+const diaDe = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const menos = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - n, 12);
+function rachaDe(dias, ahora) {
+  const h = ahora || new Date(), si = n => !!dias[diaDe(menos(h, n))]; let n = 0, k = si(0) ? 0 : 1; while (si(k)) { n++; k++; }
+  const x = dias[diaDe(h)], l = Array.isArray(x) ? x : [], cuenta = c => l.filter(i => i[0] === c).length;
+  return { dias: n, hoy: { v: cuenta('v'), e: cuenta('e') }, semana: [6, 5, 4, 3, 2, 1, 0].map(i => ({ sem: menos(h, i).getDay(), si: si(i) })) };
+}
 /* Los análisis se suben por tramos de diez días de cuando se jugó la partida (un documento no puede pasar de 1 MB) */
 function tramoDe(e) { const d = new Date((e.jugada || (e.fecha || 0) / 1000) * 1000); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${Math.min(2, Math.floor((d.getUTCDate() - 1) / 10))}`; }
 
-if (typeof module !== 'undefined' && module.exports) { module.exports = { fundir, tramoDe, firme }; return; }
+if (typeof module !== 'undefined' && module.exports) { module.exports = { fundir, tramoDe, firme, rachaDe }; return; }
 
 /* ───── Este aparato ───── */
 const LS = root.localStorage;
@@ -86,13 +97,25 @@ function cambioAnalisis(es) {
 /* Vídeos vistos (el tic verde). Las clases y la teoría llevan además su propia cuenta */
 const vistos = () => lee(PRE + 'vistos', {});
 function visto(clave) { if (clave === undefined) return vistos(); const v = vistos(); if (v[clave]) return; v[clave] = Date.now(); try { pon(PRE + 'vistos', v); } catch (e) {} cambio('vistos'); }
+/* Lo que hace cada día, para la racha: 'v' un vídeo, 'e' un ejercicio. Lo mismo dos veces en un día cuenta una */
+function hecho(tipo, id) {
+  const ds = lee(PRE + 'dias', {}), hoy = diaDe(new Date()), x = tipo + ':' + id, l = Array.isArray(ds[hoy]) ? ds[hoy] : []; if (l.includes(x)) return;
+  ds[hoy] = [...l, x].sort(); const corte = diaDe(menos(new Date(), 31)); for (const k in ds) if (k < corte) ds[k] = 1;
+  try { pon(PRE + 'dias', ds); } catch (e) { return; } cambio('dias'); avisar('hecho');
+}
+const racha = () => rachaDe(lee(PRE + 'dias', {}));
+/* Por dónde va cada vídeo sin acabar. 0: acabado o casi sin empezar */
+function segundo(id, s) {
+  const v = lee(PRE + 'segundos', {}); if (s === undefined) return (v[id] || [0])[0]; s = Math.round(s); if ((v[id] || [0])[0] === s) return;
+  v[id] = [s, Date.now()]; try { pon(PRE + 'segundos', v); } catch (e) { return; } cambio('segundos');
+}
 const estaVisto = clave => !!vistos()[clave];
 
 /* ───── Firebase, por su API ───── */
 class Fallo extends Error { constructor(txt, cod) { super(txt); this.cod = cod; } }
 const TXT = { EMAIL_EXISTS: 'Ya hay una cuenta con ese correo. Pulse «Entrar».', INVALID_LOGIN_CREDENTIALS: 'El correo o la contraseña no son correctos.', INVALID_PASSWORD: 'El correo o la contraseña no son correctos.', EMAIL_NOT_FOUND: 'El correo o la contraseña no son correctos.',
   INVALID_EMAIL: 'Ese correo no está bien escrito.', MISSING_EMAIL: 'Escriba su correo.', MISSING_PASSWORD: 'Escriba su contraseña.', WEAK_PASSWORD: 'La contraseña necesita al menos 6 caracteres.', PASSWORD_DOES_NOT_MEET_REQUIREMENTS: 'Esa contraseña es demasiado sencilla. Pruebe con una más larga.',
-  TOO_MANY_ATTEMPTS_TRY_LATER: 'Demasiados intentos. Espere unos minutos.', USER_DISABLED: 'Esa cuenta está desactivada.', OPERATION_NOT_ALLOWED: 'Las cuentas con correo aún no están activadas.' };
+  TOO_MANY_ATTEMPTS_TRY_LATER: 'Demasiados intentos. Espere unos minutos.', USER_DISABLED: 'Esa cuenta está desactivada.', OPERATION_NOT_ALLOWED: 'Las cuentas con correo aún no están activadas.', CONFIGURATION_NOT_FOUND: 'Las cuentas con correo aún no están activadas.' };
 async function pide(url, opc) {
   let r; try { r = await fetch(url, opc); } catch (e) { throw new Fallo('No hay conexión. Inténtelo de nuevo con internet.', 'red'); }
   const j = await r.json().catch(() => ({})); if (r.ok) return j;
@@ -234,5 +257,5 @@ root.addEventListener('storage', e => { if (e.key === REG && e.newValue && JSON.
 root.addEventListener('online', () => pronto(500));
 document.addEventListener('visibilitychange', () => { if (enNube()) sincronizar().catch(() => {}); });   // al salir sube lo último; al volver trae lo de otro aparato
 root.addEventListener('load', () => pronto(100));
-root.Cuenta = { activa, perfil, viejas: () => reg.viejas, empezado: () => !!reg.empezado, configurada, enNube, hayAvance: hay, cambio, cambioAnalisis, visto, estaVisto, usuario, ponUsuario, mirarChess, registrar, entrar, entrarLocal, salir, olvidada, borrarCuenta, otras, cambiarA, seguirSin, sincronizar, estado: () => estado };
+root.Cuenta = { activa, perfil, viejas: () => reg.viejas, empezado: () => !!reg.empezado, configurada, enNube, hayAvance: hay, cambio, cambioAnalisis, visto, estaVisto, hecho, racha, segundo, usuario, ponUsuario, mirarChess, registrar, entrar, entrarLocal, salir, olvidada, borrarCuenta, otras, cambiarA, seguirSin, sincronizar, estado: () => estado };
 })(typeof self !== 'undefined' ? self : this);

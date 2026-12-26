@@ -271,7 +271,7 @@ const ejercicio = {
     })(); return true;
   },
   logrado(txt) {
-    this.fin = true; const i = this.i; apuntar(tema.id, x => { x.visto = 1; if (!x.ok.includes(i)) x.ok.push(i); }); this.botones(); $('#ePista').disabled = true;
+    this.fin = true; const i = this.i; Cuenta.hecho('e', tema.id + '/' + i); apuntar(tema.id, x => { x.visto = 1; if (!x.ok.includes(i)) x.ok.push(i); }); this.botones(); $('#ePista').disabled = true;
     decir(esc(this.p.t), txt || '¡Conseguido!', '', '', 'bien'); const b = $('#eSig'), t = this.siguiente(); b.hidden = !t; if (t) b.textContent = t[0] === tema ? 'Siguiente' : 'Otro tema';
   },
   siguiente() { if (this.i + 1 < tema.practicas.length) return [tema, this.i + 1]; const k = T.TEMAS.indexOf(tema); return k + 1 < T.TEMAS.length ? [T.TEMAS[k + 1], 0] : null; },

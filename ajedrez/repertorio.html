@@ -268,7 +268,7 @@ async function practicar(ls) {
       if (j.nota) { $('#bSeguir').hidden = false; await Promise.race([pausa(1200 + j.nota.length * 50), new Promise(ok => { $('#bSeguir').onclick = ok; })]); if (!vivo()) return; $('#bSeguir').hidden = true; } else await pausa(500);
       if (!vivo()) return;
     }
-    fallos += malas; if (!malas) limpias++; const ultima = q === ls.length - 1;
+    Cuenta.hecho('e', 'rep:' + l.id); fallos += malas; if (!malas) limpias++; const ultima = q === ls.length - 1;
     decirTxt(`<span class="bien">${malas ? 'Línea terminada' : '¡Línea perfecta!'}</span> ${malas ? `Has dudado en ${n1(malas, 'jugada', 'jugadas')}: te la volveré a preguntar pronto.` : 'Te la volveré a preguntar en unos días.'}${ultima && ls.length > 1 ? `<br>${n1(limpias, 'línea', 'líneas')} sin fallos de ${ls.length}.` : ''}`);
     $('#tBot').innerHTML = `${ultima ? '<button class="btn" id="bFin">Terminar</button>' : '<button class="btn" id="bSig">Siguiente línea</button>'}<button class="btn sec" id="bRep">Repetir</button><button class="btn vid" id="bVid">▶ Vídeo 3D</button>`;
     { const b = $('#bVid'), c = 'rep:' + l.id; b.onclick = () => video(R.guionLinea(a, l), c, b); ponerTic(b, c); } $('#bRep').onclick = () => { practicar([l, ...ls.slice(q + 1)]); };
