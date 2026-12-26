@@ -1,6 +1,6 @@
 // Prueba de unir avances de dos aparatos: node ajedrez/pruebas/cuenta.js
 'use strict';
-const assert = require('assert'), { fundir, conAjeno, leerDatos, sano, sinRival, tramoDe, firme, rachaDe } = require('../cuenta.js'), DIA = 864e5;
+const assert = require('assert'), { fundir, conAjeno, leerDatos, sano, sinRival, mejorQue, tramoDe, firme, rachaDe } = require('../cuenta.js'), DIA = 864e5;
 const A = { v: { clases: [1, 3], usuario: { chesscom: 'Uno' }, vistos: { a: 5, b: 9 }, teoria: { mate: { visto: 1, ok: [0] } },
   repertorio: { tarjetas: { x: { c: 2, t: 100 * DIA + 3 * DIA }, y: { c: 0, t: 90 * DIA } }, grupos: {}, ahora: ['p', 'q'], propias: [{ id: 'mia-1', lineas: [1] }, { id: 'mia-2', lineas: [1] }] } }, t: { usuario: 10, repertorio: 5 } };
 const B = { v: { clases: [2, 3], usuario: { chesscom: 'Dos' }, vistos: { a: 3 }, teoria: { mate: { visto: 0, ok: [1, 2] }, peon: { visto: 1, ok: [] } },
@@ -31,6 +31,7 @@ assert.deepStrictEqual(junto, { v: { clases: [1, 9] }, t: { clases: 2 } });
 assert.deepStrictEqual(conAjeno(nueva, junto, { x: 'b' }), { v: { clases: [1, 9], perfil: { elo: 1200 } }, t: { clases: 2, perfil: 7 }, tramos: { x: 'b' }, formato: 2 });
 assert.deepStrictEqual(fundir({ v: { teoria: { mate: { visto: 1, ok: [0] } } }, t: { teoria: 9 } }, { v: { teoria: { mate: { visto: 0, ok: [1], nota: 'n' } } }, t: { teoria: 1 } }).v.teoria.mate, { visto: 1, ok: [0, 1], nota: 'n' });
 assert.deepStrictEqual(sinRival({ id: 'a', rival: 'ana', fecha: 1 }), { id: 'a', fecha: 1 });
+assert.ok(mejorQue({ fecha: 1 }) && mejorQue({ fecha: 2 }, { fecha: 1, de: 'a' }) && mejorQue({ fecha: 1, de: 'a' }, { fecha: 1 }) && !mejorQue({ fecha: 1 }, { fecha: 1, de: 'a' }) && !mejorQue({ de: 'a' }, { de: 'b' }));
 // ilegible no es lo mismo que vacío
 for (const x of ['{"v":{"clases":[1', 'null', '[]', '"a"', undefined]) assert.strictEqual(leerDatos(x), null); assert.deepStrictEqual(leerDatos('{}'), {});
 assert.ok(sano({}) && sano({ v: {} }) && !sano(null) && !sano({ v: [] }) && !sano({ tramos: 'x' }) && !sano({ v: null }));

@@ -49,6 +49,8 @@ const esObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 function leerDatos(txt) { let d; try { d = JSON.parse(txt); } catch (e) { return null; } return esObj(d) ? d : null; }
 /* El nombre del rival no se sube: no ha dado permiso y nada lo lee */
 const sinRival = e => { if (!e || !('rival' in e)) return e; const x = Object.assign({}, e); delete x.rival; return x; };
+/* El mismo análisis en dos sitios: vale el más nuevo y, si son iguales, el que dice de qué jugador es */
+const mejorQue = (x, y) => !y || (x.fecha || 0) > (y.fecha || 0) || ((x.fecha || 0) === (y.fecha || 0) && !!x.de && !y.de);
 const sano = d => !!d && ['v', 't', 'tramos'].every(k => d[k] === undefined || esObj(d[k]));
 /* Texto igual para datos iguales, sin que importe el orden de las claves */
 const firme = o => JSON.stringify(o, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort((p, q) => p[0] < q[0] ? -1 : 1)) : x);
@@ -65,7 +67,7 @@ function rachaDe(dias, ahora) {
 const MAX_TRAMO = 9e5, DESDE = Date.UTC(2007, 0, 1);
 function tramoDe(e) { const d = new Date(Math.min(Date.UTC(new Date().getUTCFullYear() + 1, 11, 31), Math.max(DESDE, (e.jugada || (e.fecha || 0) / 1000) * 1000 || 0))); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${Math.min(2, Math.floor((d.getUTCDate() - 1) / 10))}`; }
 
-if (typeof module !== 'undefined' && module.exports) { module.exports = { fundir, conAjeno, leerDatos, sano, sinRival, tramoDe, firme, rachaDe }; return; }
+if (typeof module !== 'undefined' && module.exports) { module.exports = { fundir, conAjeno, leerDatos, sano, sinRival, mejorQue, tramoDe, firme, rachaDe }; return; }
 
 /* ───── Este aparato ───── */
 const LS = root.localStorage;
@@ -190,8 +192,8 @@ async function unaVuelta(uid) {   // → false si algún tramo de análisis se h
       for (const k of new Set([...pedir, ...suben])) {
         const doc = ds.get(docu(uid, k)); if (doc && !doc.datos) { fuera.add(k); continue; }   // ilegible: no se escribe encima
         const r = Object.assign({}, doc && doc.datos); for (const id in r) if (r[id] && 'rival' in r[id]) { r[id] = sinRival(r[id]); suben.add(k); }
-        const m = todos[k] || {}; for (const id in r) if (!m[id] || (r[id].fecha || 0) > (m[id].fecha || 0)) nuevos.push(r[id]);
-        for (const id in m) if (!r[id] || (m[id].fecha || 0) > (r[id].fecha || 0)) { r[id] = sinRival(m[id]); suben.add(k); }
+        const m = todos[k] || {}; for (const id in r) if (mejorQue(r[id], m[id])) nuevos.push(r[id]);
+        for (const id in m) if (mejorQue(m[id], r[id])) { r[id] = sinRival(m[id]); suben.add(k); }
         une[k] = r; if (suben.has(k) && JSON.stringify(r).length > MAX_TRAMO) fuera.add(k);   // las reglas no lo admiten
       }
       if (nuevos.length) { await P.recibirAnalisis(nuevos, uid); if (!sigue()) return; avisar('progreso'); }
@@ -234,7 +236,7 @@ async function mirarChess(u) {
   const j = await r.json().catch(() => ({})); return String(j.url || '').split('/').pop() || u;
 }
 const usuario = () => lee(PRE + 'usuario', {}).chesscom || '';
-function ponUsuario(u) { const us = lee(PRE + 'usuario', {}); us.chesscom = u; pon(PRE + 'usuario', us); pon(PRE + 'fuente', 'chesscom'); quita(PRE + 'stats'); cambio('usuario'); cambio('fuente'); if (perfil() && perfil().tipo === 'local') { perfil().nombre = u; guardaReg(); } }
+function ponUsuario(u) { const us = lee(PRE + 'usuario', {}); us.chesscom = u; pon(PRE + 'usuario', us); pon(PRE + 'fuente', 'chesscom'); if (lee(PRE + 'stats', null)) { pon(PRE + 'stats', { de: u.toLowerCase(), ritmos: {} }); cambio('stats'); } cambio('usuario'); cambio('fuente'); if (perfil() && perfil().tipo === 'local') { perfil().nombre = u; guardaReg(); } }
 const deNube = correo => ({ tipo: 'nube', correo, nombre: correo.split('@')[0] });
 async function registrar({ correo, clave, chess, llevar }) {
   const u = await mirarChess(chess), r = await auth('signUp', { email: correo, password: clave, returnSecureToken: true });

@@ -21,5 +21,12 @@ const op = id => ({ desde: D.desdeDe(id), fetch: red, pausa: 0 });
   const R = D.resumen(await D.lista({ usuario: 'yo' }));
   if (R.total.g !== 2 || R.total.t !== 1 || R.total.p !== 1 || R.aperturas[0][0].nombre !== 'Escocesa' || R.aperturas[1][0].nombre !== 'Caro-Kann' || R.aperturas[1][0].n !== 2) fallo('resumen ' + JSON.stringify(R));
   if (!/1\. e4/.test(await D.pgn('u1'))) fallo('pgn'); if (await D.alDia('Yo', { fetch: red }) !== null) fallo('alDia repite el mismo día');
+  // de quién es cada análisis: se saca de la partida (con el rival o con quien la trajo), y nada se borra
+  if (D.jugadorDe(' Yo ') !== 'yo' || D.jugadorDe('Yo', 'lichess') !== 'li:yo' || D.jugadorDe('')) fallo('jugadorDe');
+  const ids = async j => (await D.historialDe(j)).map(e => e.id).sort().join();
+  await D.guardarAnalisis([{ id: 'a1', link: 'u1', rival: 'Otro' }, { id: 'a2', link: 'u2', rival: 'Yo' }, { id: 'a3', link: 'u3' }, { id: 'raro', link: 'no-esta' }]);
+  if (await ids('otro') !== 'a2') fallo('los de otro: ' + await ids('otro')); if (await ids('yo') !== 'a1,a3') fallo('los míos: ' + await ids('yo'));
+  if (await ids('nadie')) fallo('quien no tiene análisis ve los de otro'); if ((await D.analisis()).length !== 4) fallo('se ha perdido un análisis');
+  await D.guardarAnalisis({ id: 'a1', link: 'u1', de: 'otro', fecha: 9 }); if (await ids('yo') !== 'a1,a3' || await ids('otro') !== 'a1~otro,a2') fallo('la misma partida, de los dos: ' + await ids('yo') + ' / ' + await ids('otro'));
   console.log('partidas: bien');
 })();
