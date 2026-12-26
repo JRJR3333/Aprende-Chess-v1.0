@@ -109,7 +109,7 @@ function Reproductor(canvas) {
   const audioCtx = () => { if (!ac) { const A = root.AudioContext || root.webkitAudioContext; if (A) { ac = new A(); destino = ac.createMediaStreamDestination ? ac.createMediaStreamDestination() : null; } } if (ac && ac.state === 'suspended') ac.resume(); return ac; };
   this.prepararVoz = async (base, progreso) => {
     audioCtx();
-    if (piper || vozFallo || !root.VozProfesor) return !!piper;
+    if (piper || vozFallo || !root.VozProfesor || (root.Visor && root.Visor.sinVoz())) return !!piper;   // o ha elegido no descargarla (visor.js)
     try { piper = await root.VozProfesor.cargar(base, progreso); } catch (e) { vozFallo = true; console.warn('voz 1:', e && e.message); }
     return !!piper;
   };

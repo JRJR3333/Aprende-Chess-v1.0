@@ -4,6 +4,7 @@
      Visor.abrir({ titulo, guion: () => guion })                                uno hecho aquí (formato de clases/tres/guion.js)
    Opcional: clave (con qué nombre se apunta como visto, cuenta.js) · nombre (del archivo al guardar) · alAcabar() · alCerrar(visto 0..1) · fallo(error): si este aparato no puede; si no está, lo dice.
    Hay que llamarlo dentro de un toque: Safari solo deja sonar así. Los dos primeros parámetros son rutas desde la página.
+   La voz de los hechos aquí pesa unos 100 MB: no se descarga nunca sin que lo elija quien la usa (1.5.0). «Atrás» cierra el vídeo sin salir de la página.
    La página carga: motor.js, voz/voz.js, clases/tres/guion.js, sonido.js, reproductor.js y visor.js (para solo publicados, basta con
    guion.js, sonido.js, reproductor.js y visor.js; las clases planas 1 y 2 necesitan además piezas.js y clases/dibujo.js).
      Visor.adelantar(guion, inicio)  va haciendo su voz para que empiece al momento (inicio: solo el principio) · Visor.preparar()  al abrir la página */
@@ -19,6 +20,8 @@ const css = `
 #visor .vs-e[hidden]{display:none}
 #visor .vs-e p{margin:0; max-width:300px; font-size:16px; line-height:1.4; background:rgba(11,15,22,.85); border-radius:12px; padding:10px 14px}
 #visor .vs-e button{pointer-events:auto; background:rgba(11,15,22,.92); border-color:rgba(255,255,255,.5)}
+#visor .vs-e button.si{background:#8fdc3f; color:#14160f; border-color:#8fdc3f; font-weight:600}
+#visor .vs-e button[hidden]{display:none}
 #visor .vs-e i{width:34px; height:34px; border-radius:50%; border:4px solid rgba(255,255,255,.25); border-top-color:#8fdc3f; animation:vs-g 1s linear infinite}
 @keyframes vs-g{to{transform:rotate(360deg)}}
 #visor .vs-m{width:100%; max-width:560px; padding:6px 12px 0}
@@ -39,12 +42,12 @@ const reloj = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(
 function montar() {
   if (U) return; const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const d = document.createElement('div'); d.id = 'visor'; d.hidden = true; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-  d.innerHTML = `<div class="vs-p"><canvas width="1080" height="1920"></canvas><div class="vs-e" role="status" hidden><i></i><p></p><button type="button" data-q="sin" hidden>Empezar ya con la voz del móvil</button></div></div>
+  d.innerHTML = `<div class="vs-p"><canvas width="1080" height="1920"></canvas><div class="vs-e" role="status" hidden><i></i><p></p><button type="button" class="si" data-q="trae" hidden>Descargar la voz</button><button type="button" data-q="sin" hidden>Empezar ya con la voz del móvil</button></div></div>
     <div class="vs-m"><div class="vs-t"><span data-q="t">0:00</span><input type="range" min="0" max="1" step="0.05" value="0" aria-label="Punto del vídeo"><span data-q="d">0:00</span></div>
     <div class="vs-b"><button type="button" data-q="x" aria-label="Cerrar">${IC.x}</button><button type="button" data-q="voz" aria-label="Voz" aria-pressed="true">${IC.voz}</button><button type="button" data-q="atras" aria-label="Escena anterior">${IC.atras}</button><button type="button" class="vs-play" data-q="play" aria-label="Pausa">${IC.pausa}</button><button type="button" data-q="sig" aria-label="Escena siguiente">${IC.sig}</button><button type="button" data-q="baja" aria-label="Guardar este vídeo en el móvil">${IC.baja}</button></div></div>
     <audio preload="auto" playsinline></audio>`;
   document.body.appendChild(d); const q = s => d.querySelector(s), b = k => q(`[data-q=${k}]`);
-  U = { d, lienzo: q('canvas'), espera: q('.vs-e'), txt: q('.vs-e p'), gira: q('.vs-e i'), sin: b('sin'), t: b('t'), dur: b('d'), barra: q('input'), play: b('play'), voz: b('voz'), baja: b('baja'), atras: b('atras'), sig: b('sig'), audio: q('audio') };
+  U = { d, lienzo: q('canvas'), espera: q('.vs-e'), txt: q('.vs-e p'), gira: q('.vs-e i'), sin: b('sin'), trae: b('trae'), t: b('t'), dur: b('d'), barra: q('input'), play: b('play'), voz: b('voz'), baja: b('baja'), atras: b('atras'), sig: b('sig'), audio: q('audio') };
   b('x').onclick = cerrar; U.lienzo.onclick = U.play.onclick = tocar; U.atras.onclick = () => R.escena(-1); U.sig.onclick = () => R.escena(1); U.baja.onclick = guardar;
   U.voz.onclick = () => { conVoz = !conVoz; U.voz.setAttribute('aria-pressed', conVoz); R.voz(conVoz); };
   U.barra.oninput = () => { tocando = true; U.t.textContent = reloj(+U.barra.value); }; U.barra.onchange = () => { tocando = false; R.ir(+U.barra.value); };
@@ -52,7 +55,7 @@ function montar() {
   document.addEventListener('keydown', e => { if (U.d.hidden || grabando && e.key !== 'Escape') return; const f = { Escape: cerrar, ' ': tocar, ArrowLeft: () => R.escena(-1), ArrowRight: () => R.escena(1) }[e.key]; if (f && !(e.key !== 'Escape' && /INPUT|BUTTON/.test((e.target || {}).tagName))) { e.preventDefault(); f(); } });
   R = new root.Reproductor3D(U.lienzo, avisa);
 }
-function decir(txt, sin) { U.espera.hidden = !txt; U.txt.textContent = txt || ''; U.sin.hidden = !sin; U.gira.hidden = false; }
+function decir(txt, sin) { U.espera.hidden = !txt; U.txt.textContent = txt || ''; U.sin.hidden = !sin; U.trae.hidden = true; U.gira.hidden = false; }
 function aviso(txt) { decir(txt); U.gira.hidden = true; }
 function avisa(que) {
   const e = R.estado(); if (!e) return;
@@ -67,20 +70,48 @@ async function despierta(si) {   // la pantalla no se apaga mientras se ve
 const tocar = () => { const e = R.estado(); if (!e || grabando) return; decir(''); e.parado ? R.seguir() : R.pausa(); };
 const mandos = si => { for (const k of ['play', 'atras', 'sig', 'baja', 'barra']) U[k].disabled = !si; };
 /* La voz: se descarga una vez (unos 105 MB) y queda guardada */
+let sinVoz = false, soltarPregunta = null;   // sinVoz: ha elegido no descargarla; no se vuelve a preguntar hasta que se abra otra vez la página
+const guardada = async () => { try { return !!(piper || await caches.match(BASE + 'voz/vocoder.int8.onnx', { ignoreSearch: true })); } catch (e) { return false; } };   // el último archivo que se descarga
+/* En la primera visita sw.js tarda un momento en ponerse en marcha; sin él, lo descargado no se guardaría y habría que bajarlo otra vez */
+const guardian = () => { const w = navigator.serviceWorker; return !w || w.controller ? Promise.resolve() : new Promise(ok => { w.addEventListener('controllerchange', ok, { once: true }); setTimeout(ok, 5000); }); };
+/* Pregunta antes de descargarla. true: descargar; false: seguir sin ella; null: se ha cerrado. R.abrir y la frase vacía van dentro del toque:
+   si no, Safari no deja sonar después */
+function preguntaVoz() {
+  aviso('La voz del profesor pesa unos 100 MB. Se descarga una sola vez; mejor con wifi.'); const hay = !!root.speechSynthesis, antes = U.sin.textContent;
+  U.sin.textContent = hay ? 'Usar la voz del móvil' : 'Ver sin voz'; U.sin.hidden = U.trae.hidden = false; U.trae.focus({ preventScroll: true });
+  return new Promise(ok => {
+    const fin = si => { soltarPregunta = null; U.sin.textContent = antes; if (si != null) R.abrir(); if (si === false && hay) speechSynthesis.speak(new SpeechSynthesisUtterance('')); ok(si); };
+    U.trae.onclick = () => fin(true); U.sin.onclick = () => fin(false); soltarPregunta = () => fin(null);
+  });
+}
 const voz = progreso => piper ? Promise.resolve(piper) : root.VozProfesor ? root.VozProfesor.cargar(BASE + 'voz/', progreso).then(v => piper = v) : Promise.reject(new Error('sin voz'));
 
+/* «Atrás» (1.5.0): con el vídeo abierto lo cierra, y la página se queda como estaba. Este archivo se carga antes que el código de cada
+   página, así que su «popstate» no se entera. Al cerrar con la X se quita la entrada que se puso */
+let puesta = false, quitando = false;
+function ponerAtras() { if (puesta || quitando) return; try { history.pushState(Object.assign({}, history.state, { visor: 1 }), ''); puesta = true; } catch (e) {} }
+function dejarAtras() { if (!puesta) return; puesta = false; quitando = true; history.back(); }
+root.addEventListener('popstate', e => {
+  if (quitando) { quitando = false; e.stopImmediatePropagation(); if (U && !U.d.hidden) ponerAtras(); return; }   // ya hay otro abierto
+  if (puesta) { puesta = false; e.stopImmediatePropagation(); if (U && !U.d.hidden) cerrar(); return; }
+  if (e.state && e.state.visor) e.stopImmediatePropagation();   // «adelante» hacia un vídeo ya cerrado
+});
+
 async function abrir(opc) {
-  montar(); const mio = ++ped; o = opc; visto = 0; grabando = false; R.cerrar(); R.voz(conVoz); U.d.hidden = false; U.d.setAttribute('aria-label', o.titulo || 'Vídeo'); document.documentElement.style.overflow = 'hidden';
+  if (soltarPregunta) soltarPregunta(); montar(); ponerAtras(); const mio = ++ped; o = opc; visto = 0; grabando = false; R.cerrar(); R.voz(conVoz); U.d.hidden = false; U.d.setAttribute('aria-label', o.titulo || 'Vídeo'); document.documentElement.style.overflow = 'hidden';
   mandos(false); U.barra.value = 0; U.t.textContent = U.dur.textContent = '0:00'; U.lienzo.getContext('2d').clearRect(0, 0, U.lienzo.width, U.lienzo.height); decir('Abriendo el vídeo…'); U.play.focus({ preventScroll: true });
   try {
     let ok;
     if (o.guion) {
       R.abrir(); let p = piper;
-      if (!p) {   // mientras llega la voz se puede empezar con la del móvil
+      if (!p && !sinVoz && !await guardada()) { if (mio !== ped) return; const si = await preguntaVoz(); if (mio !== ped) return; sinVoz = !si; if (si) { decir('Preparando la voz…'); await guardian(); if (mio !== ped) return; } }
+      if (mio !== ped) return;
+      if (!p && !sinVoz) {   // mientras llega la voz se puede empezar con la del móvil
         decir('Preparando la voz…', !!root.speechSynthesis); const sin = new Promise(r => { U.sin.onclick = () => r(null); });
         p = await Promise.race([sin, voz(f => { if (mio === ped && !U.espera.hidden) U.txt.textContent = `Descargando la voz, solo la primera vez: ${Math.round(f * 100)}%`; }).catch(e => { console.warn('voz 1:', e && e.message); return null; })]);
-        if (mio !== ped) return; decir('Abriendo el vídeo…');
+        if (mio !== ped) return;
       }
+      decir('Abriendo el vídeo…');
       lienzo(1080, 1920); ok = await R.deGuion(o.guion(), p);
     } else {
       const a = U.audio; a.src = o.audio; a.play().then(() => { if (mio !== ped || !R.estado()) a.pause(); }).catch(() => {});   // dentro del toque
@@ -104,7 +135,7 @@ function lienzo(w, h) { if (U.lienzo.width !== w) { U.lienzo.width = w; U.lienzo
 function acabado(q) { if (!root.Cuenta) return; if (q.clave) root.Cuenta.visto(q.clave); const id = q.clave || q.json; if (id) root.Cuenta.hecho('v', id); }
 /* Los vídeos publicados siguen por donde los dejó (1.3.0). Los hechos aquí no: habría que hacer antes toda su voz */
 function apuntaSitio() { const e = R && R.estado(); if (!e || !o || !o.json || !root.Cuenta || grabando) return; root.Cuenta.segundo(o.json, e.t > 15 && e.t < e.total * .95 ? e.t : 0); }
-function cerrar() { apuntaSitio(); ped++; const q = o, v = visto; o = null; grabando = false; R.cerrar(); U.audio.removeAttribute('src'); despierta(false); U.d.hidden = true; document.documentElement.style.overflow = ''; if (q && v > .8) acabado(q); if (q && q.alCerrar) q.alCerrar(v); }
+function cerrar() { if (soltarPregunta) soltarPregunta(); apuntaSitio(); ped++; const q = o, v = visto; o = null; grabando = false; R.cerrar(); U.audio.removeAttribute('src'); despierta(false); U.d.hidden = true; document.documentElement.style.overflow = ''; if (q && v > .8) acabado(q); if (q && q.alCerrar) q.alCerrar(v); dejarAtras(); }
 /* Guardar: solo si él lo pide. Se graba mientras se reproduce, así que tarda lo que dura */
 async function guardar() {
   if (!R.estado() || grabando) return; const mio = ped; grabando = true; mandos(false); U.baja.setAttribute('aria-label', 'Guardando…'); aviso('Guardando el vídeo: tarda lo que dura.'); setTimeout(() => { if (mio === ped && grabando) decir(''); }, 3500);
@@ -120,5 +151,5 @@ async function guardar() {
 }
 /* Al abrir una página con vídeos hechos aquí: deja lista la gráfica, y la voz solo si ya está guardada (no descarga 105 MB sin que él pida un vídeo) */
 async function preparar() { root.Reproductor3D.adelantar(); try { if (await caches.match(BASE + 'voz/vocoder.int8.onnx', { ignoreSearch: true })) await voz(); } catch (e) {} }
-root.Visor = { abrir, preparar, cerrar: () => { if (U && !U.d.hidden) cerrar(); }, voz, adelantar: (guion, inicio) => { if (piper) root.Reproductor3D.adelantar(guion, piper, inicio); else { root.Reproductor3D.adelantar(); voz().then(p => root.Reproductor3D.adelantar(guion, p, inicio)).catch(() => {}); } }, estado: () => R && U && !U.d.hidden ? Object.assign({ aviso: U.espera.hidden ? '' : U.txt.textContent }, R.estado()) : null };
+root.Visor = { abrir, preparar, cerrar: () => { if (U && !U.d.hidden) cerrar(); }, voz, adelantar: (guion, inicio) => { if (piper) root.Reproductor3D.adelantar(guion, piper, inicio); else { root.Reproductor3D.adelantar(); guardada().then(si => si && voz().then(p => root.Reproductor3D.adelantar(guion, p, inicio))).catch(() => {}); } }, sinVoz: () => sinVoz, estado: () => R && U && !U.d.hidden ? Object.assign({ aviso: U.espera.hidden ? '' : U.txt.textContent }, R.estado()) : null };
 })(self);
