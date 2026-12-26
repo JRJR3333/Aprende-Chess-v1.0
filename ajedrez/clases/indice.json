@@ -74,5 +74,18 @@
   "general": {
    "nombre": "Mirar antes de saltar: tres caballos al centro que salieron mal"
   }
+ },
+ {
+  "n": 8,
+  "tema": "Tus partidas",
+  "titulo": "Clase 8 · Tus partidas",
+  "nombre": "La pieza que dejas sola: tres rápidas perdidas por lo mismo",
+  "duracion": 397.11,
+  "fecha": "2026-12-26",
+  "formato": 3,
+  "comentada": true,
+  "general": {
+   "nombre": "La pieza que se queda sola: tres partidas perdidas por no mirar qué queda sin defensa"
+  }
  }
 ]

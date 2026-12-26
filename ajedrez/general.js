@@ -98,6 +98,7 @@ const TEXTOS = [
 ['Eso es el ataque doble, y es el golpe que más material gana', 'Eso es el ataque doble, y es uno de los golpes que más material gana.'],
 /* ───── Rótulos de las clases en vídeo ───── */
 ['TU FALLO DE LA SEMANA', 'EL FALLO DE HOY'],
+['PARA TU ESCOCESA', 'PARA LA ESCOCESA'],
 ['Es lo que más te juegan: casi la mitad', 'Come con la dama: se queda en el centro.'],
 ['Aquí es donde peor te va. Apréndetela', 'Ataca d4 dos veces: defiende con pieza.'],
 ['La que más te cuesta: Ae3 y c3', 'Ataca d4: Ae3 y c3'],
