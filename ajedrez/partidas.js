@@ -1,4 +1,4 @@
-/* Las partidas de Juan, guardadas en el aparato (0.66.0, lo pidió él): se traen solas de la API pública de chess.com.
+/* Las partidas del jugador, guardadas en el aparato (0.66.0): se traen solas de la API pública de chess.com.
    IndexedDB «arana-profesor»: partidas (los datos de cada una), pgn (sus jugadas), analisis (el resumen de Stockfish) y estado.
    chess.com da las partidas por meses y corta a quien pide muchos seguidos: se piden de uno en uno, con pausa, solo los que
    hacen falta para el periodo elegido, y los meses ya cerrados se guardan y no se vuelven a pedir.

@@ -1,4 +1,4 @@
-/* Las clases del profesor en 3D (0.64.0, lo pidió Juan: «en 3D animados como en TikTok», con las explicaciones y los trucos bien claros).
+/* Las clases del profesor en 3D (0.64.0, con las explicaciones y los trucos bien claros).
    Dibuja una clase vertical de 1080×1920: tablero y piezas en 3D (three.js) y encima, en 2D, el título, los rótulos pegados
    a las piezas, los subtítulos palabra a palabra y la tarjeta «Fíjate». draw(t) no depende del reloj: sirve para verla en
    directo con su audio y para grabarla fotograma a fotograma. La clase la hace hacer3d.js, con todos los tiempos ya puestos. */

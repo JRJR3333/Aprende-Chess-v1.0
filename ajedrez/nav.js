@@ -18,8 +18,9 @@ const ICONO = { atras: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15
 const css = document.createElement('style');
 css.textContent = `
 .nv{max-width:560px; margin:0 auto; padding:calc(env(safe-area-inset-top,0px) + 12px) 20px 10px; display:flex; align-items:center; gap:12px; min-height:56px}
-.nv h1{flex:1; min-width:0; margin:0; font-size:30px; font-weight:800; line-height:1.1; letter-spacing:-.01em; overflow-wrap:anywhere}
-.nv-l{flex:none; width:40px; height:40px; border-radius:10px} .nv-m{display:flex; gap:8px}
+.nv h1{flex:1; margin:0; font-size:30px; font-weight:800; line-height:1.1; letter-spacing:-.01em; overflow-wrap:break-word}
+.nv-l{flex:none; width:40px; height:40px; border-radius:10px} .nv-m{display:flex; gap:8px; min-width:0} .nv-m .ib{flex:none} .nv-m .chip{min-width:0; line-height:1.15; text-align:left}
+@media(max-width:400px){.nv-m .chip{padding:0 12px} .nv-m .chip svg{display:none}} @media(max-width:340px){.nv h1{font-size:27px} .nv{gap:8px}}
 .nt{position:fixed; inset:auto 0 0; z-index:10; background:var(--home); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom,0px)}
 .nt div{display:grid; grid-template-columns:repeat(4,1fr); max-width:560px; margin:0 auto}
 .nt a{display:grid; justify-items:center; align-content:center; gap:3px; min-height:66px; font-size:13px; font-weight:600; color:var(--muted); text-decoration:none}

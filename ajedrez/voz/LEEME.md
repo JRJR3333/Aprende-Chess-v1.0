@@ -1,6 +1,6 @@
 # La voz de los vídeos del profesor
 
-Juan la eligió el 2026-12-23 (voz 4, «chico») para todos los vídeos: quería una como las de TikTok. La de TikTok es de esa empresa; esta es libre. Antes era Piper carlfm. No se cambia sin preguntarle.
+Es la voz de todos los vídeos desde el 2026-12-23 (voz 4, «chico»), parecida a las de TikTok. La de TikTok es de esa empresa; esta es libre. Antes era Piper carlfm. No se cambia sin preguntar al dueño.
 
 - `voz.js`: la voz en Araña (`VozProfesor.cargar('voz/')`), y `obrero.js`, su hilo. Estilo 7, velocidad 1, 5 pasos.
 - `../clases/tres/voz.py`: la misma voz desde el ordenador (`pip install sherpa-onnx`), con 8 pasos. Escucha cada frase y repite las que salen mal.

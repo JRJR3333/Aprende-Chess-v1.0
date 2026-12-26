@@ -1,4 +1,4 @@
-/* La voz de los vídeos del profesor (0.72.0: la eligió Juan el 2026-12-23, «Mejor chico», para todos los vídeos; antes era Piper carlfm).
+/* La voz de los vídeos del profesor (0.72.0: elegida el 2026-12-23 para todos los vídeos; antes era Piper carlfm).
    Supertonic 2, estilo 7 (un chico, con ritmo de TikTok), 44,1 kHz, todo en el aparato con onnxruntime-web.
    La primera vez descarga unos 105 MB (luego los guarda sw.js y funciona sin internet). El ordenador usa los mismos archivos: ../clases/tres/voz.py
    Uso: const v = await VozProfesor.cargar(base, progreso); const buf = await v.audio(texto, ctxAudio)  → AudioBuffer */

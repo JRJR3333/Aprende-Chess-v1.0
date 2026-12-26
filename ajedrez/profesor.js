@@ -1,4 +1,4 @@
-/* El profesor de ajedrez de la araña (0.61.0, lo pidió Juan): lee sus partidas (PGN o su cuenta de chess.com),
+/* El profesor de ajedrez de la araña (0.61.0): lee sus partidas (PGN o su cuenta de chess.com),
    las pasa por Stockfish, encuentra los errores graves, errores e imprecisiones y los explica en español sencillo.
    Usa motor.js para las reglas y Stockfish 19 lite (stockfish/) para valorar. No toca la sala ni el cerebro de la araña.
    Funciona en el navegador (self.Profesor) y en Node (require). */

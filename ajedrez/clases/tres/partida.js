@@ -1,6 +1,6 @@
-/* Graba en 3D los errores de una partida de Juan, desde el ordenador:
-     node ajedrez/clases/tres/partida.js JRJ3333 [--ritmo rapid] [--salto 0] [--depth 13] --video salida.mp4
-     node ajedrez/clases/tres/partida.js --pgn partida.pgn --yo JRJ3333 --video salida.mp4
+/* Graba en 3D los errores de una partida, desde el ordenador:
+     node ajedrez/clases/tres/partida.js USUARIO [--ritmo rapid] [--salto 0] [--depth 13] --video salida.mp4
+     node ajedrez/clases/tres/partida.js --pgn partida.pgn --yo USUARIO --video salida.mp4
    --salto 1 es la penúltima partida. --puzles: en vez de explicar los errores, los pone como puzles. Con --prueba --fotos 3,12.5 carpeta saca fotogramas sin voz. */
 'use strict';
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process'), P = require('../../profesor.js'), E = require('./errores.js'), { hacer } = require('./hacer3d.js'), { voz, dur } = require('../hacer.js');

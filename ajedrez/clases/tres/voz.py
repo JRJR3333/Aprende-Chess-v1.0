@@ -1,4 +1,4 @@
-# La voz del profesor desde el ordenador: los mismos archivos y el mismo estilo que ajedrez/voz/voz.js (la eligió Juan el 2026-12-23).
+# La voz del profesor desde el ordenador: los mismos archivos y el mismo estilo que ajedrez/voz/voz.js (elegida el 2026-12-23).
 # Uso: python3 voz.py carpeta-de-la-voz < lista.json   (lista: [{"txt", "crudo": salida.wav}]). Necesita: pip install sherpa-onnx
 # A veces la voz se come una palabra. Por eso se escucha cada frase (Whisper base, que se descarga de GitHub a ~/.arana-oido la primera vez),
 # se repite hasta 5 veces si falta algo y se queda la mejor toma. Con ARANA_SIN_OIDO=1 no se escucha.

@@ -1,4 +1,4 @@
-/* El repertorio (0.68.0): lo que no es pantalla. Convierte lineas.js en posiciones, lleva lo que Juan ya domina
+/* El repertorio (0.68.0): lo que no es pantalla. Convierte lineas.js en posiciones, lleva lo que el jugador ya domina
    (repaso espaciado), compara sus partidas con el repertorio y hace el guion del vídeo en 3D de cada línea.
    Funciona en el navegador (self.Repertorio) y en Node (require). */
 (function (root) {
@@ -21,16 +21,16 @@ function preparar(a) {
     return { id: `${a.id}/${k}`, ap: a.id, nombre, jugadas };
   }) });
   // qué estudiar primero: cada fila, con su línea y el sitio exacto de la jugada
-  x.mapa = (a.mapa || []).map(([rival, tu, para, linea, veces]) => {
+  x.mapa = (a.mapa || []).map(([rival, tu, para, linea]) => {
     const l = x.lineas.find(l => l.nombre === linea), i = l ? l.jugadas.findIndex((j, i) => i && j.suya && j.san === tu && l.jugadas[i - 1].san === rival) : -1;
     if (i < 0) throw new Error(`${a.nombre}, mapa: ${rival} ${tu} no está en «${linea}»`);
-    return { l, i, para, veces };
+    return { l, i, para };
   });
   return x;
 }
 /* Las líneas de una apertura, con lo que hay que estudiar primero delante */
 const porOrden = a => [...new Set([...a.mapa.map(f => f.l), ...a.lineas])];
-/* Una línea escrita por Juan (en español o en inglés, con números o sin ellos) → texto de lineas.js */
+/* Una línea escrita por el jugador (en español o en inglés, con números o sin ellos) → texto de lineas.js */
 function leerSuya(txt) {
   const g = P.leerPartida(txt.replace(/\d+\s*\.+/g, ' ').replace(/…/g, ' ')); if (!g.error) return g.sans;
   // en español: C caballo, A alfil, T torre, D dama, R rey
@@ -100,8 +100,8 @@ const hablar = s => s.replace(/\d+(\.|…)\s*(?=…|[CATDR]?[a-h]?x?[a-h][1-8])/
   .replace(/\b([CATDR])([a-h])?(x)?([a-h][1-8])\+?/g, (m, p, d, x, c) => `${PZ[p]} ${d ? d + ' ' : ''}${x ? 'come en' : 'a'} ${c}`)
   .replace(/\b([a-h])x([a-h][1-8])\+?/g, '$1 come en $2').replace(/\b([a-h][1-8])-([a-h][1-8])\b/g, '$1 y $2').replace(/(\d+) %/g, '$1 por ciento').replace(/[|*«»]/g, '').replace(/…\s*$/, '.').replace(/…/g, ',').replace(/:\s*/g, ': ');
 const COLOR = { v: 'g', r: 'r', o: 'o' };
-/* Formato largo (0.73.0, lo pidió Juan: vídeos más largos y mejor explicados, hasta 10 minutos). De cada línea: de qué va, cada jugada
-   con su porqué y la idea del rival, los errores que de verdad salen en sus partidas con su castigo (errores.js), qué hacer si se
+/* Formato largo (0.73.0: vídeos más largos y mejor explicados, hasta 10 minutos). De cada línea: de qué va, cada jugada
+   con su porqué y la idea del rival, los errores que de verdad salen entre aficionados con su castigo (errores.js), qué hacer si se
    equivoca el rival, cómo sigue la partida y qué recordar. Solo se dice lo que está en las notas o se comprueba con motor.js e ideas.js. */
 const may = s => /^[|*]*[a-h][1-8]/.test(s) ? s : s.replace(/^([¿¡|*]*)(\p{L})/u, (m, a, b) => a + b.toUpperCase()), LARGO = 60;
 const dice = (fen, uci) => { const p = new M.Pos(fen); return P.decir(p, M.parseUci(p, uci)); };
@@ -134,8 +134,7 @@ function cuesta(fen, linea, lado, cp) {
 /* Un error y su castigo, en una escena. de: 'tuyo' (lo que no hay que jugar) o 'suyo' (cómo aprovecharlo). null si no se puede explicar */
 function escenaError(a, l, i, e, de) {
   const j = l.jugadas[i], mio = de === 'tuyo', lado = new M.Pos(j.fen).side, golpes = [], g = (voz, x) => golpes.push(Object.assign({ voz, cam: 'medio' }, x));
-  const veces = root.General && !root.General.propia() ? (mio ? 'Parece natural, pero no funciona.' : '') : mio ? (e.yo > 1 ? `Tú lo has jugado ${e.yo} veces.` : e.n > 1 ? `En tus partidas ha salido ${e.n} veces.` : e.n ? 'Ha salido en una de tus partidas.' : 'Parece natural, pero no funciona.') : e.n - e.yo > 1 ? `Te lo han jugado ${e.n - e.yo} veces.` : 'Ha salido en tus partidas.';
-  g(`${mio ? 'Lo que no debes jugar aquí es' : 'Si tu rival se equivoca y juega'} |${dice(j.fen, e.u)}${mio ? '' : ', tienes que aprovecharlo'}. ${veces}`.trim(), { an: [`${e.u} ${e.cp >= 250 ? '??' : '?'}`] });
+  g(`${mio ? 'Lo que no debes jugar aquí es' : 'Si tu rival se equivoca y juega'} |${dice(j.fen, e.u)}${mio ? '. Parece natural, pero no funciona' : ', tienes que aprovecharlo'}.`, { an: [`${e.u} ${e.cp >= 250 ? '??' : '?'}`] });
   let fen = tras(j.fen, e.u); const f0 = fen, pv = e.pv.slice(), r = pv[0], id = pule(I.ideas(fen, r, pv, { rival: mio, mate: e.mate }), mio).slice(0, 2);
   g(`${mio ? 'Está mal, porque te contestan' : 'La respuesta es'} |${dice(fen, r)}.${id.length ? ` La idea es ${juntar(id.map(x => x.que))}.` : ''}`, { an: [`${r} !`], cam: 'cerca', senala: id.length ? [unicas(id.flatMap(x => x.senala))] : [] });
   // se enseña el resto del castigo hasta donde se ve lo que cuesta
@@ -154,7 +153,7 @@ function escenaError(a, l, i, e, de) {
 const sanDe = (fen, uci) => { const p = new M.Pos(fen), ls = M.legal(p); return P.sanES(M.san(p, M.parseUci(p, uci), ls)); };
 /* Los errores de una línea que más vale la pena contar: los que más salen y más cuestan. Los del principio común solo si son suyos */
 function erroresDe(l, desde, tuyos, suyos) {
-  const c = []; l.jugadas.forEach((j, i) => { if (i >= desde) for (const e of ERR.errores[(j.suya ? 's' : 'r') + j.epd] || []) c.push({ i, e, suya: j.suya, v: (e.n + 2 * e.yo + .3) * Math.min(e.cp, 500) }); });
+  const c = []; l.jugadas.forEach((j, i) => { if (i >= desde) for (const e of ERR.errores[(j.suya ? 's' : 'r') + j.epd] || []) c.push({ i, e, suya: j.suya, v: (e.v + .3) * Math.min(e.cp, 500) }); });
   c.sort((x, y) => y.v - x.v); const vistos = new Set(), toma = (s, n) => c.filter(x => x.suya === s && !vistos.has(x.i) && vistos.add(x.i)).slice(0, n);
   return [...toma(true, tuyos), ...toma(false, suyos)];
 }
@@ -207,7 +206,7 @@ function guionResumen(a) {
     const js = f.l.jugadas, r = js[f.i - 1], t = js[f.i], previas = js.slice(0, f.i - 1), golpes = [];
     for (let q = 0; q < previas.length; q += 3) { const p = previas.slice(q, q + 3); golpes.push({ voz: `${q ? 'Después' : ['Primera', 'Segunda', 'Tercera', 'Cuarta', 'Quinta', 'Sexta', 'Séptima'][k] || 'Otra'}${q ? ':' : ' situación.'} ${(q ? x => x : may)(p.map(j => '|' + dice(j.fen, j.uci)).join(', '))}.`, an: p.map(j => j.uci), cam: q ? 'medio' : 'general' }); }
     const id = ideasDe(f.l, f.i - 1, 1);
-    golpes.push({ voz: `Tu rival juega |${dice(r.fen, r.uci)}.${id.length ? ` Su idea es ${id[0].que}.` : ''}${f.veces ? ` Te lo han jugado ${f.veces} veces.` : ''}`, an: [r.uci], cam: 'medio', senala: id.length ? [id[0].senala] : [] });
+    golpes.push({ voz: `Tu rival juega |${dice(r.fen, r.uci)}.${id.length ? ` Su idea es ${id[0].que}.` : ''}`, an: [r.uci], cam: 'medio', senala: id.length ? [id[0].senala] : [] });
     const g = golpeJugada(f.l, f.i, k); golpes.push(g, { voz: `En resumen: ${hablar(f.para).replace(/^\p{L}/u, x => x.toLowerCase())}`, cam: 'general' });
     escenas.push({ truco: `${k + 1} DE ${n}`, titulo: `Si ${texto([r.san], f.i - 1)}, tú ${P.sanES(t.san)}`, fijate: a.truco || '', tono: 'v', desde: js[0].fen, ult: null, golpes });
     const e = (ERR.errores['s' + t.epd] || [])[0]; if (e) escenas.push(escenaError(a, f.l, f.i, e, 'tuyo'));

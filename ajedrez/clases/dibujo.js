@@ -1,7 +1,7 @@
 /* Las clases del profesor (0.63.0): dibuja una clase en un lienzo de 720×1280 con el tablero de chess.com
-   (verde y crema, última jugada en amarillo, coordenadas dentro de las casillas), visto desde el lado de Juan.
+   (verde y crema, última jugada en amarillo, coordenadas dentro de las casillas), visto desde el lado del jugador.
    draw(t) no depende del reloj: sirve para verla en directo (sincronizada con su audio) y para grabarla fotograma a fotograma.
-   Necesita piezas.js. La clase es un JSON hecho por hacer.js: {titulo, yo, rival, juan, escenas:[{titulo, texto, fen, ult, presans,
+   Necesita piezas.js. La clase es un JSON hecho por hacer.js: {titulo, yo, rival, jugador, escenas:[{titulo, texto, fen, ult, presans,
    moves, sans, flechas:[[de,a,color]], marcas, tono, pausa, min, vozDur}]} */
 (function (root) {
 'use strict';
@@ -44,7 +44,7 @@ function Clase(canvas, C) {
     for (let j = 0; j < Math.min(k, n); j++) b = aplicar(b, e.moves[j]);
     const hechas = Math.max(0, Math.min(n, k + (frac >= 1 ? 1 : 0))), anim = k >= 0 && k < n ? e.moves[k] : null, fin = k >= n;
     const ult = anim || (fin && n ? e.moves[n - 1] : (k > 0 ? e.moves[k - 1] : e.ult)), mueveBlanco = (e.fen.split(' ')[1] === 'w') === (hechas % 2 === 0);
-    jugador(118, C.rival, FL ? mueveBlanco : !mueveBlanco); jugador(BY + 8 * SQ + 16, C.juan, FL ? !mueveBlanco : mueveBlanco);
+    jugador(118, C.rival, FL ? mueveBlanco : !mueveBlanco); jugador(BY + 8 * SQ + 16, C.jugador, FL ? !mueveBlanco : mueveBlanco);
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { g.fillStyle = (r + c) % 2 ? OSCURA : CLARA; g.fillRect(BX + c * SQ, BY + r * SQ, SQ, SQ); }
     if (ult) for (const s of [ult.slice(0, 2), ult.slice(2, 4)]) { const [x, y] = xy(s); g.fillStyle = 'rgba(255,255,51,.5)'; g.fillRect(x, y, SQ, SQ); }
     const aF = n ? (fin ? ease((lt - T0 - n * PASO) / .5) : 0) : ease((lt - .3) / .5);

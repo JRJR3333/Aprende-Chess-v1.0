@@ -166,13 +166,13 @@ const pasos = {
 $('#pSig').onclick = () => pasos.k >= pasos.P.length ? poner('practica') : pasos.ver(pasos.k + 1);
 $('#pAtras').onclick = () => pasos.ver(Math.max(0, pasos.k - 1));
 
-/* ───── Mapa de una apertura: cada respuesta del rival, cuánto se la juegan, qué quiere y qué hacer ───── */
+/* ───── Mapa de una apertura: cada respuesta del rival, cuánto se ve, qué quiere y qué hacer ───── */
 const VALOR = { mejor: 'Buena', normal: 'Normal', floja: 'Floja' };
 const mapa = {
   empezar() {
     const { pos, u } = posDe(tema.mapa.base), sans = tema.mapa.base.split(' '), num = `${(sans.length >> 1) + 1}${pos.side ? '…' : '.'}`; this.num = num;
-    tab.poner(pos.fen(), { ultima: u }); decir('¿Qué le puede jugar el rival?', 'Toque una respuesta para ver qué busca y qué hacer.', `Los porcentajes salen de ${tema.mapa.de}.`);
-    $('#tMapa').innerHTML = tema.mapa.filas.map(([j, pct, v], i) => `<button data-i="${i}" aria-pressed="false"><b>${num}${esc(P.sanES(j))}</b><span>${pct ? pct + ' %' : 'rara'}</span><em class="${v}">${VALOR[v]}</em></button>`).join('');
+    tab.poner(pos.fen(), { ultima: u }); decir('¿Qué le puede jugar el rival?', 'Toque una respuesta para ver qué busca y qué hacer.', 'Arriba, las que más se ven.');
+    $('#tMapa').innerHTML = tema.mapa.filas.map(([j, cuanto, v], i) => `<button data-i="${i}" aria-pressed="false"><b>${num}${esc(P.sanES(j))}</b><span>${esc(cuanto)}</span><em class="${v}">${VALOR[v]}</em></button>`).join('');
     $('#tMapa').querySelectorAll('button').forEach(b => { b.onclick = () => this.ver(+b.dataset.i); });
   },
   async ver(i) {
