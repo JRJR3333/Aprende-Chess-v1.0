@@ -1,4 +1,5 @@
-/* La teoría del profesor (lo pidió Juan): mates, finales, aperturas, táctica y estrategia para su nivel (~1476 en rápidas).
+/* La teoría: mates, finales, aperturas, táctica y estrategia, para cualquier jugador que quiera mejorar (de 800 a 1.800, más o menos).
+   Los textos valen para todo el mundo: nada de «lo que más te juegan», ni cifras de las partidas de nadie.
    De cada tema salen tres cosas: el vídeo en 3D (hacer.js, con la voz de ../voz/), el paso a paso de teoria.html y las prácticas.
 
    Un tema: tema(id, grupo, título, nombre, yo, [escena…], resumen, prácticas, extra)
@@ -148,7 +149,7 @@ tema('torre', 'mates', 'Rey y torre', 'Mate con una sola torre', 0, [
 
 tema('pasillo', 'mates', 'El mate del pasillo', 'El mate que más partidas decide', 0, [
   e('DE QUÉ VA', 'El rey encerrado en casa', 'Tres peones sin mover delante del rey: peligro.', '', '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',
-    g('El mate del pasillo decide más partidas que ningún otro a tu nivel. Y casi siempre llega cuando nadie lo espera.', '', '', GENERAL),
+    g('El mate del pasillo es uno de los que más partidas decide entre aficionados. Y casi siempre llega cuando nadie lo espera.', '', '', GENERAL),
     g('Mira *al rey negro. Está enrocado y parece seguro, pero *sus propios peones no le dejan salir.', '', 'g8 r / f7 r, g7 r, h7 r'),
     g('Cualquier torre o dama que llegue a la última fila, y que no se pueda comer ni tapar, |es mate.', 'Rd8#!!', '', CERCA)),
   e('POR QUÉ', 'Quién vigila la última fila', 'La torre que defiende la fila no es libre.', '', '3r2k1/5ppp/8/8/8/8/5PPP/3RR1K1 w - - 0 1',
@@ -534,7 +535,7 @@ tema('principios', 'aperturas', 'Las tres reglas', 'Cómo salir bien de cualquie
   e('REGLA 3', 'Enrócate pronto', 'Rey a salvo y torre en juego, en una sola jugada.', 'v', 'e4 e5 Nf3 Nc6 Bc4',
     g('La tercera regla. |El rival saca su alfil, y tú ya puedes |enrocarte.', 'Bc5 O-O!', 'g1 g Rey seguro'),
     g('Es la única jugada que hace dos cosas buenas a la vez: *esconde a tu rey detrás de tres peones, y *acerca la torre al centro.', '', 'f2 g, g2 g, h2 g / f1-e1 g'),
-    g('Ponte un límite: enrocado antes de la jugada diez. En tu nivel, muchas partidas se pierden con el rey en el centro, y casi ninguna por enrocarse demasiado pronto.')),
+    g('Ponte un límite: enrocado antes de la jugada diez. Entre aficionados, muchas partidas se pierden con el rey en el centro, y casi ninguna por enrocarse demasiado pronto.')),
   e('LA TENTACIÓN', 'La dama, demasiado pronto', 'Si tu dama sale pronto, te la van a perseguir.', 'r', 'e4 e5',
     g('La dama es tu pieza más fuerte, y dan ganas de usarla ya. |Dama a h5, buscando un mate rápido en f7.', 'Qh5?!', 'h5-f7 g, h5-e5 g'),
     g('Pero el rival |defiende su peón sacando una pieza. Tú |amenazas mate, y él |te echa con un simple peón.', 'Nc6 Bc4 g6!', 'g6-h5 r'),
@@ -550,9 +551,9 @@ tema('principios', 'aperturas', 'Las tres reglas', 'Cómo salir bien de cualquie
 ], [['Centro', 'Un peón en e4 o d4'], ['Piezas', 'Cada una, una sola vez'], ['Enroque', 'Antes de la jugada diez']],
 [{ t: 'Saque las piezas en orden', pos: '', haz: 'linea', yo: 0, sol: 'e4 e5 Nf3 Nc6 Bc4 Bc5 O-O', pista: 'Peón de rey, caballo, alfil, enroque.' }]);
 
-/* Las aperturas van anchas y poco hondas (lo pidió Juan): cómo se llega, objetivo clave, formas de jugarla, respuestas del rival,
+/* Las aperturas van anchas y poco hondas: cómo se llega, objetivo clave, formas de jugarla, respuestas del rival,
    comparación, truco, qué estudiar y qué ideas valen en otras. «mapa»: las respuestas del rival, para tocarlas en el tablero.
-     { base, de (de dónde salen los %), filas: [[jugada, % en sus partidas, 'mejor'|'normal'|'floja' (para el rival), qué quiere, línea, qué hacer]…] } */
+     { base, filas: [[jugada, cuánto se ve ('muy común', 'común' o 'poco común' entre aficionados), 'mejor'|'normal'|'floja' (para el rival), qué quiere, línea, qué hacer]…] } */
 tema('italiana', 'aperturas', 'La Italiana', 'Con blancas: todas las respuestas, de un vistazo', 0, [
   e('CÓMO SE LLEGA', 'Tres jugadas', 'Peón, caballo, alfil: y listo para enrocar.', 'v', '',
     g('Vamos con la Italiana, una de las aperturas más antiguas y más fáciles de entender. Se llega en tres jugadas.', '', '', GENERAL),
@@ -605,13 +606,13 @@ tema('italiana', 'aperturas', 'La Italiana', 'Con blancas: todas las respuestas,
 [{ t: 'El plan de las blancas', pos: '', haz: 'linea', yo: 0, sol: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O', pista: 'Alfil a c4, y luego c3 y d3.' },
  { t: 'Contra …h6', pos: 'e4 e5 Nf3 Nc6 Bc4 h6', haz: 'linea', sol: 'd4 exd4 Nxd4', pista: 'Ha perdido un tiempo: abra el centro.' },
  { t: 'El hígado frito', pos: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5', haz: 'linea', sol: 'Nxf7 Kxf7 Qf3+', pista: 'Saque al rey de su casa.' }], {
-mapa: { base: 'e4 e5 Nf3 Nc6 Bc4', de: '121 partidas suyas', filas: [
-  ['Bc5', 27, 'mejor', 'Copiarle y mirar a f2.', 'Bc5 c3 Nf6 d3', 'c3 y d3: centro firme, y el caballo de b1 viaja a g3.'],
-  ['Nf6', 27, 'mejor', 'Atacar e4 y preparar …d5.', 'Nf6 d3 Bc5 O-O', 'd3 defiende e4. Luego, enroque y c3.'],
-  ['h6', 14, 'floja', 'Evitar Cg5, pero pierde un tiempo.', 'h6 d4 exd4 Nxd4', '¡d4! Va por delante en desarrollo: abra el centro.'],
-  ['d6', 7, 'normal', 'Defender e5 sin complicarse.', 'd6 d4 exd4 Nxd4', 'd4 y más espacio para usted.'],
-  ['Nd4', 3, 'floja', 'Que coma en e5 y caiga en …Dg5.', 'Nd4 Nxd4 exd4 O-O', 'Cambie los caballos y enróquese.'],
-  ['Be7', 2, 'normal', 'Enrocar tranquilo.', 'Be7 d4 exd4 Nxd4', 'd4, como contra todo lo pasivo.']] } });
+mapa: { base: 'e4 e5 Nf3 Nc6 Bc4', filas: [
+  ['Bc5', 'muy común', 'mejor', 'Copiarle y mirar a f2.', 'Bc5 c3 Nf6 d3', 'c3 y d3: centro firme, y el caballo de b1 viaja a g3.'],
+  ['Nf6', 'muy común', 'mejor', 'Atacar e4 y preparar …d5.', 'Nf6 d3 Bc5 O-O', 'd3 defiende e4. Luego, enroque y c3.'],
+  ['h6', 'común', 'floja', 'Evitar Cg5, pero pierde un tiempo.', 'h6 d4 exd4 Nxd4', '¡d4! Va por delante en desarrollo: abra el centro.'],
+  ['d6', 'común', 'normal', 'Defender e5 sin complicarse.', 'd6 d4 exd4 Nxd4', 'd4 y más espacio para usted.'],
+  ['Nd4', 'poco común', 'floja', 'Que coma en e5 y caiga en …Dg5.', 'Nd4 Nxd4 exd4 O-O', 'Cambie los caballos y enróquese.'],
+  ['Be7', 'poco común', 'normal', 'Enrocar tranquilo.', 'Be7 d4 exd4 Nxd4', 'd4, como contra todo lo pasivo.']] } });
 
 tema('escocesa', 'aperturas', 'La Escocesa', 'Con blancas: abrir el centro en la jugada 3', 0, [
   e('LA IDEA', 'Abre el centro ya', 'd4 en la tercera: líneas abiertas para ti.', 'v', 'e4 e5 Nf3 Nc6',
@@ -627,18 +628,18 @@ tema('escocesa', 'aperturas', 'La Escocesa', 'Con blancas: abrir el centro en la
 [{ t: 'Línea principal (…Cf6)', pos: '', haz: 'linea', yo: 0, sol: 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Qe7 Qe2 Nd5 c4', pista: 'Cambie en c6 y eche al caballo.' },
  { t: 'Contra …Ac5', pos: '', haz: 'linea', yo: 0, sol: 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3', pista: 'Defienda el caballo sacando una pieza.' },
  { t: 'Castigue …Cf6', pos: 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Nf6', haz: 'linea', sol: 'Nxc6 bxc6 Bxc5', pista: 'Su alfil de c5 se ha quedado sin defensa.' }], { clase: 4, videoClase: true, repertorio: 'escocesa',
-mapa: { base: 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4', de: '147 partidas suyas', filas: [
-  ['Nxd4', 45, 'normal', 'Cambiar para aliviarse.', 'Nxd4 Qxd4 d6 Nc3', 'Dama centrada que nadie echa. Luego Cc3 y enroque.'],
-  ['Bc5', 16, 'mejor', 'Atacar su caballo.', 'Bc5 Be3 Qf6 c3', 'Ae3 y c3: d4 bien defendido.'],
-  ['Nf6', 10, 'mejor', 'Atacar e4.', 'Nf6 Nxc6 bxc6 e5', 'Cambie en c6 y eche al caballo con e5.'],
-  ['Qf6', 12, 'normal', 'Atacar d4 otra vez.', 'Qf6 Be3 Bc5 c3', 'Ae3 y c3, igual que contra …Ac5.'],
-  ['d6', 7, 'normal', 'Desarrollar tranquilo.', 'd6 Nc3 Nf6 Bb5', 'Cc3 y Ab5: más espacio y clavada.'],
-  ['Qh4', 0, 'floja', 'Ir a por e4 con la dama.', 'Qh4 Nc3 Bb4 Be2', 'Cc3 y Ae2: si come en e4, su rey lo paga.'],
-  ['Bb4+', 1, 'normal', 'Molestar con un jaque.', 'Bb4+ c3 Bc5 Be3', 'c3 gana un tiempo.']] } });
+mapa: { base: 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4', filas: [
+  ['Nxd4', 'muy común', 'normal', 'Cambiar para aliviarse.', 'Nxd4 Qxd4 d6 Nc3', 'Dama centrada que nadie echa. Luego Cc3 y enroque.'],
+  ['Bc5', 'común', 'mejor', 'Atacar su caballo.', 'Bc5 Be3 Qf6 c3', 'Ae3 y c3: d4 bien defendido.'],
+  ['Nf6', 'común', 'mejor', 'Atacar e4.', 'Nf6 Nxc6 bxc6 e5', 'Cambie en c6 y eche al caballo con e5.'],
+  ['Qf6', 'común', 'normal', 'Atacar d4 otra vez.', 'Qf6 Be3 Bc5 c3', 'Ae3 y c3, igual que contra …Ac5.'],
+  ['d6', 'común', 'normal', 'Desarrollar tranquilo.', 'd6 Nc3 Nf6 Bb5', 'Cc3 y Ab5: más espacio y clavada.'],
+  ['Qh4', 'poco común', 'floja', 'Ir a por e4 con la dama.', 'Qh4 Nc3 Bb4 Be2', 'Cc3 y Ae2: si come en e4, su rey lo paga.'],
+  ['Bb4+', 'poco común', 'normal', 'Molestar con un jaque.', 'Bb4+ c3 Bc5 Be3', 'c3 gana un tiempo.']] } });
 
 tema('caro', 'aperturas', 'La Caro-Kann', 'Con negras contra 1.e4: todo lo que le pueden jugar', 1, [
   e('CÓMO SE LLEGA', 'c6 y d5, siempre', 'Tus dos primeras jugadas no cambian: c6 y d5.', 'v', '',
-    g('La Caro-Kann es tu defensa contra e4, y es la que mejor te va. Vamos a verla entera, a lo ancho.', '', '', GENERAL),
+    g('La Caro-Kann es una defensa sólida contra e4. Vamos a verla entera, a lo ancho.', '', '', GENERAL),
     g('|Contra e4, |peón a c6. Parece una jugada modesta, pero prepara la siguiente. |Él ocupa el centro, |y tú lo atacas con peón a d5.', 'e4 c6 d4 d5', 'c6-d5 a, d5-e4 g'),
     g('Si te comen en d5, recuperas con el peón de c y sigues teniendo un peón en el centro. Para eso servía c6.')),
   e('OBJETIVO CLAVE', 'El alfil, fuera', 'Alfil de c8 fuera, y luego el golpe c5.', 'v', 'e4 c6 d4 d5',
@@ -649,20 +650,20 @@ tema('caro', 'aperturas', 'La Caro-Kann', 'Con negras contra 1.e4: todo lo que l
     g('Este es el error más típico de todos. Te avanzan, y tú juegas |peón a e6 por costumbre.', 'e6?!'),
     g('*Mira tu alfil: tu propio peón le ha tapado la salida. Puede pasarse media partida ahí sin jugar.', '', 'c8 r Encerrado, e6 r, d5 r', CERCA),
     g('No pierdes nada de inmediato, pero juegas con una pieza menos. Antes de tocar el peón de e, pregúntate siempre si el alfil ya ha salido.')),
-  e('SI AVANZA', 'e5: lo que tú juegas', 'Contra el avance: c5 y caballo a c6, contra d4.', 'v', 'e4 c6 d4 d5',
-    g('La que más te juegan: |peón a e5. Tú respondes |peón a c5, y *atacas la base de su cadena.', 'e5 c5!', 'c5-d4 r'),
+  e('SI AVANZA', 'e5: el golpe es c5', 'Contra el avance: c5 y caballo a c6, contra d4.', 'v', 'e4 c6 d4 d5',
+    g('La más ambiciosa: |peón a e5. Tú respondes |peón a c5, y *atacas la base de su cadena.', 'e5 c5!', 'c5-d4 r'),
     g('|Él defiende, y tú |sumas otro atacante. *Todo contra d4.', 'c3 Nc6', 'c5-d4 r, c6-d4 r'),
     g('|Cuando saca el caballo, |cambias primero los peones, |recupera, y |ahora sí, alfil a g4. *Clavas al que defiende d4.', 'Nf3 cxd4! cxd4 Bg4', 'g4-d1 g, f3 r Clavado'),
     g('|Él se quita la clavada, y |por fin peón a e6, con el alfil ya fuera. Después, el otro caballo va a e7 y a f5, otra vez contra d4.', 'Be2 e6')),
   e('OJO AQUÍ', 'El orden importa', 'Primero cambias en d4. Después, el alfil.', 'r', 'e4 c6 d4 d5 e5 c5 c3 Nc6 Nf3',
-    g('Esto sale de tus partidas. En esta posición sueles sacar |el alfil ya, sin cambiar antes. Y ahí te va peor.', 'Bg4?!'),
+    g('Un error de orden muy fácil de cometer. En esta posición apetece sacar |el alfil ya, sin cambiar antes. Y es peor.', 'Bg4?!'),
     g('Porque él puede |comerte el peón de c5, y *recuperarlo no es tan fácil: lo defiende con peón a b4.', 'dxc5!', 'b2-b4 r, b4-c5 r'),
     g('Cambiando antes en d4, ese peón ya no existe, y no hay nada que comer. Son las mismas jugadas, pero en otro orden.')),
   e('LA SÓLIDA', 'Alfil a f5', 'Alfil a f5, peón a e6, y después c5.', '', 'e4 c6 d4 d5 e5',
     g('Contra el avance también existe un camino más tranquilo: |alfil a f5. |Él desarrolla, y |cierras con e6.', 'Bf5 Nf3 e6'),
     g('Es sólido como una roca, y el golpe *peón a c5 llega un poco después. Tenlo como segunda opción, no hace falta que juegues las dos.', '', 'c6-c5 o')),
   e('SI CAMBIA', 'Come con el peón', 'Tras el cambio: caballos fuera y alfil a g4.', 'v', 'e4 c6 d4 d5',
-    g('La segunda más común: |cambia en d5, y |comes con el peón. |Él saca el alfil, |y tú el caballo, *atacando d4.', 'exd5 cxd5 Bd3 Nc6', 'c6-d4 r'),
+    g('Otra opción: |cambia en d5, y |comes con el peón. |Él saca el alfil, |y tú el caballo, *atacando d4.', 'exd5 cxd5 Bd3 Nc6', 'c6-d4 r'),
     g('|Lo defiende. |Caballo a f6, |saca el otro alfil, y |el tuyo, a g4. *Otra vez fuera antes de jugar e6.', 'c3 Nf6 Bf4 Bg4', 'g4-d1 g'),
     g('Es una posición igualada y sin sustos. Si en lugar de sacar el alfil juega peón a c4, refuerza d5 con caballo a f6 y peón a e6: es la única vez que e6 va antes.')),
   e('SI JUEGA Cc3', 'Come en e4', 'Comes en e4 y sacas el alfil atacando.', 'v', 'e4 c6 d4 d5',
@@ -670,8 +671,8 @@ tema('caro', 'aperturas', 'La Caro-Kann', 'Con negras contra 1.e4: todo lo que l
     g('|El caballo se va atacando tu alfil, y |tú te retiras. Ahora cuidado con |peón a h4: *amenaza encerrarte el alfil con h5.', 'Ng3 Bg6 h4', 'h4-h5 r, h5-g6 r'),
     g('Por eso juegas |peón a h6. *Ya tiene una casilla para esconderse.', 'h6!', 'g6-h7 g')),
   e('SIN d4', 'Caballo a f3 primero', 'Con el caballo en f3, el alfil va a g4.', 'v', 'e4 c6',
-    g('A tu nivel, muchos juegan |caballo a f3 sin ocupar el centro. Tú, |d5 igual que siempre.', 'Nf3 d5'),
-    g('Si |cambia, |comes, |juega d4, y |alfil a g4. *Clavado. Es lo que más se repite en tus partidas.', 'exd5 cxd5 d4 Bg4', 'g4-d1 g, f3 r Clavado'),
+    g('Muchos aficionados juegan |caballo a f3 sin ocupar el centro. Tú, |d5 igual que siempre.', 'Nf3 d5'),
+    g('Si |cambia, |comes, |juega d4, y |alfil a g4. *Clavado.', 'exd5 cxd5 d4 Bg4', 'g4-d1 g, f3 r Clavado'),
     g('Y no regales ese alfil por el caballo sin motivo. Cámbialo solo si te preguntan con peón a h3. Mientras no lo hagan, la clavada les molesta.')),
   chuleta('COMPARA', 'Lo que te juegan', 'e4 c6 d4 d5', 'Vamos a ponerlo todo junto.', [['Avance, e5', 'La más común: peón a c5'], ['Cambio, y clásica', 'Las tranquilas: desarrolla'], ['Peón a f3, la rara', 'Come en e4 y luego e5']]),
   e('EL TRUCO', 'Contra peón a f3', 'Si abre su rey, busca el jaque en h4.', 'v', 'e4 c6 d4 d5',
@@ -682,18 +683,18 @@ tema('caro', 'aperturas', 'La Caro-Kann', 'Con negras contra 1.e4: todo lo que l
     g('Y una trampa contra ti. En la clásica hay quien saca este caballo antes que el alfil. Entonces |dama a e2, una jugada rara.', 'Qe2', 'e2-e7 r'),
     g('Si sacas el otro caballo sin pensar, |a f6, |caballo a d6 es mate.', 'Ngf6?? Nd6#', '', CERCA),
     g('*Tu peón de e7 está clavado, y no puede comer. Y tu rey está rodeado por sus propias piezas. Si ves la dama en e2, juega antes peón a e6.', '', 'e2-e8 r, e7 r ¡Clavado!')),
-  chuleta('PARA ESTUDIAR', 'En este orden', 'e4 c6 d4 d5 e5', 'Para tu repertorio, estudia por este orden.', [['El avance con c5', 'Te lo juegan más de la mitad'], ['Caballo a f3 y cambio', 'Alfil a g4 y luego e6'], ['El cambio con d4', 'Caballos fuera y alfil a g4']])
+  chuleta('PARA ESTUDIAR', 'En este orden', 'e4 c6 d4 d5 e5', 'Para tu repertorio, estudia por este orden.', [['El avance con c5', 'Golpea la base de su cadena'], ['Caballo a f3 y cambio', 'Alfil a g4 y luego e6'], ['El cambio con d4', 'Caballos fuera y alfil a g4']])
 ], [['Tu alfil malo', 'Fuera antes de cerrar con e6'], ['Cadena de peones', 'Atácala por la base'], ['Rey sin sitio', 'Cuidado con los mates de caballo']],
 [{ t: 'Contra el avance, sólido', pos: '', haz: 'linea', yo: 1, sol: 'e4 c6 d4 d5 e5 Bf5 Nf3 e6', pista: 'El alfil sale antes que e6.' },
  { t: 'La clásica', pos: '', haz: 'linea', yo: 1, sol: 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6', pista: 'Coma en e4 y saque el alfil.' },
  { t: 'Contra el avance, con …c5', pos: '', haz: 'linea', yo: 1, sol: 'e4 c6 d4 d5 e5 c5 c3 Nc6', pista: 'Ataque d4 dos veces.' },
  { t: 'Contra Cf3 y Cc3', pos: '', haz: 'linea', yo: 1, sol: 'e4 c6 Nf3 d5 Nc3 Bg4 h3 Bxf3', pista: 'Clave el caballo; si le preguntan, cambie.' }], { repertorio: 'carokann',
-mapa: { base: 'e4 c6 d4 d5', de: '190 partidas suyas con 2.d4', filas: [
-  ['e5', 58, 'mejor', 'Espacio y encerrar su alfil.', 'e5 c5 c3 Nc6', '…c5, como ya juega, o …Af5 y …e6, más sólido.'],
-  ['exd5', 22, 'normal', 'Partida simétrica y tranquila.', 'exd5 cxd5 Bd3 Nc6', 'Coma con el peón y saque los caballos.'],
-  ['Nc3', 13, 'normal', 'Desarrollar sin decidir.', 'Nc3 dxe4 Nxe4 Bf5', 'Coma y ataque el caballo con el alfil.'],
-  ['Nd2', 3, 'normal', 'Lo mismo que Cc3, sin tapar el peón c.', 'Nd2 dxe4 Nxe4 Bf5', 'Exactamente igual que contra Cc3.'],
-  ['f3', 3, 'normal', 'Mantener dos peones en el centro.', 'f3 dxe4 fxe4 e5', 'Golpee en el centro: su rey se queda sin peón f.']] } });
+mapa: { base: 'e4 c6 d4 d5', filas: [
+  ['e5', 'muy común', 'mejor', 'Espacio y encerrar su alfil.', 'e5 c5 c3 Nc6', '…c5, o …Af5 y …e6, más sólido.'],
+  ['exd5', 'muy común', 'normal', 'Partida simétrica y tranquila.', 'exd5 cxd5 Bd3 Nc6', 'Coma con el peón y saque los caballos.'],
+  ['Nc3', 'común', 'normal', 'Desarrollar sin decidir.', 'Nc3 dxe4 Nxe4 Bf5', 'Coma y ataque el caballo con el alfil.'],
+  ['Nd2', 'poco común', 'normal', 'Lo mismo que Cc3, sin tapar el peón c.', 'Nd2 dxe4 Nxe4 Bf5', 'Exactamente igual que contra Cc3.'],
+  ['f3', 'poco común', 'normal', 'Mantener dos peones en el centro.', 'f3 dxe4 fxe4 e5', 'Golpee en el centro: su rey se queda sin peón f.']] } });
 
 tema('siciliana', 'aperturas', 'Contra la Siciliana', 'Con blancas: tres formas y sus respuestas', 0, [
   e('CÓMO SE LLEGA', 'Peón a c5', 'Él no copia: ataca d4 desde un lado.', 'v', '',
@@ -708,8 +709,8 @@ tema('siciliana', 'aperturas', 'Contra la Siciliana', 'Con blancas: tres formas 
     g('Primero, lo que no conviene. Si juegas |d4 directamente, |él come, y tienes que |recuperar con la dama.', 'd4 cxd4 Qxd4'),
     g('Entonces |saca el caballo *atacándola, y te toca perder una jugada en moverla. Era justo tu ventaja, y la has gastado.', 'Nc6!', 'c6-d4 r', CERCA),
     g('Con el caballo ya en f3, recuperas con el caballo, y nadie te echa. La misma idea, con una jugada de preparación.')),
-  e('TUS OPCIONES', 'Tres formas de jugar', 'La abierta ya se te da bien: sigue con ella.', '', 'e4 c5',
-    g('Tienes tres caminos. La abierta: *caballo a f3 y peón a d4. Es la que ya juegas, y ganas más de la mitad de los puntos.', '', 'g1-f3 g, d2-d4 g'),
+  e('TUS OPCIONES', 'Tres formas de jugar', 'Son tres caminos: empieza por la abierta.', '', 'e4 c5',
+    g('Tienes tres caminos. La abierta: *caballo a f3 y peón a d4. Es la mejor para empezar.', '', 'g1-f3 g, d2-d4 g'),
     g('El plan B: *peón a c3, para montar dos peones en el centro. Tiene mucha menos teoría.', '', 'c2-c3 o, d2-d4 o'),
     g('Y la que juega mucha gente, *alfil a c4. Es natural, pero aquí no funciona como en la Italiana. Vamos a ver por qué.', '', 'f1-c4 r')),
   e('POR QUÉ NO', 'El alfil a c4', 'Contra la Siciliana, ese alfil se come un muro.', 'r', 'e4 c5',
@@ -717,14 +718,14 @@ tema('siciliana', 'aperturas', 'Contra la Siciliana', 'Con blancas: tres formas 
     g('|Sacas el caballo, y |peón a d5: *te ataca el alfil ganando un tiempo. Ha igualado sin ningún esfuerzo.', 'Nf3 d5!', 'd5-c4 r, d5-e4 r'),
     g('No pierdes, pero le has regalado una apertura fácil. En la abierta, ese alfil se decide más tarde.')),
   e('LA ABIERTA', 'Siempre las mismas jugadas', 'Caballo f3, d4, caballo come, caballo c3.', 'v', 'e4 c5 Nf3',
-    g('Ahora sí, la buena. Lo que más te juegan es |caballo a c6. |Peón a d4, |come, y |recuperas con el caballo.', 'Nc6 d4! cxd4 Nxd4', 'd4 g'),
+    g('Ahora sí, la buena. Empezamos por |caballo a c6. |Peón a d4, |come, y |recuperas con el caballo.', 'Nc6 d4! cxd4 Nxd4', 'd4 g'),
     g('|Saca el caballo y *ataca e4. |Tú lo defiendes con caballo a c3, que además es otra pieza fuera.', 'Nf6 Nc3!', 'f6-e4 r / c3-e4 a'),
-    g('Contra esta sacas el sesenta y dos por ciento de los puntos. Y lo mejor: contra casi todo lo demás, las jugadas son las mismas.')),
+    g('Y lo mejor: contra casi todo lo demás, las jugadas son las mismas.')),
   e('SI JUEGA d6', 'Mismo montaje', 'Alfil a e2, enroque, y después f4.', 'v', 'e4 c5 Nf3',
     g('Con |peón a d6, igual. |Peón a d4, |come, |recuperas, |saca el caballo, |y defiendes.', 'd6 d4 cxd4 Nxd4 Nf6 Nc3'),
-    g('Ahora suele jugar |peón a a6, para que nadie salte a b5. Tú, |alfil a e2, sin complicarte.', 'a6 Be2'),
-    g('Si |te ataca el caballo con e5, |lo llevas a b3. Y fíjate en lo que ha dejado: *d5 ya no lo puede defender ningún peón. Ahí querrás poner un caballo.', 'e5 Nb3!', 'd5 g Casilla fuerte, c3-d5 g'),
-    g('Aquí es donde menos puntos sacas, casi la mitad justa. Así que esta línea es la que más te conviene repasar.')),
+    g('Ahora suele jugar |peón a a6, para que nadie salte a b5. Tú juegas |alfil a e2, sin complicarte la vida.', 'a6 Be2'),
+    g('Si |te ataca el caballo con e5, |lo llevas a b3. Y fíjate en lo que ha dejado: *d5 ya no lo puede defender ningún peón. Esa es la casilla ideal para tu caballo.', 'e5 Nb3!', 'd5 g Casilla fuerte, c3-d5 g'),
+    g('Es una de las respuestas más serias, así que esta línea conviene repasarla.')),
   e('SI JUEGA e6', 'Mismo plan, y ojo a d5', 'Con e6, él quiere jugar d5 algún día.', 'v', 'e4 c5 Nf3',
     g('Con |peón a e6, tampoco cambia nada. |Peón a d4, |come, y |recuperas.', 'e6 d4 cxd4 Nxd4'),
     g('Lo único que tienes que vigilar es *su golpe d5. Si lo consigue sin problemas, ha igualado.', '', 'd7-d5 r, d5-e4 r'),
@@ -732,29 +733,29 @@ tema('siciliana', 'aperturas', 'Contra la Siciliana', 'Con blancas: tres formas 
   e('CON c3', 'El plan B', 'c3 y d4: si come, comes con peón.', '', 'e4 c5 c3',
     g('Si un día te cansas de tanta teoría, prueba peón a c3. La idea es jugar d4 y, *si come, recuperar con un peón.', '', 'c3-d4 g'),
     g('|Él ataca e4, |tú avanzas y le echas el caballo, |salta a d5, y |peón a d4. *Dos peones en el centro.', 'Nf6 e5! Nd5 d4', 'e5 g, d4 g'),
-    g('Es más tranquila, y vale contra cualquier Siciliana. Pero la abierta ya te funciona, así que esta déjala para variar.')),
-  chuleta('COMPARA', 'Sus respuestas', 'e4 c5 Nf3', 'Vamos a compararlas.', [['Caballo a c6', 'La más común, y la que mejor te va'], ['Peón a d6', 'La que más te cuesta: repásala'], ['Peón a e6', 'Flexible: cuidado con d5']]),
+    g('Es más tranquila, y vale contra cualquier Siciliana. Pero empieza por la abierta, y deja esta para variar.')),
+  chuleta('COMPARA', 'Sus respuestas', 'e4 c5 Nf3', 'Vamos a compararlas.', [['Caballo a c6', 'Peón a d4 y recuperas'], ['Peón a d6', 'Alfil a e2 y enroque corto'], ['Peón a e6', 'Flexible: cuidado con d5']]),
   e('EL TRUCO', 'Salta a b5', 'Dama fuera y c7 sin defensa: caballo a b5.', 'v', 'e4 c5 c3 Nc6 d4 cxd4 cxd4 d5 exd5 Qxd5 Nf3 Bg4 Nc3 Bxf3 gxf3 Qxd4',
     g('Un truco que sale mucho con peón a c3. Te ha comido un peón con la dama, y parece que ha ganado algo.'),
     g('|Cambias las damas, y |él recupera con el caballo. Ahora mira *c7: no lo defiende nadie.', 'Qxd4 Nxd4', 'c7 r Sin defensa'),
     g('¡|Caballo a b5! *Atacas su caballo, y además amenazas jaque en c7, al rey y a la torre a la vez. Si no encuentra la respuesta exacta, pierde material.', 'Nb5!', 'b5-c7 g, b5-d4 g', CERCA),
     g('Quédate con la idea, que vale para muchas partidas: si su dama ya no está en d8, mira si tu caballo puede saltar a b5.')),
-  chuleta('PARA ESTUDIAR', 'En este orden', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3', 'Para tu repertorio, estudia por este orden.', [['Contra d6', 'Es donde menos puntos sacas'], ['Contra caballo a c6', 'Casi la mitad de tus partidas'], ['Los saltos a b5 y a d5', 'Las casillas de tu caballo']])
+  chuleta('PARA ESTUDIAR', 'En este orden', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3', 'Para tu repertorio, estudia por este orden.', [['Contra d6', 'Alfil a e2 y enroque'], ['Contra caballo a c6', 'Las mismas jugadas'], ['Los saltos a b5 y a d5', 'Las casillas de tu caballo']])
 ], [['Más desarrollo', 'Úsalo pronto: no esperes'], ['Caballo en d4', 'Como en la Escocesa'], ['Caballo a b5', 'Mira c7 siempre que puedas']],
 [{ t: 'Con c3, contra 2…d5', pos: '', haz: 'linea', yo: 0, sol: 'e4 c5 c3 d5 exd5 Qxd5 d4 Nf6 Nf3', pista: 'Juegue c3. Después, coma y ocupe el centro.' },
  { t: 'Con c3, contra 2…Cf6', pos: '', haz: 'linea', yo: 0, sol: 'e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3', pista: 'Juegue c3. El peón echa al caballo.' },
  { t: 'La abierta contra …d6', pos: '', haz: 'linea', yo: 0, sol: 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2', pista: 'Caballo, d4, caballo, caballo y alfil a e2.' },
  { t: 'El salto a b5', pos: 'e4 c5 c3 Nc6 d4 cxd4 cxd4 d5 exd5 Qxd5 Nf3 Bg4 Nc3 Bxf3 gxf3 Qxd4', haz: 'linea', sol: 'Qxd4 Nxd4 Nb5', pista: 'Cambie damas y busque c7.' }], { repertorio: 'e4-resto',
-mapa: { base: 'e4 c5 Nf3', de: '186 partidas suyas', filas: [
-  ['Nc6', 47, 'mejor', 'Atacar d4 cuanto antes.', 'Nc6 d4 cxd4 Nxd4 Nf6 Nc3', 'd4 y caballo a c3. Aquí saca el 62 % de los puntos.'],
-  ['d6', 24, 'mejor', 'Preparar …Cf6 sin que e5 le moleste.', 'd6 d4 cxd4 Nxd4 Nf6 Nc3', 'Lo mismo, y luego Ae2 y enroque. Saca el 49 %: repásela.'],
-  ['e6', 13, 'mejor', 'Romper con …d5.', 'e6 d4 cxd4 Nxd4 Nc6 Nc3', 'Lo mismo, vigilando …d5.'],
-  ['g6', 5, 'normal', 'Alfil a g7, hacia d4.', 'g6 d4 cxd4 Nxd4 Bg7 Nc3', 'Lo mismo, y después Ae3 para sostener d4.'],
-  ['Nf6', 3, 'normal', 'Que avance e5.', 'Nf6 e5 Nd5 d4', 'e5 y d4: gana espacio.']] } });
+mapa: { base: 'e4 c5 Nf3', filas: [
+  ['Nc6', 'muy común', 'mejor', 'Atacar d4 cuanto antes.', 'Nc6 d4 cxd4 Nxd4 Nf6 Nc3', 'd4 y caballo a c3.'],
+  ['d6', 'muy común', 'mejor', 'Preparar …Cf6 sin que e5 le moleste.', 'd6 d4 cxd4 Nxd4 Nf6 Nc3', 'Lo mismo, y luego Ae2 y enroque.'],
+  ['e6', 'común', 'mejor', 'Romper con …d5.', 'e6 d4 cxd4 Nxd4 Nc6 Nc3', 'Lo mismo, vigilando …d5.'],
+  ['g6', 'común', 'normal', 'Alfil a g7, hacia d4.', 'g6 d4 cxd4 Nxd4 Bg7 Nc3', 'Lo mismo, y después Ae3 para sostener d4.'],
+  ['Nf6', 'poco común', 'normal', 'Que avance e5.', 'Nf6 e5 Nd5 d4', 'e5 y d4: gana espacio.']] } });
 
 tema('contrad4', 'aperturas', 'Contra 1.d4', 'Con negras: d5, e6 y a jugar', 1, [
   e('CÓMO SE LLEGA', 'd4, d5', 'Contra d4: d5. Un peón en el centro para cada uno.', 'v', '',
-    g('Contra peón a d4 has probado de todo, y es donde menos puntos sacas. Así que vamos a dejar una sola respuesta, y que valga siempre.', '', '', GENERAL),
+    g('Contra peón a d4 hay muchas defensas. Vamos a quedarnos con una sola respuesta, y que valga siempre.', '', '', GENERAL),
     g('|Peón a d4, y tú |peón a d5. Un peón en el centro cada uno, y él ya no puede jugar e4 fácilmente.', 'd4 d5', 'd5-e4 g'),
     g('Desde aquí es él quien elige: *peón a c4, alfil a f4, o algo más tranquilo. Vamos a ver los tres.', '', 'c2-c4 r, c1-f4 r, g1-f3 o')),
   e('OBJETIVO CLAVE', 'Aguantar d5 y soltar c5', 'Primero defiendes d5. Después golpeas con c5.', 'v', 'd4 d5',
@@ -766,21 +767,21 @@ tema('contrad4', 'aperturas', 'Contra 1.d4', 'Con negras: d5, e6 y a jugar', 1, 
     g('Si te empeñas en guardarlo con |peón a b5, |él ataca esa cadena, |la refuerzas, |y cambia. |Recuperas…', 'b5? a4 c6 axb5 cxb5'),
     g('Y |dama a f3. *Mira tu torre de a8: no tiene escapatoria. Vas a perder una pieza por guardar un peón.', 'Qf3!', 'f3-a8 r, a8 r ¡Atrapada!', CERCA)),
   e('TUS OPCIONES', 'Contra el gambito', 'e6: la más fácil de recordar.', '', 'd4 d5 c4',
-    g('Tienes tres formas de contestar. *Peón a e6: sólida, y siempre las mismas jugadas. Es la que te recomiendo.', '', 'e7-e6 g'),
+    g('Tienes tres formas de contestar. *Peón a e6: sólida, y siempre las mismas jugadas. Es la mejor para empezar.', '', 'e7-e6 g'),
     g('*Peón a c6, la Eslava. Defiende igual, y deja salir a tu alfil, pero hay más teoría.', '', 'c7-c6 o'),
     g('Y *comer en c4, que es buena, siempre que luego devuelvas el peón sin pelear por él.', '', 'd5-c4 r')),
   e('SI JUEGA c4', 'El Gambito de Dama', 'e6, caballo a f6, alfil a e7 y enroque.', 'v', 'd4 d5',
-    g('|Peón a c4, y |peón a e6. |Él saca un caballo, y |tú otro. *Todo el mundo mirando a d5.', 'c4 e6 Nc3 Nf6', 'c3-d5 r, c4-d5 r, f6-d5 a, e6-d5 a'),
+    g('|Peón a c4, y |peón a e6. |Él saca un caballo, y |tú otro. *Todas las piezas apuntan a d5.', 'c4 e6 Nc3 Nf6', 'c3-d5 r, c4-d5 r, f6-d5 a, e6-d5 a'),
     g('|Alfil a g5 clava tu caballo contra la dama. |Alfil a e7, y *se acabó la clavada.', 'Bg5 Be7!', 'e7-f6 a'),
     g('|Él sigue desarrollando, y |tú te enrocas. Cuatro jugadas que son siempre las mismas: e6, caballo, alfil y enroque.', 'e3 O-O', 'g8 g Rey seguro'),
     g('Lo único malo es *este alfil, que está encerrado. Para sacarlo, más adelante comes en c4, cambias alguna pieza, y juegas peón a e5.', '', 'c8 o Tu tarea')),
   e('SI JUEGA Af4', 'El Londres', 'Contra el Londres: c5 pronto y dama a b6.', 'v', 'd4 d5',
-    g('Casi igual de común, y es donde peor te va. |Alfil a f4. |Caballo a f6, |peón a e3, |y peón a c5, sin esperar.', 'Bf4 Nf6 e3 c5!', 'c5-d4 r'),
+    g('Otro sistema que verás a menudo. |Alfil a f4. |Caballo a f6, |peón a e3, |y peón a c5, sin esperar.', 'Bf4 Nf6 e3 c5!', 'c5-d4 r'),
     g('Fíjate en lo que ha hecho. Al sacar ese alfil, *el peón de b2 se ha quedado sin nadie que lo cuide.', '', 'b2 r Sin defensa, c1 o'),
     g('|Defiende el centro, |sacas el caballo, |él también, y |dama a b6. *Le atacas justo ahí.', 'c3 Nc6 Nf3 Qb6!', 'b6-b2 r', CERCA),
     g('El rival del Londres quiere jugar siempre lo mismo sin pensar. Con esto le obligas a pensar en la jugada seis.')),
   e('Y SI PREFIERES', 'Cambiarle el alfil', 'Su alfil de f4 es el bueno: cámbialo en d6.', '', 'd4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2',
-    g('Hay otra forma, más tranquila, que es la que tienes en el repertorio: peón a e6 antes, y luego |alfil a d6.', 'Bd6!', 'd6-f4 r'),
+    g('Hay otra forma, más tranquila, que es la del repertorio: peón a e6 antes, y luego |alfil a d6.', 'Bd6!', 'd6-f4 r'),
     g('Le ofreces cambiar *su mejor pieza. |Si se retira, |te enrocas y estás perfectamente.', 'Bg3 O-O', 'g3 o'),
     g('Las dos son buenas. Elige una y juega siempre la misma, que así es como se coge confianza.')),
   e('SI ES TRANQUILO', 'Caballo a f3, o e3', 'Si no aprieta, desarrolla y juega c5.', 'v', 'd4 d5',
@@ -797,22 +798,22 @@ tema('contrad4', 'aperturas', 'Contra 1.d4', 'Con negras: d5, e6 y a jugar', 1, 
     g('*Parece que tu caballo de f6 está clavado y no puede moverse. Así que |se come el peón.', 'Nxd5??', 'g5-d8 r'),
     g('Pues sí se mueve. ¡|Come! |Él se lleva tu dama, y ahora |alfil a b4, jaque. *Solo puede taparse con la suya.', 'Nxd5! Bxd8 Bb4+!', 'b4-e1 r', CERCA),
     g('|La pone en medio, |la comes con jaque, |el rey recupera, y |tú te comes el alfil. Haz la cuenta: has ganado un caballo por un peón.', 'Qd2 Bxd2+ Kxd2 Kxd8')),
-  chuleta('PARA ESTUDIAR', 'En este orden', 'd4 d5 c4 e6', 'Para tu repertorio, estudia por este orden.', [['El Londres', 'Donde menos puntos sacas'], ['El Gambito de Dama', 'El que más te juegan'], ['El golpe c5', 'Vale contra todos']])
+  chuleta('PARA ESTUDIAR', 'En este orden', 'd4 d5 c4 e6', 'Para tu repertorio, estudia por este orden.', [['El Londres', 'Peón a c5 y dama a b6'], ['El Gambito de Dama', 'e6, caballo, alfil y enroque'], ['El golpe c5', 'Vale contra todos']])
 ], [['Golpe c5', 'Contra d4, casi siempre'], ['¿Ha salido su alfil?', 'Mira b2 con tu dama'], ['Clavada a la dama', 'A veces se puede saltar']],
 [{ t: 'La trampa del elefante', pos: 'd4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5', haz: 'linea', yo: 1, sol: 'Nxd5 Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8', pista: 'Su caballo no está clavado de verdad.' },
  { t: 'Contra el Londres', pos: '', haz: 'linea', yo: 1, sol: 'd4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nf3 Qb6', pista: 'c5 pronto, y la dama mira a b2.' },
  { t: 'Contra el Gambito de Dama', pos: '', haz: 'linea', yo: 1, sol: 'd4 d5 c4 e6 Nc3 Nf6 Bg5 Be7', pista: 'Defienda d5 y quítese la clavada.' }], { clase: 2, repertorio: 'contra-d4',
-mapa: { base: 'd4 d5', de: '572 partidas suyas', filas: [
-  ['c4', 27, 'mejor', 'Quitarle el centro presionando d5.', 'c4 e6 Nc3 Nf6 Bg5 Be7', '…e6 y desarrollo. Saca el 45 % de los puntos.'],
-  ['Bf4', 25, 'mejor', 'El mismo montaje siempre: e3, c3, Cf3.', 'Bf4 Nf6 e3 c5 c3 Nc6 Nf3 Qb6', '…c5 y …Db6. Saca el 44 %: es lo primero que debe estudiar.'],
-  ['Nf3', 16, 'mejor', 'Esperar.', 'Nf3 Nf6 e3 e6 Bd3 c5', 'Desarrolle y golpee con …c5.'],
-  ['e3', 12, 'normal', 'Montaje cerrado.', 'e3 Nf6 Bd3 c5', 'Igual: …Cf6 y …c5.'],
-  ['Nc3', 10, 'normal', 'Jugar e4.', 'Nc3 Nf6 Bf4 Bf5', 'Frene e4 con caballo y alfil.'],
-  ['e4', 3, 'floja', 'Dar un peón por atacar.', 'e4 dxe4 Nc3 Nf6', 'Coma y desarrolle: está mejor usted.']] } });
+mapa: { base: 'd4 d5', filas: [
+  ['c4', 'muy común', 'mejor', 'Quitarle el centro presionando d5.', 'c4 e6 Nc3 Nf6 Bg5 Be7', '…e6 y desarrollo.'],
+  ['Bf4', 'muy común', 'mejor', 'El mismo montaje siempre: e3, c3, Cf3.', 'Bf4 Nf6 e3 c5 c3 Nc6 Nf3 Qb6', '…c5 y …Db6.'],
+  ['Nf3', 'común', 'mejor', 'Esperar.', 'Nf3 Nf6 e3 e6 Bd3 c5', 'Desarrolle y golpee con …c5.'],
+  ['e3', 'común', 'normal', 'Montaje cerrado.', 'e3 Nf6 Bd3 c5', 'Igual: …Cf6 y …c5.'],
+  ['Nc3', 'común', 'normal', 'Jugar e4.', 'Nc3 Nf6 Bf4 Bf5', 'Frene e4 con caballo y alfil.'],
+  ['e4', 'poco común', 'floja', 'Dar un peón por atacar.', 'e4 dxe4 Nc3 Nf6', 'Coma y desarrolle: está mejor usted.']] } });
 
-tema('trampas', 'aperturas', 'Trampas a su nivel', 'El mate de Légal y el gambito Stafford', 0, [
+tema('trampas', 'aperturas', 'Trampas de apertura', 'El mate de Légal y el gambito Stafford', 0, [
   e('DE QUÉ VA', 'Trampas que salen de verdad', 'No juegues para la trampa: juega bien y mírala.', '', '',
-    g('Vamos a ver tres trampas que salen a tu nivel: una para ponerla tú, y dos para no caer.', '', '', GENERAL),
+    g('Vamos a ver tres trampas que conviene conocer: una para ponerla tú, y dos para no caer.', '', '', GENERAL),
     g('Y una cosa importante antes de empezar. Una trampa buena es una jugada normal, que además castiga un error. Si solo funciona cuando el rival se equivoca, no la juegues.')),
   e('NO CAIGAS', 'El mate del pastor', 'Dama y alfil contra f7: defiende primero.', 'r', 'e4 e5 Bc4 Nc6',
     g('La más conocida. |Dama a h5, y *dos piezas apuntan a f7.', 'Qh5', 'h5-f7 r, c4-f7 r, f7 r ¡Ojo!'),
@@ -826,7 +827,7 @@ tema('trampas', 'aperturas', 'Trampas a su nivel', 'El mate de Légal y el gambi
     g('Ahora una para ti. Él ha clavado tu caballo con el alfil. *Si lo mueves, pierdes la dama. Eso cree.', '', 'g4-d1 r'),
     g('¡|Caballo come en e5! Le entregas la dama, y él |se la come encantado.', 'Nxe5!! Bxd1'),
     g('|Alfil come en f7, jaque. El rey |solo tiene una casilla, |y caballo a d5: mate.', 'Bxf7+ Ke7 Nd5#!!', '', CERCA),
-    g('Mira cómo trabajan juntos: *un caballo da jaque, *el otro le quita la casilla de d7 y defiende a tu alfil de f7. Su rey no tiene adónde ir.', '', 'd5-e7 g / e5-d7 g, e5-f7 g')),
+    g('Mira cómo trabajan juntos: *un caballo da jaque, *el otro le quita la casilla de d7 y defiende a tu alfil de f7. Su rey se queda sin casillas.', '', 'd5-e7 g / e5-d7 g, e5-f7 g')),
   e('SI NO PICA', 'También ganas', 'Una buena trampa gana aunque no piquen.', 'v', 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6',
     g('¿Y si no se come la dama? Tras |caballo come en e5, supongamos que |se come el caballo.', 'Nxe5!! dxe5'),
     g('Entonces |tu dama se lleva el alfil, que *no tenía a nadie que lo defendiera. Has cambiado pieza por pieza, y ganas un peón.', 'Qxg4', 'g4 g'),
@@ -844,7 +845,7 @@ tema('trampas', 'aperturas', 'Trampas a su nivel', 'El mate de Légal y el gambi
     g('|Tu rey sube, porque no tiene otra, y |alfil a g4: mate.', 'Ke2 Bg4#', '', CERCA),
     g('Y si no te comes la dama, sigues perdiendo material: tu alfil de g5 está atacado, y f2 también. No hay arreglo.')),
   e('LO BUENO', 'Desarrolla con calma', 'Con un peón de más, no corras: tapa y aguanta.', 'v', 'e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5',
-    g('Lo correcto es |alfil a e2. *Tapa la columna del rey y las diagonales de su alfil.', 'Be2!', 'e2-g4 g, e2-e1 a'),
+    g('La jugada buena es |alfil a e2. *Tapa la columna del rey y las diagonales de su alfil.', 'Be2!', 'e2-g4 g, e2-e1 a'),
     g('Si |empieza a atacar con el peón de h, no te enroques todavía. |Peón a c3, y *vas a jugar d4 para echarle el alfil.', 'h5 c3!', 'd3-d4 g, d4-c5 g'),
     g('Cuando su alfil se va, se le acaban las ideas, y tú sigues con un peón de más. Contra los gambitos, la calma gana puntos.')),
   e('EN TU PARTIDA', 'Dos preguntas', '¿Por qué me lo regala? ¿Qué jaques tiene?', '', 'e4 e5 Nf3 Nf6 Nxe5 Nc6',
@@ -895,7 +896,7 @@ tema('clavada', 'tactica', 'La clavada', 'La pieza que no se puede mover', 0, [
 tema('doble', 'tactica', 'El ataque doble', 'Una jugada, dos amenazas', 0, [
   e('DE QUÉ VA', 'Dos amenazas a la vez', 'Dos amenazas en una jugada: solo puede parar una.', '', 'r3k3/pp3ppp/8/3N4/8/8/PP3PPP/6K1 w - - 0 1',
     g('En cada turno solo puedes hacer una jugada. Si con una jugada tuya amenazas dos cosas, tu rival solo puede salvar una.', '', '', GENERAL),
-    g('Eso es el ataque doble, y es el golpe que más material gana en tus partidas.'),
+    g('Eso es el ataque doble, y es uno de los golpes que más material gana.'),
     g('Lo pueden hacer todas las piezas. Vamos a ver las tres que más salen: el caballo, la dama y el peón.')),
   e('CON CABALLO', 'La horquilla', 'Rey y torre a un salto de caballo: mira ahí.', 'v', 'r3k3/pp3ppp/8/3N4/8/8/PP3PPP/6K1 w - - 0 1',
     g('El caballo es el más peligroso, porque ataca sin que lo ataquen. |Caballo a c7: jaque *al rey, y ataque *a la torre.', 'Nc7+!', 'c7-e8 g / c7-a8 g, a8 r ¡Cae!'),
@@ -1197,7 +1198,7 @@ tema('puesto', 'estrategia', 'El puesto avanzado', 'Una casilla donde nadie te e
   e('EN TU PARTIDA', 'Antes de empujar un peón', 'Cada paso de peón: ¿qué casilla suelto?', '', 'r2q1rk1/pp2bppp/3p1n2/2p1p1B1/4P3/2NP4/PPP2PPP/R2Q1RK1 w - - 0 1',
     g('Cuando el rival avance un peón, mira la casilla que ha dejado de vigilar. *Ahí puede haber un sitio para tu caballo.', '', 'd5 g'),
     g('Y cuando lo avances tú, haz la misma pregunta al revés: ¿qué casilla estoy soltando?'),
-    g('Es la diferencia entre mover peones y entender los peones. Y a tu nivel, casi nadie se lo pregunta.'))
+    g('Es la diferencia entre mover peones y entender los peones. Y casi nadie se lo pregunta.'))
 ], [['Busca agujeros', 'Casillas sin peón que las cuide'], ['Cambia al vigilante', 'Y mete el caballo'], ['Tus peones', 'No vuelven: piensa antes']],
 [{ t: 'Conquiste d5', pos: 'r2q1rk1/pp2bppp/3p1n2/2p1p1B1/4P3/2NP4/PPP2PPP/R2Q1RK1 w - - 0 1', haz: 'linea', sol: 'Bxf6 Bxf6 Nd5', pista: 'Primero, quite al que vigila d5.' }]);
 

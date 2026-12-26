@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090a14">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-title" content="Aprende Chess">
 <title>Profesor de ajedrez</title>
 <link rel="manifest" href="../manifest.webmanifest">
@@ -11,9 +11,8 @@
 <link rel="stylesheet" href="estilo.css">
 <style>
 /* La bienvenida (1.7.0): un solo dato y, con él, su primer fallo (lo busca profesor.html?primero=1). Quien ya tiene avance o cuenta no pasa por aquí. */
-main{max-width:520px}
-h1{font-size:28px; line-height:1.2; margin:20px 4px 6px}
-.intro{margin:0 4px 20px}
+.gran{font-size:28px; font-weight:800; line-height:1.15; margin:20px 0 6px}
+.intro{margin:0 0 20px}
 label{display:block; margin:0 4px 6px}
 #usuario{width:100%; min-height:48px}
 form .btn{width:100%; min-height:48px; margin-top:12px}
@@ -28,9 +27,10 @@ form .btn{width:100%; min-height:48px; margin-top:12px}
 <script src="nube.js"></script>
 <script src="cuenta.js"></script>
 <script>if (Cuenta.perfil() || Cuenta.hayAvance()) location.replace('profesor.html' + location.search);</script>
-<script src="nav.js" data-aqui="empezar"></script>
+<script src="nav.js" data-tit="Aprende Chess"></script>
+<script src="entrada.js"></script>
 <main>
-  <h1>Vea en qué falla en sus partidas</h1>
+  <h2 class="gran">Vea en qué falla en sus partidas</h2>
   <p class="nota intro">Miro sus últimas partidas y le explico el error que más le costó. En vídeo y en español.</p>
   <form id="f" novalidate>
     <label for="usuario" id="lUs"></label><input type="text" id="usuario" name="usuario" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="go">
@@ -42,6 +42,7 @@ form .btn{width:100%; min-height:48px; margin-top:12px}
     <button type="button" id="bLic"></button>
     <a id="aPgn" href="profesor.html">Pegar una partida</a>
     <a id="aCla" href="clases.html">Solo quiero mirar las clases</a>
+    <a id="aYa" href="cuenta.html" hidden>Ya tengo cuenta con correo</a>
     <a class="nota" id="aPriv" href="privacidad.html">Privacidad y licencias</a>
   </div>
   <div id="instalarAqui"></div>
@@ -81,6 +82,8 @@ $('#f').onsubmit = async e => {
 $('#bLic').onclick = () => { vez++; $('#bVer').disabled = false; sitio(!lichess); $('#usuario').focus(); };
 $('#aPgn').onclick = e => { e.preventDefault(); pegar(); }; $('#aCla').onclick = e => { e.preventDefault(); clases(); };
 sitio(false);
+$('#aYa').hidden = !Cuenta.configurada(); $('#aYa').href = va('cuenta.html', 'entrar=1');
+{ const l = $('.nv-l'); l.hidden = false; }   // el icono, también en la bienvenida
 </script>
 </body>
 </html>

@@ -2,27 +2,27 @@
  {
   "n": 1,
   "tema": "Aperturas",
-  "titulo": "Clase 1 · La Italiana",
-  "nombre": "Negras contra la Italiana: el plan y la trampa del hígado frito",
-  "duracion": 176.6,
+  "titulo": "Clase 1 · Aperturas",
+  "nombre": "Con negras contra la Italiana",
+  "duracion": 291.03,
   "fecha": "2026-12-21",
-  "oculta": true
+  "formato": 3
  },
  {
   "n": 2,
   "tema": "Aperturas",
-  "titulo": "Clase 2 · Contra 1.d4",
-  "nombre": "Negras contra 1.d4: un plan sólido y la trampa del elefante",
-  "duracion": 227,
+  "titulo": "Clase 2 · Aperturas",
+  "nombre": "Con negras contra 1.d4: el plan sólido",
+  "duracion": 278.14,
   "fecha": "2026-12-21",
-  "oculta": true
+  "formato": 3
  },
  {
   "n": 3,
   "tema": "Táctica",
   "titulo": "Clase 3 · Táctica",
   "nombre": "Jaques, capturas y amenazas: las tres preguntas de cada jugada",
-  "duracion": 443.34,
+  "duracion": 443.08,
   "fecha": "2026-12-22",
   "formato": 3
  },
@@ -30,62 +30,45 @@
   "n": 4,
   "tema": "Aperturas",
   "titulo": "Clase 4 · Aperturas",
-  "nombre": "La Escocesa entera: qué te van a jugar y qué contestas",
-  "duracion": 142.52,
+  "nombre": "La Escocesa, entera",
+  "duracion": 268.83,
   "fecha": "2026-12-23",
-  "formato": 3,
-  "mencion": true
+  "formato": 3
  },
  {
   "n": 5,
-  "tema": "Tus partidas",
-  "titulo": "Clase 5 · Tus partidas",
-  "nombre": "El mate que no viste: mira qué amenaza su última jugada",
-  "duracion": 362.44,
+  "tema": "Táctica",
+  "titulo": "Clase 5 · Táctica",
+  "nombre": "El mate que no se ve venir",
+  "duracion": 365.28,
   "fecha": "2026-12-23",
-  "formato": 3,
-  "comentada": true,
-  "general": {
-   "nombre": "El mate que nadie vio: qué amenaza la última jugada del rival"
-  }
+  "formato": 3
  },
  {
   "n": 6,
-  "tema": "Tus partidas",
-  "titulo": "Clase 6 · Tus partidas",
-  "nombre": "Cuenta antes de cambiar: tres cambios que te costaron caro",
-  "duracion": 410.54,
+  "tema": "Estrategia",
+  "titulo": "Clase 6 · Estrategia",
+  "nombre": "Cuándo cambiar piezas y cuándo no",
+  "duracion": 403.84,
   "fecha": "2026-12-24",
-  "formato": 3,
-  "comentada": true,
-  "general": {
-   "nombre": "Contar antes de cambiar: tres cambios que salieron caros"
-  }
+  "formato": 3
  },
  {
   "n": 7,
-  "tema": "Tus partidas",
-  "titulo": "Clase 7 · Tus partidas",
-  "nombre": "Mira antes de saltar: tres caballos al centro que salieron mal",
-  "duracion": 345.13,
+  "tema": "Táctica",
+  "titulo": "Clase 7 · Táctica",
+  "nombre": "El caballo al centro: mira antes de saltar",
+  "duracion": 339.67,
   "fecha": "2026-12-25",
-  "formato": 3,
-  "comentada": true,
-  "general": {
-   "nombre": "Mirar antes de saltar: tres caballos al centro que salieron mal"
-  }
+  "formato": 3
  },
  {
   "n": 8,
-  "tema": "Tus partidas",
-  "titulo": "Clase 8 · Tus partidas",
-  "nombre": "La pieza que dejas sola: tres rápidas perdidas por lo mismo",
-  "duracion": 397.11,
+  "tema": "Táctica",
+  "titulo": "Clase 8 · Táctica",
+  "nombre": "La pieza que se queda sin defensa",
+  "duracion": 390.41,
   "fecha": "2026-12-26",
-  "formato": 3,
-  "comentada": true,
-  "general": {
-   "nombre": "La pieza que se queda sola: tres partidas perdidas por no mirar qué queda sin defensa"
-  }
+  "formato": 3
  }
 ]

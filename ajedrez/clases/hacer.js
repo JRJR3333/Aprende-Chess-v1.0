@@ -1,5 +1,5 @@
 // Hace una clase del profesor: node ajedrez/clases/hacer.js ajedrez/clases/fuentes/NN-tema.js [--video salida.mp4]
-// 1) comprueba las jugadas con motor.js, 2) pone la voz (la que eligió Juan, ver ../voz/LEEME.md),
+// 1) comprueba las jugadas con motor.js, 2) pone la voz (siempre la misma, ver ../voz/LEEME.md),
 // 3) escribe clases/NN.json y clases/NN.m4a y la apunta en clases/indice.json, 4) con --video graba el .mp4 con Chromium (Playwright).
 // Desde la 0.64.0 las clases nuevas son en 3D: el guion lleva «formato: 3» y se escribe como explica tres/guion.js.
 // Necesita python3 con sherpa-onnx (pip install sherpa-onnx) y ffmpeg. La voz está en ajedrez/voz/.
@@ -25,6 +25,12 @@ function construir(F) {
       flechas: o.flechas || [], marcas: o.marcas || [], tono: o.tono || '', pausa: o.pausa || 0, min: o.min || 0 };
   });
 }
+/* Las frases que solo valen para un jugador concreto: un saludo con nombre, el día de su partida, lo que jugó o sus cifras. Devuelve dónde están */
+const PERSONAL = /\bhola, [a-záéíóúñ]+[.,!]|\btus partidas de\b|clase \d+ · tus partidas|\btu (rápida|bala|blitz|partida rápida) del\b|\b(el|del|este) (lunes|martes|miércoles|jueves|viernes|sábado|domingo)\b|esta semana has|(aquí|tú) (jugaste|cambiaste|seguiste)|te rendiste|te costó|te costaron|que no viste|ya (lo )?juegas?\b|elegiste|\bsacas? (solo )?el (\d+ %|sesenta)|\bvas al \d|más te (juegan|cuesta|molesta)|te lo (juegan|han jugado)|lo has jugado|tu (propia )?(clase|caro|escocesa)\b|sale de tus partidas|mitad de tus partidas|puntos sacas|partidas suyas(?! en este aparato)|tu fallo|tu jugada$/i;
+function personales(x, d = '') {
+  if (typeof x === 'string') { const m = x.match(PERSONAL); return m ? [`${d}: «${m[0]}» en «${x.slice(0, 90)}»`] : []; }
+  return x && typeof x === 'object' ? Object.keys(x).flatMap(k => personales(x[k], d + '/' + k)) : [];
+}
 const voz = () => VOZ;
 const dur = f => +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString();
 // La pone (o la cambia) en clases/indice.json
@@ -32,17 +38,16 @@ function apuntar(C, F) {
   const nn = String(C.n).padStart(2, '0');
   const idxF = path.join(DIR, 'indice.json'), idx = fs.existsSync(idxF) ? JSON.parse(fs.readFileSync(idxF, 'utf8')) : [];
   const item = { n: C.n, tema: C.tema, titulo: C.titulo, nombre: C.nombre, duracion: C.duracion, fecha: new Date().toISOString().slice(0, 10) }; if (C.formato) item.formato = C.formato;
-  for (const k of ['comentada', 'general', 'mencion', 'oculta']) if (F[k]) item[k] = F[k];   // para quien no es el jugador de las partidas: ../general.js
-  const k = idx.findIndex(x => x.n === C.n); if (k >= 0) idx[k] = Object.assign(idx[k], item, { fecha: idx[k].fecha }); else idx.push(item); idx.sort((a, b) => a.n - b.n);
+  const k = idx.findIndex(x => x.n === C.n); if (k >= 0) idx[k] = Object.assign({}, item, { fecha: idx[k].fecha }); else idx.push(item); idx.sort((a, b) => a.n - b.n);
   fs.writeFileSync(idxF, JSON.stringify(idx, null, 1) + '\n');
   console.log(`Clase ${nn}: ${C.escenas.length} escenas, ${C.duracion} s → ${nn}.json y ${nn}.m4a`);
 }
 async function main() {
   const [, , fuente, ...resto] = process.argv; if (!fuente) { console.error('Uso: node hacer.js fuentes/NN-tema.js [--video salida.mp4]'); process.exit(1); }
   const F = require(path.resolve(fuente));
-  if (/tus partidas/i.test(F.tema) && !(F.comentada && F.general && F.general.nombre)) throw new Error('Falta «comentada: true, general: { nombre: … }» en la clase (ver ../general.js).');
+  const mal = personales(F); if (mal.length) throw new Error('Las clases son para cualquier jugador. Cambie:\n  ' + mal.join('\n  '));
   if (F.formato === 3) { const C3 = await require('./tres/hacer3d.js').hacer(F, resto, { voz, dur }); if (C3) apuntar(C3, F); return; }
-  const nn = String(F.n).padStart(2, '0'), C = { n: F.n, tema: F.tema, titulo: F.titulo, nombre: F.nombre, yo: F.yo, rival: F.rival, juan: F.juan, reloj: F.reloj || '10:00', escenas: construir(F) };
+  const nn = String(F.n).padStart(2, '0'), C = { n: F.n, tema: F.tema, titulo: F.titulo, nombre: F.nombre, yo: F.yo, rival: F.rival, jugador: F.jugador, reloj: F.reloj || '10:00', escenas: construir(F) };
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'clase-')), modelo = voz();
   require('./tres/hacer3d.js').decirTodo(C.escenas.map((e, i) => ({ txt: e.voz, crudo: path.join(tmp, i + '.wav') })), modelo);
   C.escenas.forEach((e, i) => { const w = path.join(tmp, i + '.wav'); e.vozDur = +dur(w).toFixed(3); });
@@ -67,5 +72,5 @@ async function video(C, salida, m4a, tmp) {
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', '30', '-i', path.join(fr, '%05d.jpg'), '-i', m4a, '-c:v', 'libx264', '-crf', '23', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-ar', '44100', '-shortest', '-movflags', '+faststart', salida]);
   console.log('Vídeo:', salida);
 }
-module.exports = { construir, linea, voz, dur };
+module.exports = { construir, linea, voz, dur, personales };
 if (require.main === module) main().catch(e => { console.error(e.message || e); process.exit(1); });

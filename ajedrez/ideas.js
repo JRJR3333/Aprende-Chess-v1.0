@@ -1,4 +1,4 @@
-/* La idea de una jugada, en palabras (0.70.0, lo pidió Juan: «la idea que sigue cada una y que la mía no sigue»).
+/* La idea de una jugada, en palabras (0.70.0).
    Cada idea se comprueba en el tablero con motor.js; si no se puede comprobar, no se dice.
      ideas(fen, uci, pv, opc) → [{ k, que, no, senala }] de más a menos importante
        k       la clase de idea y sobre qué pieza: sirve para saber si otra jugada hace lo mismo

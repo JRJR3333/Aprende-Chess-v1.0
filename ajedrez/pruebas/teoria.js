@@ -30,9 +30,9 @@ for (const t of T.TEMAS) {
     }
     if (t.mapa) {
       const vals = []; mapas.push({ id: t.id, yo: t.yo, vals });
-      for (const [j, pct, valor, quiere, linea, haz] of t.mapa.filas) {
+      for (const [j, cuanto, valor, quiere, linea, haz] of t.mapa.filas) {
         const pos = inicio(t.mapa.base); if (pos.side === t.yo) mal(`${t.id}: en el mapa tiene que tocarle al rival`);
-        if (T.jugadas(linea)[0] !== j) mal(`${t.id}: la línea del mapa no empieza por ${j}`); if (!['mejor', 'normal', 'floja'].includes(valor) || !(pct >= 0) || !quiere || !haz) mal(`${t.id}: fila del mapa incompleta (${j})`);
+        if (T.jugadas(linea)[0] !== j) mal(`${t.id}: la línea del mapa no empieza por ${j}`); if (!['mejor', 'normal', 'floja'].includes(valor) || !['muy común', 'común', 'poco común'].includes(cuanto) || !quiere || !haz) mal(`${t.id}: fila del mapa incompleta (${j})`);
         T.jugadas(linea).forEach((s, i) => { jugar(pos, s); if (i === 0) vals.push({ j, valor, fen: pos.fen() }); }); vals[vals.length - 1].fin = pos.fen(); vals[vals.length - 1].finLado = pos.side;
       }
     }

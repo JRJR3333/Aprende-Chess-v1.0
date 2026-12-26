@@ -2,7 +2,7 @@
 const P = require('../profesor.js'), { spawn } = require('child_process'), path = require('path');
 const PGN = `[Event "Live Chess"]
 [Site "Chess.com"]
-[White "JRJ3333"]
+[White "Jugador7"]
 [Black "Rival"]
 [Result "0-1"]
 [ECO "C50"]
@@ -11,7 +11,7 @@ const PGN = `[Event "Live Chess"]
 
 [Event "Otra"]
 [White "A"]
-[Black "jrj3333"]
+[Black "jugador7"]
 [Result "1-0"]
 
 1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6?? 4. Qxf7# 1-0`;
@@ -21,7 +21,7 @@ if (gs.length !== 2) fallo('esperaba 2 partidas, hay ' + gs.length);
 for (const g of gs) if (g.error) fallo(g.error);
 if (gs[0].ucis.length !== 14 || gs[1].ucis.length !== 7) fallo('jugadas mal contadas');
 if (!gs[0].reloj || gs[0].reloj[0] !== 598.4 || gs[0].reloj[1] !== 597) fallo('reloj [%clk]');
-if (P.ladoDe(gs[0].tags, 'jrj3333') !== 0 || P.ladoDe(gs[1].tags, 'JRJ3333') !== 1) fallo('ladoDe');
+if (P.ladoDe(gs[0].tags, 'jugador7') !== 0 || P.ladoDe(gs[1].tags, 'Jugador7') !== 1) fallo('ladoDe');
 if (!P.leerPartida('1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. 0-0 Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Nb8 10. d4 Nbd7').ucis.length === 20) fallo('enroque 0-0 / Nbd7');
 const ch = spawn(process.execPath, [path.join(__dirname, '../stockfish/stockfish-19-lite-single.js')], { stdio: 'pipe' });
 const uci = P.crearUCI(s => ch.stdin.write(s + '\n'));

@@ -1,4 +1,4 @@
-/* Los vídeos en 3D de los errores de Juan (0.65.0, lo pidió él): convierte un error que encontró profesor.js
+/* Los vídeos en 3D de los errores de una partida (0.65.0): convierte un error que encontró profesor.js
    en escenas de guion.js: qué jugó, por qué está mal, y una o varias jugadas buenas con su idea (ideas.js). Todo lo que dice sale del análisis de Stockfish o se comprueba aquí con motor.js. */
 (function (root) {
 'use strict';
@@ -36,7 +36,7 @@ function salva(j, op) {
   if (P.recobra(p, s) > 0) return null; const fem = t === 4 || t === 5;
   return { k: 'salva' + s, que: `proteger ${su(t, 'tu')} de ${origen}, que te podían comer`, no, senala: [...(I.cubre(p, A, s) ? [`${a}-${origen} a`] : [`${a} a`]), `${origen} a Protegid${fem ? 'a' : 'o'}`] };
 }
-/* Las ideas de una opción que la jugada de Juan no tenía */
+/* Las ideas de una opción que la jugada hecha no tenía */
 function ideasDe(j, op) {
   const am = amenazaDe(j), suyas = I.ideas(j.fen, j.uci, j.respuesta, {}), todas = I.ideas(j.fen, op.uci, op.pv, { mate: op.mate > 0 ? op.mate : 0, amenaza: am }), nuevas = I.faltan(todas, suyas);
   // si la suya perdía material y esta no, eso es lo primero que las distingue
@@ -48,7 +48,7 @@ function ideasDe(j, op) {
 }
 // Las que se enseñan: la mejor y las otras que tengan una idea que contar
 const buenasDe = j => { const v = new Set(); return opcionesDe(j).filter((o, k) => { const id = o.mate > 0 ? { que: 'mate' + o.uci } : ideasDe(j, o)[0], nueva = id && !v.has(id.que); if (id) v.add(id.que); return !k || nueva; }); };
-/* Por qué está mal: la jugada, lo que contesta el rival y lo que cuesta. Sin preguntas (0.70.0, lo pidió Juan) */
+/* Por qué está mal: la jugada, lo que contesta el rival y lo que cuesta. Sin preguntas (0.70.0) */
 function escenaMal(j, etiqueta) {
   const T = P.TIPO[j.tipo], c = j.causa, quien = j.lado ? 'negras' : 'blancas', pos = new M.Pos(j.fen), m = M.parseUci(pos, j.uci), mejor = j.mejor && j.mejor !== j.uci ? M.parseUci(pos, j.mejor) : 0, resp = j.respuesta || [];
   const antes = P.comoVa(j.cpAntes, j.lado), tras = P.comoVa(j.cpDespues, j.lado), perdiste = ['mate-perdido', 'captura-perdida', 'tactica-perdida'].includes(c);
@@ -87,7 +87,7 @@ function escenaMal(j, etiqueta) {
   else if (c === 'posicion') a.push({ voz: 'Tu posición queda un poco peor.', cam: 'general' });
   return A;
 }
-/* Una jugada buena: cuál es, qué idea sigue y que la de Juan no la seguía. puzle: sin hablar de lo que jugó */
+/* Una jugada buena: cuál es, qué idea sigue y que la hecha no la seguía. puzle: sin hablar de lo que jugó */
 function escenaBuena(j, op, k, dichas, puzle) {
   const c = j.causa, pos = new M.Pos(j.fen), m = M.parseUci(pos, op.uci), san = P.sanES(M.san(pos, m)), ids = ideasDe(j, op), mate = op.mate > 0 ? op.mate : 0;
   const B = { truco: puzle ? 'LA SOLUCIÓN' : k ? 'OTRA BUENA' : 'LO MEJOR', titulo: san, fijate: FIJATE[c], tono: 'v', desde: j.fen, ult: j.previa || null, golpes: [] }, b = B.golpes;
@@ -133,7 +133,7 @@ function guionPartida(an, lado, opc) {
   const datos = [[`Precisión ${mi.precision}%`, 'Cuanto más cerca de 100, mejor'], [pl(mi.grave, 'error grave', 'errores graves'), mi.error ? `y ${pl(mi.error, 'error', 'errores')} más` : 'Los que más cuentan']]; if (o.elo) datos.push([`Tu Elo: ${o.elo}`, 'En partidas rápidas']);
   E.push({ truco: 'TU PARTIDA', titulo: `Contra ${rival}`, desde: ultimo ? ultimo.fenDespues : an.partida.fen0, golpes: [{ voz: `Vamos a ver tu partida contra ${rival}. *Precisión: ${mi.precision} por ciento. *${mayus(pl(mi.grave, 'error grave', 'errores graves'))}${mi.error ? ` y ${pl(mi.error, 'error', 'errores')} más` : ''}.`, lista: datos.slice(0, 2), cam: 'general' }] });
   if (!js.length) E.push({ truco: '¡MUY BIEN!', titulo: 'Sin errores importantes', tono: 'v', desde: an.partida.fen0, golpes: [{ voz: 'No he encontrado errores importantes. Muy bien jugado.', cam: 'general' }] });
-  const dados = new Set();   // 0.72.0: más errores, todas las buenas y el consejo de cada fallo (Juan los quiere largos y bien explicados, hasta 10 minutos)
+  const dados = new Set();   // 0.72.0: más errores, todas las buenas y el consejo de cada fallo (largos y bien explicados, hasta 10 minutos)
   js.forEach((j, k) => { const antes = j.i && an.partida.ucis[j.i - 1]; E.push(...escenasError(Object.assign({ previa: antes }, j), js.length > 1 ? `ERROR ${k + 1} DE ${js.length}` : '', dados.has(j.causa))); dados.add(j.causa); });
   const top = Object.entries(mi.causas).sort((a, b) => (a[0] === 'posicion') - (b[0] === 'posicion') || b[1] - a[1])[0];
   if (top) { const v = rep[top[0]] || 0, r = v >= 2 && nHist >= 2; E.push({ truco: r ? 'SE REPITE' : 'PARA LA PRÓXIMA', titulo: 'Guárdate esto', desde: E[E.length - 1].desde, golpes: [{ voz: `*Lo que más te ha costado: ${P.CAUSA_TXT[top[0]]}.${r ? ` Te ha pasado en ${v} de tus últimas ${nHist} partidas.` : ''} *${P.CONSEJO[top[0]]}`, lista: [['Tu fallo', mayus(P.CAUSA_TXT[top[0]])], ['El truco', FIJATE[top[0]]]], cam: 'general' }] }); }

@@ -2,7 +2,7 @@
    Un solo fichero para todas las versiones (web, Android, iPhone) y para las pruebas en Node.
    Reglas propias (tablero 0x88, sin dependencias), 45 detectores de posición con gen de encendido,
    tres ejes (fase, estructura, temperatura), búsqueda alfa-beta y el algoritmo genético.
-   Diseño completo: claude/ajedrez-diseno.md en el proyecto de Juan. */
+   Diseño completo: claude/ajedrez-diseno.md (documento aparte). */
 (function (root) {
 'use strict';
 
@@ -381,7 +381,7 @@ function mateEn1(pos, c) {
 }
 
 /* ───────────── Los 45 detectores ─────────────
-   Cada detector: número de la lista que eligió Juan, nombre, coste (0 barato, 1 medio, 2 caro),
+   Cada detector: número de la lista del diseño, nombre, coste (0 barato, 1 medio, 2 caro),
    si necesita el mapa de ataques, nombres de sus medidas y valores iniciales [apertura, medio juego, final].
    f(x, o, s, c): x contexto, o posición de sus genes; las medidas se suman con signo (blancas +, negras −). */
 const I3 = (a, m, f) => [a, m, f];
@@ -885,7 +885,7 @@ function genomaAzar(rng) {
 }
 function gauss(rng) { let u = 0, v = 0; while (u === 0) u = rng(); while (v === 0) v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 function r4(v) { return Math.round(v * 10000) / 10000; }   // para resúmenes y para enseñar
-function r6(v) { return Math.round(v * 1e6) / 1e6; }        // los genes se guardan con 6 decimales (0.35.0, lo pidió Juan)
+function r6(v) { return Math.round(v * 1e6) / 1e6; }        // los genes se guardan con 6 decimales (0.35.0)
 
 /* Compila los genes a un formato rápido */
 function compilar(genes, flags) {
@@ -1168,7 +1168,7 @@ function jugar(Cw, Cb, fen, opc, alMover, ajW, ajB) {
 const SIL = ['te', 'ji', 'ra', 'ña', 'lo', 'mi', 'sa', 'vi', 'ta', 'no', 'ke', 'ru', 'li', 'da', 'po', 'ga', 'se', 'ba', 'ni', 'zu'];
 function nombre(rng) { const n = 2 + (rng() < .35 ? 1 : 0); let s = ''; for (let i = 0; i < n; i++) s += SIL[Math.floor(rng() * SIL.length)]; return s[0].toUpperCase() + s.slice(1); }
 const OPC_EVO = { poblacion: 32, elite: 4, torneo: 3, pm: 0.06, sigma0: 0.3, sigmaMin: 0.03, sigmaSacudida: 0.15, enfriar: 0.96, rondas: 4, inmigrantes: 2, umbralDiv: 0.03, racha: 5, estanco: 15, mejoraMin: 25, gradSF: 1, gradPos: 400, gradProf: 8, gradMax: 6000, redPos: 2000, redPasos: 300, redMax: 100000, redTam: 1, redVueltas: 2, redSims: 400, redJuega: 1, redPob: 4, redCada: 3, redAuto: 1, redAutoSims: 200, redAutoPar: 8 };
-/* σ (0.34.0, lo pidió Juan): el suelo era 0,002 y desde la generación ~123 las hijas casi no cambiaban.
+/* σ (0.34.0): el suelo era 0,002 y desde la generación ~123 las hijas casi no cambiaban.
    Ahora el suelo es 0,03 y hay sacudidas de verdad (σ sube al menos a 0,15) en dos casos:
    - la misma campeona gana «racha» generaciones seguidas (como antes);
    - el Elo medio (suavizado) no mejora «mejoraMin» puntos en «estanco» generaciones.
@@ -1321,7 +1321,7 @@ function siguienteGeneracion(est, pop, rng) {
   return { pop: nueva, resumen, est };
 }
 
-/* ───────────── Gradiente (39, 0.35.0, idea de Juan) ─────────────
+/* ───────────── Gradiente (39, 0.35.0) ─────────────
    «Texel tuning». La valoración de una araña es Σ medida × peso, y cada peso es una mezcla lineal de sus 5 genes
    (apertura, medio, final, estructura, temperatura). Por eso la derivada respecto a cada gen es directa:
    la medida por su factor de fase, estructura o temperatura. La red que crece también se deriva (tanh).

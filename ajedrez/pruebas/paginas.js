@@ -4,7 +4,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const RAIZ = path.join(__dirname, '../..'), i = process.argv.indexOf('--web');
-const TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm', '.png': 'image/png', '.m4a': 'audio/mp4' };
+const TIPO = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm', '.png': 'image/png', '.m4a': 'audio/mp4' };
 const PAGINAS = fs.readdirSync(path.join(RAIZ, 'ajedrez')).filter(f => f.endsWith('.html')).sort();
 (async () => {
   let caido = false;   // el servidor da errores, como en un fallo momentáneo

@@ -28,7 +28,7 @@ function pasos({ todas, analizada, analisis, visto, temas, hechos, entera }) {
   if (!mias.length && !analisis.length) return v;
   if (mias.length && !ya.length) v.push({ que: 'primero', titulo: 'Ver su primer fallo', texto: 'Busco la última partida que perdió y le explico el error que más le costó.', boton: 'Ver mi primer fallo' });
   const p = ya[0], a = p && analizada(p);
-  if (p && p.link && a.grave + a.error > 0 && !visto(p)) { const e = !!(entera && entera.has(p.link)); v.push({ que: 'video', p, titulo: `Ver qué falló contra ${rival(p)}`, texto: `${a.grave + a.error === 1 ? 'Un error importante' : `${a.grave + a.error} errores importantes`}, con la jugada buena de cada uno.`, boton: e ? '▶ Ver el vídeo' : 'Ver sus errores', video: e }); }
+  if (p && p.link && a.grave + a.error > 0 && !visto(p)) { const e = !!(entera && entera.has(p.link)); v.push({ que: 'video', p, titulo: `Ver qué falló contra ${rival(p)}`, texto: a.grave + a.error === 1 ? 'Un error importante, con la jugada buena.' : `${a.grave + a.error} errores importantes, con la jugada buena de cada uno.`, boton: e ? '▶ Ver el vídeo' : 'Ver sus errores', video: e }); }
   for (const c of causas(analisis).filter(c => c.partidas > 1)) {
     const t = temaDe(c.causa, temas, hechos); if (!t || t.repaso || v.some(x => x.tema === t.tema)) continue;
     v.push({ que: 'tema', tema: t.tema, titulo: `Practicar: ${t.tema.titulo}`, texto: `Trabaja ${v.some(x => x.que === 'tema') ? 'otro fallo que se le repite' : 'lo que más se le repite'}: en ${c.partidas} de sus ${analisis.length} partidas analizadas.`, boton: `Empezar · ${t.faltan} ${t.faltan === 1 ? 'ejercicio' : 'ejercicios'}` });

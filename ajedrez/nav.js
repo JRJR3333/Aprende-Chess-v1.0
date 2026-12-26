@@ -1,41 +1,47 @@
-/* La cabecera del profesor: el título y las pestañas de sus secciones. También registra ../sw.js (sin internet).
-   Cada página la carga al principio del <body>: <script src="nav.js" data-aqui="clases"></script>
-   Para añadir una sección basta con su línea en SECCIONES (y su archivo en sw.js). */
-(function () {
+/* La cabecera de cada página y la barra de abajo con las cuatro pestañas (1.8.0). También registra ../sw.js (sin internet).
+   Cada página la carga al principio del <body>: <script src="nav.js" data-aqui="aprender" data-tit="Clases" data-atras="aprender.html"></script>
+     data-aqui: su pestaña (vacío: sin barra) · data-tit: el título · data-atras: a dónde lleva «‹»; sin él, no sale
+   Nav.titulo(txt), Nav.marcar(pestaña) y Nav.acciones(html), Nav.atras(url) la cambian después. Una sección nueva va dentro de «Aprender» (aprender.html), no aquí. */
+(function (root) {
 'use strict';
 const SECCIONES = [
-  { id: 'partidas', txt: 'Partidas', url: 'profesor.html' },
-  { id: 'clases', txt: 'Clases', url: 'clases.html' },
-  { id: 'teoria', txt: 'Teoría', url: 'teoria.html' },
-  { id: 'repertorio', txt: 'Repertorio', url: 'repertorio.html' }
+  ['inicio', 'Hoy', 'profesor.html', 'M4 11l8-7 8 7v9h-5v-6H9v6H4z'],
+  ['partidas', 'Partidas', 'profesor.html#partidas', 'M4 4h16v16H4zM12 4v16M4 12h16'],
+  ['aprender', 'Aprender', 'aprender.html', 'M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14'],
+  ['ajustes', 'Ajustes', 'cuenta.html', 'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0']
 ];
-const aqui = document.currentScript.dataset.aqui, q = new URLSearchParams(location.search), pasa = new URLSearchParams();
+const { aqui, tit, atras } = document.currentScript.dataset, q = new URLSearchParams(location.search), pasa = new URLSearchParams();
 for (const k of ['plat', 'app']) if (q.get(k)) pasa.set(k, q.get(k));   // en qué aparato está: se conserva al cambiar de sección
-const cola = pasa.toString() ? '?' + pasa : '';
+const con = url => { const [u, h] = url.split('#'), [a, b] = u.split('?'), p = new URLSearchParams(b); pasa.forEach((v, k) => p.set(k, v)); return a + (p.toString() ? '?' + p : '') + (h ? '#' + h : ''); };
+const ICONO = { atras: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', mas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" style="stroke-width:4"/></svg>', filtro: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>' };
 
 const css = document.createElement('style');
 css.textContent = `
-.nv{position:sticky; top:0; z-index:5; padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 0; background:rgba(9,10,20,.96); border-bottom:1px solid rgba(94,232,255,.22); color:#fff; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif}
-.nv-a{min-height:44px; display:flex; align-items:center; gap:10px; max-width:720px; margin:0 auto}
-.nv-a b{font-size:17px; flex:1}
-.nv a.nv-c{flex:none; min-width:44px; min-height:44px; padding:12px 14px; font-size:14px; line-height:18px; font-weight:600; color:#5ee8ff; border:1px solid rgba(94,232,255,.4); border-radius:999px}
-.nv a.nv-c.si{width:44px; min-width:44px; height:44px; padding:0; line-height:42px; background:#5ee8ff; color:#090a14; font-size:16px}
-.nv nav{display:flex; max-width:720px; margin:4px auto 0; overflow-x:auto; scrollbar-width:none}
-.nv nav::-webkit-scrollbar{display:none}
-.nv a{flex:1 0 auto; text-align:center; padding:12px 8px 10px; color:rgba(235,235,245,.7); text-decoration:none; font-size:15px; border-bottom:3px solid transparent; -webkit-tap-highlight-color:transparent}
-.nv a[aria-current]{color:#fff; font-weight:600; border-color:#5ee8ff}
-.nv :focus-visible{outline:2px solid #5ee8ff; outline-offset:-2px}`;
+.nv{max-width:560px; margin:0 auto; padding:calc(env(safe-area-inset-top,0px) + 12px) 20px 10px; display:flex; align-items:center; gap:12px; min-height:56px}
+.nv h1{flex:1; margin:0; font-size:30px; font-weight:800; line-height:1.1; letter-spacing:-.01em; overflow-wrap:break-word}
+.nv-l{flex:none; width:40px; height:40px; border-radius:10px} .nv-m{display:flex; gap:8px; min-width:0} .nv-m .ib{flex:none} .nv-m .chip{min-width:0; line-height:1.15; text-align:left}
+@media(max-width:400px){.nv-m .chip{padding:0 12px} .nv-m .chip svg{display:none}} @media(max-width:340px){.nv h1{font-size:27px} .nv{gap:8px}}
+.nt{position:fixed; inset:auto 0 0; z-index:10; background:var(--home); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom,0px)}
+.nt div{display:grid; grid-template-columns:repeat(4,1fr); max-width:560px; margin:0 auto}
+.nt a{display:grid; justify-items:center; align-content:center; gap:3px; min-height:66px; font-size:13px; font-weight:600; color:var(--muted); text-decoration:none}
+.nt svg{width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; stroke-linecap:round}
+.nt a[aria-current]{color:var(--cyan)} .nt a[aria-current] svg{fill:var(--suave)} .nt a:focus-visible{outline-offset:-3px}`;
 document.head.appendChild(css);
 
 const h = document.createElement('header'); h.className = 'nv';
-h.innerHTML = '<div class="nv-a"><b>Profesor de ajedrez</b><a class="nv-c" href="cuenta.html' + cola + '"' + (aqui === 'cuenta' ? ' aria-current="page"' : '') + '></a></div><nav aria-label="Secciones del profesor">' +
-  (aqui === 'empezar' ? [] : SECCIONES).map(s => `<a href="${s.url + cola}"${s.id === aqui ? ' aria-current="page"' : ''}>${s.txt}</a>`).join('') + '</nav>';
-if (aqui === 'empezar') h.querySelector('nav').remove();   // la bienvenida: sin pestañas, solo «Ya tengo cuenta»
-document.currentScript.after(h);
-// arriba a la derecha, su cuenta (1.2.0): la inicial si ha entrado; si no, «Entrar»
-{ const a = h.querySelector('.nv-c'), p = self.Cuenta && Cuenta.perfil(); a.textContent = p ? (p.nombre || '?').slice(0, 1).toUpperCase() : 'Entrar'; a.classList.toggle('si', !!p); a.setAttribute('aria-label', p ? 'Su cuenta: ' + p.nombre : 'Entrar en su cuenta');
-  if (aqui === 'empezar') { a.textContent = 'Ya tengo cuenta'; a.removeAttribute('aria-label'); a.href = 'cuenta.html' + (cola ? cola + '&' : '?') + 'entrar=1'; a.hidden = !(self.Cuenta && Cuenta.configurada()); } }
-// replace: cambiar de pestaña no llena el historial, y «atrás» sale del profesor
-h.querySelectorAll('a').forEach(a => { a.onclick = e => { e.preventDefault(); if (!a.hasAttribute('aria-current')) location.replace(a.href); }; });
+h.innerHTML = (atras ? `<a class="ib" href="${con(atras)}" aria-label="Volver">${ICONO.atras}</a>` : '<img class="nv-l" src="../icon-192.png" alt="" hidden>') + '<h1></h1><div class="nv-m"></div>';
+h.querySelector('h1').textContent = tit || ''; document.currentScript.after(h);
+const b = document.createElement('nav'); b.className = 'nt'; b.setAttribute('aria-label', 'Secciones'); b.hidden = !aqui;
+b.innerHTML = '<div>' + SECCIONES.map(([id, txt, url, d]) => `<a href="${con(url)}" data-tab="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${txt}</a>`).join('') + '</div>';
+h.after(b);
+const marcar = id => { b.querySelectorAll('a').forEach(a => { if (a.dataset.tab === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); const l = h.querySelector('.nv-l'); if (l) l.hidden = id !== 'inicio'; };
+marcar(aqui);
+// replace: cambiar de pestaña no llena el historial, y «atrás» sale de la app. Tocar la pestaña en la que ya está, desde una lista de dentro, vuelve a su principio
+// si se llegó desde la página a la que lleva «‹», se vuelve a ella: así el «atrás» del móvil no se queda un paso sin hacer nada
+const vino = url => { try { const r = new URL(document.referrer); return history.length > 1 && r.origin === location.origin && r.pathname === new URL(url).pathname && r.pathname !== location.pathname; } catch (e) { return false; } };
+const ir = a => { if (new URL(a.href).href !== location.href) location.replace(a.href); else scrollTo(0, 0); };
+b.onclick = e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); ir(a); } };
+{ const a = h.querySelector('a.ib'); if (a) a.onclick = e => { e.preventDefault(); if (vino(a.href)) history.back(); else location.replace(a.href); }; }
+root.Nav = { ICONO, con, marcar, titulo: t => { h.querySelector('h1').textContent = t; }, acciones: t => { const m = h.querySelector('.nv-m'); m.innerHTML = t; return m; }, atras: url => { const a = h.querySelector('a.ib'); if (a) a.href = con(url); }, cabecera: si => { h.hidden = !si; }, barra: si => { b.hidden = !si; } };
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('../sw.js').catch(() => {});
-})();
+})(self);
