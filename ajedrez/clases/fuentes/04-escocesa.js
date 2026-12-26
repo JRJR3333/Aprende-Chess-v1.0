@@ -7,7 +7,7 @@
 // 4...Df6 5.Ae3 +0,3 · 4...Cf6 5.Cxc6 bxc6 6.e5 +0,2 · 4...Dh4 5.Cc3 +0,8 · 3...d6 4.d5 +0,9 · 3...Cf6 4.dxe5 +1,0
 // 6...Ae7? 7.Dxg7 +2,9 · 5...Cf6? 6.Cxc6 +6,0
 const L = ['e4', 'e5', 'Nf3', 'Nc6', 'd4'], X = L.concat(['exd4']), E = X.concat(['Nxd4']);
-module.exports = { formato: 3, n: 4, tema: 'Aperturas', titulo: 'Clase 4 · Aperturas', nombre: 'La Escocesa entera: qué te van a jugar y qué contestas', yo: 0, escenas: [
+module.exports = { formato: 3, n: 4, tema: 'Aperturas', titulo: 'Clase 4 · Aperturas', nombre: 'La Escocesa entera: qué te van a jugar y qué contestas', yo: 0, mencion: true, escenas: [
   { truco: 'CÓMO SE LLEGA', titulo: 'La Escocesa, entera', fijate: 'Peón, caballo y peón: e4, Cf3 y d4.', tono: 'v', golpes: [
     { voz: 'Toda la Escocesa: qué te van a jugar y qué contestas.', cam: 'general' },
     { voz: '|Peón a e4, |peón a e5. |Caballo a f3, |caballo a c6. Y ahora, ¡|peón a d4!', an: ['e4', 'e5', 'Nf3', 'Nc6', 'd4 !'], cam: 'medio' }] },

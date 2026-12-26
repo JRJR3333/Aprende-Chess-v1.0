@@ -37,6 +37,14 @@ jobs:
       - name: Las páginas abren, con y sin conexión
         if: '!cancelled()'
         run: node ajedrez/pruebas/paginas.js
+      - name: La entrada, el siguiente paso, los vídeos y la versión general
+        if: '!cancelled()'
+        run: |
+          mal=0
+          for t in app general siguiente; do
+            echo "── $t"; node ajedrez/pruebas/$t.js || { echo "::error::Falla la prueba $t"; mal=1; }
+          done
+          exit $mal
       - name: Dos jugadores en un aparato
         if: '!cancelled()'
         run: node ajedrez/pruebas/jugadores.js

@@ -1,6 +1,6 @@
 {
-  "name": "Profesor de ajedrez",
-  "short_name": "Ajedrez",
+  "name": "Aprende Chess",
+  "short_name": "Aprende Chess",
   "description": "Sus partidas, clases en vídeo, teoría y repertorio.",
   "lang": "es",
   "start_url": "./",

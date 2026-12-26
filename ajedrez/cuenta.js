@@ -105,7 +105,6 @@ let reg = lee(REG, null);
 if (!reg) {
   // la primera vez: lo que ya hubiera en este aparato (de antes de las cuentas) sigue igual, sin cuenta
   reg = { activa: 'invitado', viejas: 'invitado', perfiles: {} };
-  if (hay()) { const us = lee(PRE + 'usuario', {}); if (!us.chesscom) { us.chesscom = 'JRJ3333'; try { pon(PRE + 'usuario', us); } catch (e) {} } }   // antes, sin escribir nada, era el de Juan
   if (hay() || lee(PRE + 'usuario', null)) reg.empezado = 1;
   try { pon(REG, reg); } catch (e) {}
 }

@@ -8,7 +8,7 @@
 const A = { desde: '1k6/pp6/3qQKp1/5p2/2P5/P4P2/1P4r1/1R6 b - - 10 41', ult: 'f7e6' };
 const B = { desde: '8/pp6/1r4R1/2k2K2/2P5/P4P2/8/8 b - - 0 47', ult: 'e6f5' };
 const C = { desde: '2R2rk1/p4ppp/1p1q1n2/3p1p2/8/P3P3/1P1N1PPP/2R3K1 b - - 2 23', ult: 'a1c1' };
-module.exports = { formato: 3, n: 6, tema: 'Tus partidas', titulo: 'Clase 6 · Tus partidas', nombre: 'Cuenta antes de cambiar: tres cambios que te costaron caro', yo: 1, escenas: [
+module.exports = { formato: 3, n: 6, tema: 'Tus partidas', titulo: 'Clase 6 · Tus partidas', nombre: 'Cuenta antes de cambiar: tres cambios que te costaron caro', yo: 1, comentada: true, general: { nombre: 'Contar antes de cambiar: tres cambios que salieron caros' }, escenas: [
   { truco: 'TU FALLO DE LA SEMANA', titulo: 'Cambias sin contar', fijate: 'Antes de cambiar: ¿qué queda en el tablero después?', tono: 'r', ...A, golpes: [
     { voz: 'Esta partida la tenías ganada, y la perdiste por dos cambios de piezas. Te explico por qué.', cam: 'general' },
     { voz: 'Llevas negras. Tu rival te ofrece *cambiar las damas. Parece un cambio normal, pero te quita la victoria.', senala: [['e6-d6 o', 'd6-e6 o']], cam: 'cerca' },

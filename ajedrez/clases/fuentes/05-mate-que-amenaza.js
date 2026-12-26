@@ -8,7 +8,7 @@ const A = { desde: 'r3kb1r/pbBn1ppp/1p6/6q1/3Q4/2NB4/PPP2PPP/R4RK1 w kq - 1 13',
 const B = { desde: '5r1k/1r2b1p1/1q1pQ2p/p3p3/PpB2p2/1P6/2P2PPP/3RR1K1 w - - 2 30', ult: 'b8b7' };
 const B2 = { desde: '5r1k/1r2b1p1/3pQ2p/p3p3/PpB5/1P4q1/2P5/3RR2K w - - 0 33', ult: 'f2g3' };
 const C = { desde: '6k1/pp3pp1/7p/8/8/1Pb5/R1P1rPPP/6K1 w - - 0 20', ult: 'e8e2' };
-module.exports = { formato: 3, n: 5, tema: 'Tus partidas', titulo: 'Clase 5 · Tus partidas', nombre: 'El mate que no viste: mira qué amenaza su última jugada', yo: 0, escenas: [
+module.exports = { formato: 3, n: 5, tema: 'Tus partidas', titulo: 'Clase 5 · Tus partidas', nombre: 'El mate que no viste: mira qué amenaza su última jugada', yo: 0, comentada: true, general: { nombre: 'El mate que nadie vio: qué amenaza la última jugada del rival' }, escenas: [
   { truco: 'TU FALLO DE LA SEMANA', titulo: 'Tres partidas, tres mates', fijate: 'Antes de mover: ¿qué amenaza su última jugada?', tono: 'r', ...A, golpes: [
     { voz: 'Esta semana has perdido tres partidas por el mismo fallo: tu rival tenía un mate preparado, y tú estabas mirando tu propio plan.', cam: 'general' },
     { voz: 'En esta posición llevas blancas y estás ganando con mucha ventaja. Una jugada después, *la partida se acabó.', senala: [['g1 r ¡Peligro!']], cam: 'cerca' },

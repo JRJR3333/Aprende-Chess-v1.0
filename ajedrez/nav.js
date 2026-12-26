@@ -29,10 +29,12 @@ document.head.appendChild(css);
 
 const h = document.createElement('header'); h.className = 'nv';
 h.innerHTML = '<div class="nv-a"><b>Profesor de ajedrez</b><a class="nv-c" href="cuenta.html' + cola + '"' + (aqui === 'cuenta' ? ' aria-current="page"' : '') + '></a></div><nav aria-label="Secciones del profesor">' +
-  SECCIONES.map(s => `<a href="${s.url + cola}"${s.id === aqui ? ' aria-current="page"' : ''}>${s.txt}</a>`).join('') + '</nav>';
+  (aqui === 'empezar' ? [] : SECCIONES).map(s => `<a href="${s.url + cola}"${s.id === aqui ? ' aria-current="page"' : ''}>${s.txt}</a>`).join('') + '</nav>';
+if (aqui === 'empezar') h.querySelector('nav').remove();   // la bienvenida: sin pestañas, solo «Ya tengo cuenta»
 document.currentScript.after(h);
 // arriba a la derecha, su cuenta (1.2.0): la inicial si ha entrado; si no, «Entrar»
-{ const a = h.querySelector('.nv-c'), p = self.Cuenta && Cuenta.perfil(); a.textContent = p ? (p.nombre || '?').slice(0, 1).toUpperCase() : 'Entrar'; a.classList.toggle('si', !!p); a.setAttribute('aria-label', p ? 'Su cuenta: ' + p.nombre : 'Entrar en su cuenta'); }
+{ const a = h.querySelector('.nv-c'), p = self.Cuenta && Cuenta.perfil(); a.textContent = p ? (p.nombre || '?').slice(0, 1).toUpperCase() : 'Entrar'; a.classList.toggle('si', !!p); a.setAttribute('aria-label', p ? 'Su cuenta: ' + p.nombre : 'Entrar en su cuenta');
+  if (aqui === 'empezar') { a.textContent = 'Ya tengo cuenta'; a.removeAttribute('aria-label'); a.href = 'cuenta.html' + (cola ? cola + '&' : '?') + 'entrar=1'; a.hidden = !(self.Cuenta && Cuenta.configurada()); } }
 // replace: cambiar de pestaña no llena el historial, y «atrás» sale del profesor
 h.querySelectorAll('a').forEach(a => { a.onclick = e => { e.preventDefault(); if (!a.hasAttribute('aria-current')) location.replace(a.href); }; });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('../sw.js').catch(() => {});

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090a14">
+<meta name="apple-mobile-web-app-title" content="Aprende Chess">
 <title>Clases de ajedrez</title>
 <link rel="stylesheet" href="estilo.css">
 <style>
@@ -15,12 +16,14 @@
 .clase span{display:block; color:var(--muted); font-size:15px; line-height:1.35; margin-top:3px}
 .clase i{font-style:normal; font-size:26px; color:var(--pink); flex:none; width:30px; text-align:center}
 .clase.vista i{flex:none; width:30px; height:30px; line-height:30px; border-radius:50%; background:var(--green); color:var(--home); font-size:18px; font-weight:800}
+.clase .av{font-style:italic}
 .clase strong{color:var(--ink); font-weight:600; white-space:nowrap}
 </style>
 </head>
 <body>
 <script src="nube.js"></script>
 <script src="cuenta.js"></script>
+<script src="general.js"></script>
 <script src="nav.js" data-aqui="clases"></script>
 <main id="lista" aria-live="polite"><p class="nota">Cargando las clases…</p></main>
 <script src="piezas.js"></script>
@@ -29,6 +32,7 @@
 <script src="clases/tres/sonido.js"></script>
 <script src="clases/tres/reproductor.js"></script>
 <script src="visor.js"></script>
+<script src="instalar.js"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search);
@@ -41,22 +45,23 @@ const nn = n => String(n).padStart(2, '0'), min = s => Math.max(1, Math.round(s 
 const sitio = c => { const s = Cuenta.segundo(`clases/${nn(c.n)}.json`); return s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : ''; };   // por dónde lo dejó
 let indice = [];
 async function lista(vuelve) {
-  try { indice = await (await fetch('clases/indice.json', { cache: 'no-cache' })).json(); }
+  try { indice = General.clases(await (await fetch('clases/indice.json', { cache: 'no-cache' })).json()); }
   catch (e) { $('#lista').innerHTML = '<p class="nota">No he podido cargar las clases. Compruebe la conexión.</p>'; return; }
-  const vistas = lee(VISTAS, []);
+  const vistas = lee(VISTAS, []), q = +Q.get('n'), pide = !vuelve && q, esta = indice.some(c => c.n === q);
   const nuevas = indice.filter(c => !vistas.includes(c.n)).length;
-  $('#lista').innerHTML = `<p class="nota">${nuevas ? `Tiene ${nuevas === 1 ? 'una clase nueva' : nuevas + ' clases nuevas'}.` : 'Ha visto todas las clases.'} Cada día llega una: aperturas, táctica, finales y estrategia.</p>` +
-    indice.slice().reverse().map(c => `<button class="clase${vistas.includes(c.n) ? ' vista' : ''}" data-n="${c.n}"><i${vistas.includes(c.n) ? ' role="img" aria-label="Vista"' : ' aria-hidden="true"'}>${vistas.includes(c.n) ? '✓' : '▶'}</i><div><b>${esc(c.titulo)}${c.formato === 3 ? ' <em>3D</em>' : ''}</b><span>${esc(c.tema)} · ${esc(c.nombre)} · ${min(c.duracion)}${sitio(c) ? ` · <strong>sigue en ${sitio(c)}</strong>` : ''}</span></div></button>`).join('');
+  $('#lista').innerHTML = (pide && !esta ? '<p class="nota" role="status"><b>Esa clase no está disponible. Aquí tiene las demás.</b></p>' : '') + `<p class="nota">${nuevas ? `Tiene ${nuevas === 1 ? 'una clase nueva' : nuevas + ' clases nuevas'}.` : 'Ha visto todas las clases.'}${General.propia() ? ' Cada día llega una: aperturas, táctica, finales y estrategia.' : ''}</p>` +
+    indice.slice().reverse().map(c => `<button class="clase${vistas.includes(c.n) ? ' vista' : ''}" data-n="${c.n}"><i${vistas.includes(c.n) ? ' role="img" aria-label="Vista"' : ' aria-hidden="true"'}>${vistas.includes(c.n) ? '✓' : '▶'}</i><div><b>${esc(c.titulo)}${c.formato === 3 ? ' <em>3D</em>' : ''}</b><span>${General.propia() || !c.titulo.includes(c.tema) ? esc(c.tema) + ' · ' : ''}${esc(c.nombre)} · ${min(c.duracion)}${sitio(c) ? ` · <strong>sigue en ${sitio(c)}</strong>` : ''}</span>${c.aviso ? `<span class="av">${esc(c.aviso)}</span>` : ''}</div></button>`).join('');
   document.querySelectorAll('.clase').forEach(b => b.onclick = () => abrir(+b.dataset.n));
-  const q = +Q.get('n'); if (!vuelve && q && indice.some(c => c.n === q)) abrir(q);
+  if (pide && esta) abrir(q, true);
 }
 
-function abrir(n) {
+function abrir(n, directo) {   // directo: desde un enlace, sin haber visto la lista; el aviso sale en el propio vídeo
   const c = indice.find(x => x.n === n); if (!c) return;
-  Visor.abrir({ titulo: c.titulo, nombre: `clase ${nn(n)} ${c.nombre || c.titulo}`, json: `clases/${nn(n)}.json`, audio: `clases/${nn(n)}.m4a`,
+  Visor.abrir({ titulo: c.titulo, nombre: `clase ${nn(n)} ${c.nombre || c.titulo}`, aviso: directo ? c.aviso : '', json: `clases/${nn(n)}.json`, audio: `clases/${nn(n)}.m4a`,
     alCerrar: visto => { if (visto > .8) { const v = lee(VISTAS, []); if (!v.includes(n)) { v.push(n); pon(VISTAS, v); } } lista(true); } });
 }
 addEventListener('progreso', () => lista(true));   // vistas en otro aparato
+General.vigilar();
 window.__clases = { lista, abrir, estado: () => Visor.estado() };
 lista(); setTimeout(() => Reproductor3D.adelantar(), 800);   // la gráfica, lista para el primer vídeo
 </script>
