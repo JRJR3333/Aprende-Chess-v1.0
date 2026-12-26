@@ -1,4 +1,4 @@
-/* El aspecto común de todas las páginas del profesor (1.4.0, lo aprobó Juan): colores, letra, tarjetas, botones y avisos.
+/* El aspecto común de todas las páginas del profesor (1.4.0): colores, letra, tarjetas, botones y avisos.
    Cada página lo carga antes de su <style>, que solo lleva lo suyo. Un color o un botón nuevo va aquí, no en la página.
    .btn: la acción principal · .btn.sec: las demás · .btn.vid: abre un vídeo · .btn.ya: vídeo visto · .btn.mal: borra algo (con .sec)
    Mínimos: 44 px de alto en lo que se toca y contraste de 4,5 en los textos. */

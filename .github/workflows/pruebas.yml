@@ -22,7 +22,7 @@ jobs:
       - name: Reglas, clases, partidas, teoría y repertorio
         run: |
           mal=0
-          for t in clases cuenta partidas profesor reglas repertorio stockfish teoria; do
+          for t in aspecto clases cuenta partidas profesor reglas repertorio stockfish teoria; do
             echo "── $t"; node ajedrez/pruebas/$t.js || { echo "::error::Falla la prueba $t"; mal=1; }
           done
           exit $mal
@@ -37,11 +37,11 @@ jobs:
       - name: Las páginas abren, con y sin conexión
         if: '!cancelled()'
         run: node ajedrez/pruebas/paginas.js
-      - name: La entrada, el siguiente paso, los vídeos, el aspecto y la versión general
+      - name: La entrada, el siguiente paso, los vídeos y la versión general
         if: '!cancelled()'
         run: |
           mal=0
-          for t in app aspecto general siguiente; do
+          for t in app general siguiente; do
             echo "── $t"; node ajedrez/pruebas/$t.js || { echo "::error::Falla la prueba $t"; mal=1; }
           done
           exit $mal
