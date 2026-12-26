@@ -1,0 +1,52 @@
+# Las pruebas de cada propuesta, antes de unirla a master (lo que se une se publica solo).
+name: Pruebas
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruebas:   # este nombre es el que exige la protección de master: no se cambia sin cambiarla también allí
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NODE_PATH: ${{ github.workspace }}/../herramientas/node_modules
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Reglas, clases, partidas, teoría y repertorio
+        run: |
+          mal=0
+          for t in clases cuenta partidas profesor reglas repertorio stockfish teoria; do
+            echo "── $t"; node ajedrez/pruebas/$t.js || { echo "::error::Falla la prueba $t"; mal=1; }
+          done
+          exit $mal
+      - name: La versión sube si cambia la web
+        if: github.event_name == 'pull_request' && !cancelled()
+        run: node ajedrez/pruebas/version.js HEAD^1
+      - name: Preparar Chromium y el emulador de Firebase
+        if: '!cancelled()'
+        run: |
+          npm install --prefix ../herramientas --no-audit --no-fund playwright@1.63.0 firebase-tools@15.40.0
+          ../herramientas/node_modules/.bin/playwright install --with-deps chromium
+      - name: Las páginas abren, con y sin conexión
+        if: '!cancelled()'
+        run: node ajedrez/pruebas/paginas.js
+      - name: La entrada, el siguiente paso, los vídeos, el aspecto y la versión general
+        if: '!cancelled()'
+        run: |
+          mal=0
+          for t in app aspecto general siguiente; do
+            echo "── $t"; node ajedrez/pruebas/$t.js || { echo "::error::Falla la prueba $t"; mal=1; }
+          done
+          exit $mal
+      - name: Las cuentas, con un Firebase de mentira
+        if: '!cancelled()'
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64" PATH="$JAVA_HOME_21_X64/bin:$PATH"
+          ../herramientas/node_modules/.bin/firebase emulators:exec --config nube/firebase.json --only auth,firestore --project demo-ajedrez "node $GITHUB_WORKSPACE/ajedrez/pruebas/cuenta-nube.js"

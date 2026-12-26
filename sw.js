@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(x => { const c = x.clone(); if (x.ok) caches.open(esFijo(e.request.url) ? FIJO : V).then(k => k.put(e.request, c)).catch(() => {}); return x; })));
     return;
   }
-  // Red primero (para ver cambios), caché si no hay conexión
+  // Red primero (para ver cambios), caché si no hay conexión. Si el servidor da un error no se guarda, y sale la última copia buena (1.3.1)
   const fresh = new URL(e.request.url).origin === location.origin ? new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : e.request;
-  e.respondWith(fetch(fresh).then(r => { const copy = r.clone(); caches.open(V).then(c => c.put(e.request, copy)).catch(()=>{}); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+  e.respondWith(fetch(fresh).then(r => { if (!r.ok) return caches.match(e.request, { ignoreSearch: true }).then(c => c || r); const copy = r.clone(); caches.open(V).then(c => c.put(e.request, copy)).catch(()=>{}); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
