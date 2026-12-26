@@ -449,7 +449,7 @@ function otroJugador() {
   const antes = jugador; jugador = j; hist = new Map(); porLink = new Map();
   if (antes !== null) {
     const s = lee('arana.profesor.stats', null); if (s && !s.de) pon('arana.profesor.stats', Object.assign(s, { de: antes }));   // de antes de apuntarse de quién es
-    analizando++; actual = null; ['#anal', '#errores', '#todas', '#stats'].forEach(s => $(s).classList.add('oculto'));
+    analizando++; actual = null; document.querySelectorAll('#anal, #errores, #todas, #stats').forEach(x => x.classList.add('oculto'));
   }
   const st = statsDe(); if (st) pintarStats(st);
   cargarHistorial().then(() => { if (j === jugador) pintarTodo(); });

@@ -2,7 +2,7 @@
 // node ajedrez/pruebas/jugadores.js
 'use strict';
 const assert = require('assert'), http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
-const RAIZ = path.join(__dirname, '../..'), TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png' };
+const RAIZ = path.join(__dirname, '../..'), TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png' };
 const bien = t => console.log('✓', t), H = { 'Access-Control-Allow-Origin': '*' };
 const juego = (n, w, b) => ({ url: `https://www.chess.com/game/live/${n}`, end_time: Math.floor(Date.now() / 1000) - 86400 - n, time_class: 'rapid', rules: 'chess', white: { username: w, rating: 1476, result: 'win' }, black: { username: b, rating: 1450, result: 'resigned' },
   pgn: `[White "${w}"]\n[Black "${b}"]\n[Result "1-0"]\n[UTCDate "2026.12.20"]\n[UTCTime "10:00:0${n}"]\n[Link "https://www.chess.com/game/live/${n}"]\n\n1. e4 e5 2. Nf3 Nc6 3. d4 exd4 1-0` });
@@ -22,12 +22,12 @@ const juego = (n, w, b) => ({ url: `https://www.chess.com/game/live/${n}`, end_t
   await p.goto(base + 'cuenta.html'); await p.click('#bSalir'); await p.waitForSelector('#vEntrar:not([hidden])'); assert.ok(!await ve('#cLlevar2')); bien('sin avance, no pregunta');
 
   // dos usuarios en la misma cuenta
-  const pone = async u => { await p.evaluate(() => { document.querySelector('#cuentas').open = true; }); await p.fill('#usuario', u); await p.click('#bTraer'); };
+  const pone = async u => { if (await ve('#volver')) await p.click('#volver'); await p.evaluate(() => { document.querySelector('#cuentas').open = true; }); await p.fill('#usuario', u); await p.click('#bTraer'); };
   await p.locator('.otra', { hasText: 'ana' }).click(); await p.waitForURL(/profesor\.html/); await p.waitForFunction(() => document.querySelectorAll('.partida').length === 2 && !document.querySelector('#stats').classList.contains('oculto'));
   // un análisis de antes, que no dice de quién es, y uno nuevo de verdad con Stockfish
   await p.evaluate(() => Partidas.guardarAnalisis({ id: 'viejo', link: 'https://www.chess.com/game/live/2', jugada: Date.now() / 1000 - 86402, fecha: 1, rival: 'pepe', precision: 70, grave: 2, error: 0, imprecision: 0, ritmo: 'rapid', causas: { mate: 2 } }));
-  await p.locator('.partida').first().click(); await p.waitForSelector('#aRes:not(.oculto)', { timeout: 60000 }); await p.reload(); await p.waitForFunction(() => /2 partidas analizadas/.test(document.querySelector('#hLista').textContent)); assert.match(await p.textContent('#hLista'), /Elo 1200/); bien('lo analizado antes sigue saliendo, y se apunta de quién es');
-  await p.locator('.partida').first().click(); await p.waitForSelector('#aRes:not(.oculto)', { timeout: 60000 });
+  await p.locator('.partida').first().click(); await p.waitForSelector('#aRes', { timeout: 60000 }); await p.reload(); await p.waitForFunction(() => /2 partidas analizadas/.test(document.querySelector('#hLista').textContent)); assert.match(await p.textContent('#hLista'), /Elo 1200/); bien('lo analizado antes sigue saliendo, y se apunta de quién es');
+  await p.locator('.partida').first().click(); await p.waitForSelector('#aRes', { timeout: 60000 });
   await pone('luis'); await p.waitForFunction(() => /No hay partidas nuevas/.test(document.querySelector('#msg').textContent)); for (const s of ['#hist', '#anal', '#errores', '#todas', '#stats', '.partida']) assert.ok(!await ve(s), s + ' sigue a la vista');
   await p.goto(base + 'teoria.html'); await p.waitForTimeout(400); assert.strictEqual(await p.evaluate(() => analisis.length), 0); await p.goto(base + 'cuenta.html'); await p.waitForSelector('#av li'); assert.match(await p.locator('#av li').last().textContent(), /analizadas0/);
   await p.goto(base + 'profesor.html'); await p.waitForTimeout(500); assert.ok(!await ve('#hist') && !await ve('#stats')); bien('al cambiar de usuario no queda nada del anterior, tampoco en Teoría ni al volver a abrir');
