@@ -115,7 +115,7 @@ const estaVisto = clave => !!vistos()[clave];
 class Fallo extends Error { constructor(txt, cod) { super(txt); this.cod = cod; } }
 const TXT = { EMAIL_EXISTS: 'Ya hay una cuenta con ese correo. Pulse «Entrar».', INVALID_LOGIN_CREDENTIALS: 'El correo o la contraseña no son correctos.', INVALID_PASSWORD: 'El correo o la contraseña no son correctos.', EMAIL_NOT_FOUND: 'El correo o la contraseña no son correctos.',
   INVALID_EMAIL: 'Ese correo no está bien escrito.', MISSING_EMAIL: 'Escriba su correo.', MISSING_PASSWORD: 'Escriba su contraseña.', WEAK_PASSWORD: 'La contraseña necesita al menos 6 caracteres.', PASSWORD_DOES_NOT_MEET_REQUIREMENTS: 'Esa contraseña es demasiado sencilla. Pruebe con una más larga.',
-  TOO_MANY_ATTEMPTS_TRY_LATER: 'Demasiados intentos. Espere unos minutos.', USER_DISABLED: 'Esa cuenta está desactivada.', OPERATION_NOT_ALLOWED: 'Las cuentas con correo aún no están activadas.' };
+  TOO_MANY_ATTEMPTS_TRY_LATER: 'Demasiados intentos. Espere unos minutos.', USER_DISABLED: 'Esa cuenta está desactivada.', OPERATION_NOT_ALLOWED: 'Las cuentas con correo aún no están activadas.', CONFIGURATION_NOT_FOUND: 'Las cuentas con correo aún no están activadas.' };
 async function pide(url, opc) {
   let r; try { r = await fetch(url, opc); } catch (e) { throw new Fallo('No hay conexión. Inténtelo de nuevo con internet.', 'red'); }
   const j = await r.json().catch(() => ({})); if (r.ok) return j;

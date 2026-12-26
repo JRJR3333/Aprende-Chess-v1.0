@@ -7,7 +7,7 @@ El repositorio se llama `Aprende-Chess-v1.0`, el nombre que le puso Juan (2026-1
 ## Reglas
 
 - Juan se entera mejor con vídeos y explicaciones fáciles. Todo en español, tratándole de usted en la pantalla.
-- Sin claves ni contraseñas en el repositorio. De chess.com solo se usa la API pública.
+- Sin claves ni contraseñas en el repositorio. La de `nube.js` es pública por diseño (la de todas las webs con Firebase). De chess.com solo se usa la API pública.
 - No se cambian los nombres de `localStorage` (`arana.profesor.*`) ni de IndexedDB (`arana-profesor`): son los datos ya guardados. Tampoco se borran.
 - Son de la cuenta activa: al cambiar de cuenta, `cuenta.js` guarda las de la que sale y pone las de la que entra.
 - Al publicar: subir `version.json` y `const V` en `sw.js` (empieza por `profesor-v`; `sw.js` solo borra cachés que empiecen por `profesor-`). Un archivo nuevo que haga falta sin internet va en `FILES`.
