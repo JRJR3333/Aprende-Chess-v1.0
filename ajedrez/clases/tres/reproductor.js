@@ -1,5 +1,5 @@
 /* El motor de los vídeos en 3D (0.65.0; al instante desde la 0.70.0). Dos maneras, con los mismos mandos; la pantalla la pone visor.js:
-     deGuion(guion, piper)    el vídeo se hace en el propio aparato (los errores de Juan). Empieza con la primera frase de voz y el resto
+     deGuion(guion, piper)    el vídeo se hace en el propio aparato (los errores de una partida). Empieza con la primera frase de voz y el resto
                               se va haciendo mientras se ve: los tiempos de lo que falta se calculan y se afinan al llegar su voz.
      deClase(clase, audio)    un vídeo publicado (.json y .m4a de clases/ o teoria/): el dibujo sigue al <audio>, que se va descargando.
    Sin la voz del profesor, habla la del móvil, frase a frase. */

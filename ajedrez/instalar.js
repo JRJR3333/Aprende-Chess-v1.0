@@ -1,4 +1,4 @@
-/* La tarjeta «Tenerlo como una app» (1.5.0, la pidió Juan): enseña a poner el profesor en la pantalla de inicio. Sale abajo cuando la
+/* La tarjeta «Tenerlo como una app» (1.5.0): enseña a poner el profesor en la pantalla de inicio. Sale abajo cuando la
    persona ya ha analizado una partida o ha visto un vídeo, y si la cierra no vuelve. En Android el botón lo da el navegador
    (beforeinstallprompt); en iPhone se explican los pasos. No sale si ya está instalada. Se carga después de cuenta.js y visor.js. */
 (function (root) {

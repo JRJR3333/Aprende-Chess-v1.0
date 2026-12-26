@@ -1,4 +1,4 @@
-/* La tarjeta «Hoy» (1.3.0, lo pidió Juan): la racha de días y el objetivo de cada día, un vídeo y tres ejercicios.
+/* La tarjeta «Hoy» (1.3.0): la racha de días y el objetivo de cada día, un vídeo y tres ejercicios.
    Un día cuenta para la racha con que haga una sola cosa. Lo apunta cuenta.js (Cuenta.hecho); aquí solo se enseña.
    La página pone <section id="hoy"></section> y carga este archivo detrás. Con data-linea sale en una sola línea (1.7.0, en Partidas), y no sale
    si aún no ha hecho nada: siete círculos vacíos no animan a nadie. */

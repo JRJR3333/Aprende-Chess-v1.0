@@ -1,4 +1,4 @@
-/* El reproductor de vídeos del profesor (0.70.0, lo pidió Juan: «lo veo online y que se reproduzca al instante; descargar, solo los que
+/* El reproductor de vídeos del profesor (0.70.0: «lo veo online y que se reproduzca al instante; descargar, solo los que
    yo quiera»). A pantalla completa, con barra para moverse, pausa, escenas, voz y «Guardar». No descarga ningún vídeo por su cuenta.
      Visor.abrir({ titulo, json: 'clases/04.json', audio: 'clases/04.m4a' })    un vídeo publicado
      Visor.abrir({ titulo, guion: () => guion })                                uno hecho aquí (formato de clases/tres/guion.js)

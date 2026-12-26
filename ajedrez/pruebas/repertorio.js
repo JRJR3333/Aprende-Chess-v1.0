@@ -1,5 +1,5 @@
 // node ajedrez/pruebas/repertorio.js [--stockfish [profundidad]]
-// El repertorio: jugadas legales, notas bien escritas, una sola respuesta de Juan por posición y, con --stockfish, que ninguna jugada suya sea mala.
+// El repertorio: jugadas legales, notas bien escritas, una sola respuesta nuestra por posición y, con --stockfish, que ninguna jugada nuestra sea mala.
 'use strict';
 const path = require('path'), { spawn } = require('child_process');
 const M = require('../motor.js'), P = require('../profesor.js'), { APERTURAS, leerLinea } = require('../repertorio/lineas.js');
@@ -22,11 +22,11 @@ for (const a of APERTURAS) {
       if (suya) posiciones.set(k + j.uci, { a, nombre, ruta, fen, fenD: pos.fen(), uci: j.uci });
       for (const f of j.flechas) if (f[0] === f[1]) mal(`${a.id}: flecha vacía`);
     }
-    if (pos.side === a.color) { /* la línea acaba con el rival: se puede, pero la última jugada debería ser de Juan */ const ult = L[L.length - 1]; if (!ult.nota && a.color === 0) console.log(`  aviso: ${a.id} · ${nombre} acaba con jugada del rival`); }
+    if (pos.side === a.color) { /* la línea acaba con el rival: se puede, pero la última jugada debería ser nuestra */ const ult = L[L.length - 1]; if (!ult.nota && a.color === 0) console.log(`  aviso: ${a.id} · ${nombre} acaba con jugada del rival`); }
     if (usos.has(ruta)) mal(`${a.id}: línea repetida ${nombre}`); usos.add(ruta);
   }
 }
-console.log(`${APERTURAS.length} aperturas, ${nl} líneas, ${posiciones.size} jugadas de Juan.`);
+console.log(`${APERTURAS.length} aperturas, ${nl} líneas, ${posiciones.size} jugadas nuestras.`);
 // el repaso, la comparación con partidas y el guion del vídeo de cada línea
 {
   const R = require('../repertorio/entreno.js'), G = require('../clases/tres/guion.js'), aps = APERTURAS.map(R.preparar), T = {};
@@ -38,7 +38,7 @@ console.log(`${APERTURAS.length} aperturas, ${nl} líneas, ${posiciones.size} ju
   for (const [k, v] of Object.entries(datos.errores)) { if (!enUso.has(k)) { mal(`errores.js: sobra ${k}; vuelve a hacer sacar-errores.js`); break; } for (const e of v) { const q = new M.Pos(k.slice(1) + ' - 0 1'); for (const u of [e.u, ...e.pv]) { const m = M.parseUci(q, u); if (!m) { mal(`errores.js: ${u} no es legal en ${k}`); break; } q.make(m); } } }
   console.log(`Vídeos de ${min.toFixed(1)} a ${max.toFixed(1)} minutos; ${con} con errores típicos.`);
   const ck = aps.find(a => a.id === 'carokann'), l = ck.lineas[0], js = l.jugadas.filter(j => j.suya), t0 = 1e12, D = 864e5;
-  if (R.empieza(l, T) !== 1 || !R.estadoLinea(l, T, t0).nueva) mal('una línea nueva empieza en la primera jugada de Juan');
+  if (R.empieza(l, T) !== 1 || !R.estadoLinea(l, T, t0).nueva) mal('una línea nueva empieza en la primera jugada nuestra');
   for (const j of js) { R.anotar(T, l, j, true, t0); R.anotar(T, l, j, true, t0 + 1000); }
   if (R.estadoLinea(l, T, t0 + D / 2).toca || !R.estadoLinea(l, T, t0 + 2 * D).toca || R.estadoLinea(l, T, t0).pct !== 33) mal('repaso: acertar hoy toca mañana, y dos aciertos el mismo día cuentan uno');
   R.anotar(T, l, js[2], false, t0 + 5000); if (!R.estadoLinea(l, T, t0 + 6000).toca) mal('repaso: un fallo vuelve a tocar enseguida');

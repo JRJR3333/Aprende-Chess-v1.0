@@ -1,4 +1,4 @@
-/* La cuenta y el avance (1.2.0, lo pidió Juan): entrar con correo o con el usuario de chess.com, y que cada cuenta tenga su avance.
+/* La cuenta y el avance (1.2.0): entrar con correo o con el usuario de chess.com, y que cada cuenta tenga su avance.
    Va antes que nav.js en cada página: las páginas leen localStorage al abrirse, y aquí ya está puesto el de la cuenta activa.
    - Las claves de siempre (arana.profesor.clases, .teoria…) son SIEMPRE las de la cuenta activa. Al cambiar de cuenta, las de la que
      sale se guardan en «arana.profesor.guardado:<id>» y vuelven cuando entra otra vez. No se cambian esos nombres.

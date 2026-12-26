@@ -18,7 +18,7 @@ y entrar en http://localhost:8000. No hay nada que instalar ni compilar. Para ha
 
 ## De dónde sale
 
-Copia del profesor de JRJR3333/arana del 2026-12-23: `master` (0.71.0) más lo que aún estaba sin publicar allí (PR 68, 69 y 70, y el tema «La oposición» en formato largo). No incluye la araña que juega y se entrena, que sigue en Araña.
+Copia del profesor de la app Araña del 2026-12-23: `master` (0.71.0) más lo que aún estaba sin publicar allí (PR 68, 69 y 70, y el tema «La oposición» en formato largo). No incluye la araña que juega y se entrena, que sigue en Araña.
 
 ## Licencias
 

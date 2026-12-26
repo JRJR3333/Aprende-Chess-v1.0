@@ -1,4 +1,4 @@
-// Clase 3 (táctica): jaques, capturas y amenazas. Rehecha en la 0.72.0 como modelo del formato largo que pidió Juan (2026-12-23):
+// Clase 3 (táctica): jaques, capturas y amenazas. Es el modelo del formato largo:
 // vertical y animada, pero explicada con calma, sin «¿qué harías?» ni pausas. Cómo se escribe un guion: ../tres/guion.js.
 // Todas las líneas comprobadas con el Stockfish del repo (profundidad 17-18, evaluación desde las blancas):
 // Damiano 3.Cxe5 +1,9; 3...fxe5 4.Dh5+ g6 +4,1; 4...Re7 +4,6 · Italiana 3...Cd4: 4.Cxd4 +1,1, 4.O-O +0,9, 4.Cxe5? −0,8, 5.Cxf7?? −6,6 y mate
@@ -80,5 +80,5 @@ module.exports = { formato: 3, n: 3, tema: 'Táctica', titulo: 'Clase 3 · Táct
   { truco: 'CÓMO USARLO', titulo: 'En tu próxima partida', pre: P, golpes: [
     { voz: 'Cómo hacerlo sin gastar todo el reloj. *Cuando el rival mueva, mira primero qué amenaza. *Luego, tus jaques. *Después, las capturas. *Y si no hay nada, busca una amenaza.', lista: [['Su amenaza', '¿Qué quiere hacer ahora?'], ['Tus jaques', 'Todos, hasta el raro'], ['Las capturas', '¿Y qué ataca él después?'], ['Tu amenaza', 'Mejor si son dos']], cam: 'general' },
     { voz: 'En rápidas tienes tiempo para las cuatro. En bala, quédate con dos: *qué amenaza él, y *qué jaques tienes.', lista: [['En rápidas', 'Las cuatro, cada jugada'], ['En bala', 'Su amenaza y tus jaques']], cam: 'general' },
-    { voz: 'Resumen. *Los jaques obligan. *No todo lo que se puede comer es gratis. Y *dos amenazas valen más que una. ¡Hasta mañana!', lista: [['Los jaques obligan', 'Empieza por ahí'], ['Comer no siempre es gratis', 'Compara las capturas'], ['Dos amenazas', 'Solo puede parar una']], cam: 'general' }] }
+    { voz: 'Resumen. *Los jaques obligan. *No todo lo que se puede comer es gratis. Y *dos amenazas valen más que una. ¡Hasta la próxima!', lista: [['Los jaques obligan', 'Empieza por ahí'], ['Comer no siempre es gratis', 'Compara las capturas'], ['Dos amenazas', 'Solo puede parar una']], cam: 'general' }] }
 ] };
