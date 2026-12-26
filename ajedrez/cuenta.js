@@ -22,7 +22,7 @@ const UNIR = {
   segundos: (a, b) => { const r = Object.assign({}, a); for (const k in b) if (!r[k] || b[k][1] > r[k][1] || (b[k][1] === r[k][1] && b[k][0] > r[k][0])) r[k] = b[k]; return r; },
   clases: union,
   vistos: (a, b) => { const r = Object.assign({}, b, a); for (const k in b) if (a[k]) r[k] = Math.min(a[k], b[k]); return r; },
-  teoria: (a, b) => { const r = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[k] || {}, y = b[k] || {}; r[k] = { visto: x.visto || y.visto ? 1 : 0, ok: union(x.ok, y.ok) }; } return r; },
+  teoria: (a, b, nuevo) => { const r = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[k] || {}, y = b[k] || {}; r[k] = Object.assign({}, x, y, nuevo && nuevo[k], { visto: x.visto || y.visto ? 1 : 0, ok: union(x.ok, y.ok) }); } return r; },
   repertorio: (a, b, nuevo) => {   // nuevo: el de los dos que se cambió más tarde
     const r = Object.assign({}, a, b, nuevo), ta = a.tarjetas || {}, tb = b.tarjetas || {}; r.tarjetas = Object.assign({}, ta);
     for (const k in tb) if (!ta[k] || practicada(tb[k]) > practicada(ta[k])) r.tarjetas[k] = tb[k];
@@ -40,6 +40,18 @@ function fundir(a, b) {
   }
   return { v, t };
 }
+/* Lo que se sube: lo unido, más lo que haya en la nube y esta versión no conozca (lo guardó otra más nueva). Eso se devuelve tal cual:
+   ni se borra ni se deja en este aparato. Así se puede volver a una versión anterior sin perder avance */
+const conAjeno = (nube, junto, tramos) => Object.assign({}, nube, { v: Object.assign(ajeno(nube.v), junto.v), t: Object.assign(ajeno(nube.t), junto.t), tramos });
+const ajeno = o => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !NUBE_CLAVES.includes(k)));
+/* Un texto de la nube → sus datos, o null si no se puede leer. null no es «vacío»: encima de eso no se escribe */
+const esObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+function leerDatos(txt) { let d; try { d = JSON.parse(txt); } catch (e) { return null; } return esObj(d) ? d : null; }
+/* El nombre del rival no se sube: no ha dado permiso y nada lo lee */
+const sinRival = e => { if (!e || !('rival' in e)) return e; const x = Object.assign({}, e); delete x.rival; return x; };
+/* El mismo análisis en dos sitios: vale el más nuevo y, si son iguales, el que dice de qué jugador es */
+const mejorQue = (x, y) => !y || (x.fecha || 0) > (y.fecha || 0) || ((x.fecha || 0) === (y.fecha || 0) && !!x.de && !y.de);
+const sano = d => !!d && ['v', 't', 'tramos'].every(k => d[k] === undefined || esObj(d[k]));
 /* Texto igual para datos iguales, sin que importe el orden de las claves */
 const firme = o => JSON.stringify(o, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort((p, q) => p[0] < q[0] ? -1 : 1)) : x);
 /* La racha: días seguidos con algo hecho, hasta hoy (o hasta ayer, si hoy aún no ha hecho nada). Los días son los del reloj del aparato */
@@ -50,8 +62,10 @@ function rachaDe(dias, ahora) {
   const x = dias[diaDe(h)], l = Array.isArray(x) ? x : [], cuenta = c => l.filter(i => i[0] === c).length;
   return { dias: n, hoy: { v: cuenta('v'), e: cuenta('e') }, semana: [6, 5, 4, 3, 2, 1, 0].map(i => ({ sem: menos(h, i).getDay(), si: si(i) })) };
 }
-/* Los análisis se suben por tramos de diez días de cuando se jugó la partida (un documento no puede pasar de 1 MB) */
-function tramoDe(e) { const d = new Date((e.jugada || (e.fecha || 0) / 1000) * 1000); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${Math.min(2, Math.floor((d.getUTCDate() - 1) / 10))}`; }
+/* Los análisis se suben por tramos de diez días de cuando se jugó la partida (un documento no puede pasar de 1 MB).
+   Los nombres y el tamaño son los que admiten las reglas (nube/firestore.rules): lo anterior a 2007 (chess.com no existía) va al primer tramo, y lo posterior al año que viene, al último */
+const MAX_TRAMO = 9e5, DESDE = Date.UTC(2007, 0, 1);
+function tramoDe(e) { const d = new Date(Math.min(Date.UTC(new Date().getUTCFullYear() + 1, 11, 31), Math.max(DESDE, (e.jugada || (e.fecha || 0) / 1000) * 1000 || 0))); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${Math.min(2, Math.floor((d.getUTCDate() - 1) / 10))}`; }
 
 /* ───── Una copia descargada, para volver a cargarla ─────
    El archivo puede venir de cualquiera: solo se coge el avance (no los ajustes), con la forma que debe tener, y ningún texto con código. */
@@ -74,12 +88,12 @@ function limpiarCopia(d, ahora) {
   }
   const analisis = lista(obj(d).analisis, e => txt(obj(e).id) && e.id && num(e.fecha)).map(e => {
     const x = { id: e.id }; for (const k of ['fecha', 'jugada', 'elo', 'precision', 'conPrisa', 'grave', 'error', 'imprecision', 'vacia']) if (num(e[k])) x[k] = e[k]; else if (e[k] === true) x[k] = true;
-    for (const k of ['ritmo', 'fin']) if (txt(e[k])) x[k] = e[k]; if (/^https:\/\/(www\.chess\.com|lichess\.org)\//.test(e.link) && txt(e.link)) x.link = e.link; x.causas = mapa(e.causas, n => num(n) ? n : undefined); return x;
+    for (const k of ['ritmo', 'fin']) if (txt(e[k])) x[k] = e[k]; if (typeof e.de === 'string' && /^(li:)?[\w-]{2,40}$/.test(e.de)) x.de = e.de; if (/^https:\/\/(www\.chess\.com|lichess\.org)\//.test(e.link) && txt(e.link)) x.link = e.link; x.causas = mapa(e.causas, n => num(n) ? n : undefined); return x;
   });
   return { usuario: typeof us === 'string' && /^[\w-]{2,40}$/.test(us) ? us : '', avance: r, analisis };
 }
 
-if (typeof module !== 'undefined' && module.exports) { module.exports = { fundir, tramoDe, firme, rachaDe, limpiarCopia }; return; }
+if (typeof module !== 'undefined' && module.exports) { module.exports = { fundir, conAjeno, leerDatos, sano, sinRival, mejorQue, tramoDe, firme, rachaDe, limpiarCopia }; return; }
 
 /* ───── Este aparato ───── */
 const LS = root.localStorage;
@@ -161,15 +175,15 @@ async function ficha(uid) {   // el permiso, renovado si ha caducado
 }
 const RUTA = () => `projects/${root.NUBE.proyecto}/databases/(default)/documents`, docu = (uid, tramo) => `${RUTA()}/usuarios/${uid}${tramo ? '/analisis/' + tramo : ''}`;
 const fs = async (uid, cola, o) => { const h = { Authorization: 'Bearer ' + await ficha(uid) }, u = `https://firestore.googleapis.com/v1/${RUTA()}${cola}`; return pide(u, o ? json(o, h) : { headers: h, cache: 'no-store' }); };
-async function traerDocs(uid, nombres) {   // → Map nombre → { datos, vez }
+async function traerDocs(uid, nombres) {   // → Map nombre → { datos (null: no se puede leer), vez }
   const m = new Map();
-  for (let i = 0; i < nombres.length; i += 100) for (const x of await fs(uid, ':batchGet', { documents: nombres.slice(i, i + 100) })) if (x.found) { let d = {}; try { d = JSON.parse(x.found.fields.datos.stringValue); } catch (e) {} m.set(x.found.name, { datos: d, vez: x.found.updateTime }); }
+  for (let i = 0; i < nombres.length; i += 100) for (const x of await fs(uid, ':batchGet', { documents: nombres.slice(i, i + 100) })) if (x.found) m.set(x.found.name, { datos: leerDatos(((x.found.fields || {}).datos || {}).stringValue), vez: x.found.updateTime });
   return m;
 }
 const poneDoc = (name, datos, vez) => Object.assign({ update: { name, fields: { datos: { stringValue: JSON.stringify(datos) } } } }, vez === undefined ? {} : { currentDocument: vez ? { updateTime: vez } : { exists: false } });
 
 /* ───── Sincronizar: traer, unir y subir lo que falte ───── */
-let reloj = 0, enMarcha = null, otra = false, estado = '';   // estado: '' | 'subiendo' | 'bien' | 'red' | 'sesion' | 'fallo'
+let reloj = 0, enMarcha = null, otra = false, estado = '';   // estado: '' | 'subiendo' | 'bien' | 'parte' | 'red' | 'sesion' | 'roto' | 'fallo'
 const ponEstado = e => { if (estado !== e) { estado = e; avisar('cuenta-estado'); } };
 function pronto(ms) { if (!enNube() || !configurada()) return; clearTimeout(reloj); reloj = setTimeout(() => sincronizar().catch(() => {}), ms); }
 function sincronizar() {
@@ -177,46 +191,53 @@ function sincronizar() {
   if (enMarcha) { otra = true; return enMarcha; }
   clearTimeout(reloj); ponEstado('subiendo');
   enMarcha = (async () => {
-    try { do { otra = false; await unaVuelta(reg.activa); } while (otra); ponEstado('bien'); return true; }
-    catch (e) { ponEstado(e.cod === 'red' || e.cod === 'sesion' ? e.cod : 'fallo'); throw e; }
+    try { let entero; do { otra = false; entero = await unaVuelta(reg.activa); } while (otra); ponEstado(entero === false ? 'parte' : 'bien'); return true; }
+    catch (e) { ponEstado(['red', 'sesion', 'roto'].includes(e.cod) ? e.cod : 'fallo'); throw e; }
     finally { enMarcha = null; }
   })();
   return enMarcha;
 }
-async function unaVuelta(uid) {
+async function unaVuelta(uid) {   // → false si algún tramo de análisis se ha quedado sin subir
   const sigue = () => reg.activa === uid && (lee(REG, reg).activa === uid);   // otra pestaña puede haber cambiado de cuenta
   const P = root.Partidas;   // los análisis, solo en las páginas que cargan partidas.js
   for (let intento = 0; intento < 5; intento++) {
     const d = (await traerDocs(uid, [docu(uid)])).get(docu(uid)); if (!sigue()) return;
+    if (d && !sano(d.datos)) throw new Fallo('No puedo leer el avance de la nube. No lo toco: lo de este aparato sigue aquí.', 'roto');
+    if (!d) {   // antes de crear la ficha: si la cuenta se borró desde otro aparato, este permiso aún vale una hora y la volvería a crear
+      try { await auth('lookup', { idToken: await ficha(uid) }); } catch (e) { if (/USER_NOT_FOUND|USER_DISABLED|INVALID_ID_TOKEN|TOKEN_EXPIRED/.test(e.cod)) { quitaSesion(uid); throw new Fallo('Vuelva a entrar en su cuenta.', 'sesion'); } throw e; }
+      if (!sigue()) return;
+    }
     const nube = Object.assign({ v: {}, t: {}, tramos: {} }, d && d.datos), mio = local(uid), junto = fundir(mio, nube);
     if (firme(junto) !== firme(mio)) { escribir(junto); if (firme(junto.v) !== firme(mio.v)) avisar('progreso'); }
-    const tramos = Object.assign({}, nube.tramos), escribe = []; let subidos = [];
+    const tramos = Object.assign({}, nube.tramos), escribe = [], fuera = new Set(); let subidos = [];
     if (P) {
-      const s = sincDe(uid), todos = P.porTramo && await P.porTramo(tramoDe), bajar = Object.keys(tramos).filter(k => tramos[k] !== s.tramos[k]);
+      const s = sincDe(uid), todos = P.porTramo && await P.porTramo(tramoDe), bajar = Object.keys(tramos).filter(k => !s.sinRival || tramos[k] !== s.tramos[k]);   // sinRival: este aparato ya quitó los nombres subidos antes
       const suben = new Set([...s.sucios, ...(s.todo ? Object.keys(todos) : [])].filter(k => todos[k])), pedir = [...new Set([...bajar, ...[...suben].filter(k => tramos[k])])];
       const ds = pedir.length ? await traerDocs(uid, pedir.map(k => docu(uid, k))) : new Map(); if (!sigue()) return;
       const nuevos = [], une = {};
       for (const k of new Set([...pedir, ...suben])) {
-        const r = Object.assign({}, (ds.get(docu(uid, k)) || { datos: {} }).datos);
-        const m = todos[k] || {}; for (const id in r) if (!m[id] || (r[id].fecha || 0) > (m[id].fecha || 0)) nuevos.push(r[id]);
-        for (const id in m) if (!r[id] || (m[id].fecha || 0) > (r[id].fecha || 0)) { r[id] = m[id]; suben.add(k); }
-        une[k] = r;
+        const doc = ds.get(docu(uid, k)); if (doc && !doc.datos) { fuera.add(k); continue; }   // ilegible: no se escribe encima
+        const r = Object.assign({}, doc && doc.datos); for (const id in r) if (r[id] && 'rival' in r[id]) { r[id] = sinRival(r[id]); suben.add(k); }
+        const m = todos[k] || {}; for (const id in r) if (mejorQue(r[id], m[id])) nuevos.push(r[id]);
+        for (const id in m) if (mejorQue(m[id], r[id])) { r[id] = sinRival(m[id]); suben.add(k); }
+        une[k] = r; if (suben.has(k) && JSON.stringify(r).length > MAX_TRAMO) fuera.add(k);   // las reglas no lo admiten
       }
       if (nuevos.length) { await P.recibirAnalisis(nuevos, uid); if (!sigue()) return; avisar('progreso'); }
-      { const s2 = sincDe(uid); for (const k of bajar) if (!suben.has(k)) s2.tramos[k] = tramos[k]; pon(SINC + uid, s2); }
+      { const s2 = sincDe(uid); for (const k of bajar) if (!suben.has(k) && !fuera.has(k)) s2.tramos[k] = tramos[k]; s2.sucios = [...new Set([...s2.sucios, ...[...fuera].filter(k => suben.has(k))])]; pon(SINC + uid, s2); }
+      for (const k of fuera) { console.warn('Análisis sin subir:', k); suben.delete(k); }   // lo demás sí se guarda; estos quedan pendientes
       subidos = [...suben].slice(0, 20); if (suben.size > 20) otra = true;   // el resto, en la siguiente vuelta
       for (const k of subidos) { tramos[k] = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); escribe.push(poneDoc(docu(uid, k), une[k])); }
-      if (s.todo && suben.size > 20) { const s2 = sincDe(uid); s2.sucios = [...suben]; s2.todo = 0; pon(SINC + uid, s2); }
+      if (s.todo && suben.size > 20) { const s2 = sincDe(uid); s2.sucios = [...new Set([...s2.sucios, ...suben])]; s2.todo = 0; pon(SINC + uid, s2); }
     }
-    const sale = Object.assign({}, junto, { tramos });
+    const sale = conAjeno(nube, junto, tramos);
     if (escribe.length || !d || firme(sale) !== firme(nube)) {
       // va todo junto, y solo si nadie ha escrito entre medias; si no, se vuelve a empezar
       try { await fs(uid, ':commit', { writes: [poneDoc(docu(uid), sale, d ? d.vez : null), ...escribe] }); }
       catch (e) { if (/FAILED_PRECONDITION|ABORTED|ALREADY_EXISTS|^409$/.test(e.cod)) { await new Promise(ok => setTimeout(ok, 200 + Math.random() * 600)); continue; } throw e; }
       if (!sigue()) return;
     }
-    if (P) { const s = sincDe(uid); for (const k of subidos) s.tramos[k] = tramos[k]; s.sucios = s.sucios.filter(k => !subidos.includes(k)); if (!otra) s.todo = 0; pon(SINC + uid, s); }
-    return;
+    if (P) { const s = sincDe(uid); for (const k of subidos) s.tramos[k] = tramos[k]; s.sucios = s.sucios.filter(k => !subidos.includes(k)); if (!otra) { s.todo = 0; if (!fuera.size) s.sinRival = 1; } pon(SINC + uid, s); }
+    return !fuera.size;
   }
   throw new Fallo('No he podido guardar en la nube. Lo intentaré otra vez.', 'ocupado');
 }
@@ -241,7 +262,7 @@ async function mirarChess(u) {
   const j = await r.json().catch(() => ({})); return String(j.url || '').split('/').pop() || u;
 }
 const usuario = () => lee(PRE + 'usuario', {}).chesscom || '';
-function ponUsuario(u) { const us = lee(PRE + 'usuario', {}); us.chesscom = u; pon(PRE + 'usuario', us); pon(PRE + 'fuente', 'chesscom'); quita(PRE + 'stats'); cambio('usuario'); cambio('fuente'); if (perfil() && perfil().tipo === 'local') { perfil().nombre = u; guardaReg(); } }
+function ponUsuario(u) { const us = lee(PRE + 'usuario', {}); us.chesscom = u; pon(PRE + 'usuario', us); pon(PRE + 'fuente', 'chesscom'); if (lee(PRE + 'stats', null)) { pon(PRE + 'stats', { de: u.toLowerCase(), ritmos: {} }); cambio('stats'); } cambio('usuario'); cambio('fuente'); if (perfil() && perfil().tipo === 'local') { perfil().nombre = u; guardaReg(); } }
 const deNube = correo => ({ tipo: 'nube', correo, nombre: correo.split('@')[0] });
 const CLAVE_MIN = 8;   // solo para cuentas nuevas: las de antes pueden tener 6
 async function registrar({ correo, clave, chess, llevar }) {
@@ -284,7 +305,7 @@ async function datos() {
 async function cargar(texto) {
   let c = null; try { c = limpiarCopia(JSON.parse(texto)); } catch (e) {} if (!c) throw new Fallo('Ese archivo no es una copia de Aprende Chess.', 'copia');
   const u = usuario(); if (u && c.usuario && u.toLowerCase() !== c.usuario.toLowerCase()) throw new Fallo(`Esa copia es de «${c.usuario}» y aquí está puesto «${u}». Entre primero con «${c.usuario}».`, 'copia');
-  const P = root.Partidas, ya = new Map(P ? (await P.analisis()).map(e => [e.id, e.fecha || 0]) : []), nuevos = c.analisis.filter(e => !ya.has(e.id) || e.fecha > ya.get(e.id));
+  const P = root.Partidas, ya = new Map(P ? (await P.analisis()).map(e => [e.id, e]) : []), nuevos = c.analisis.filter(e => mejorQue(e, ya.get(e.id)));
   escribir(fundir(local(), { v: c.avance, t: {} })); if (!u && c.usuario) ponUsuario(c.usuario); if (P && nuevos.length) { await P.recibirAnalisis(nuevos, reg.activa); cambioAnalisis(nuevos); }
   seguirSin(); avisar('progreso'); pronto(500); return { analisis: nuevos.length };
 }
@@ -297,11 +318,11 @@ async function borrarCuenta(clave) {   // la nube y este aparato
     await fs(id, ':commit', { writes: l.map(d => ({ delete: d.name })) });
   }
   await fs(id, ':commit', { writes: [{ delete: docu(id) }] }); await auth('delete', { idToken: r.idToken });
-  const u = usuario();
+  const suyos = [usuario(), ...(root.Partidas ? (await root.Partidas.analisis().catch(() => [])).map(e => e.de) : [])].filter(x => x && !x.startsWith('li:'));   // pudo cambiar de usuario: las de todos
   quitaSesion(id); poner('invitado'); quita(FOTO + id); quita(SINC + id); delete reg.perfiles[id]; guardaReg(); estado = '';
   if (root.Partidas) {   // también sus partidas, menos las que use otra cuenta de este aparato
     const deOtra = f => { try { return JSON.parse(f.usuario).chesscom; } catch (e) { return ''; } }, otros = [usuario(), ...Object.keys(reg.perfiles).map(k => deOtra(lee(FOTO + k, {})))].filter(Boolean);
-    await root.Partidas.borrarAnalisis(id); await root.Partidas.borrarPartidas(u, otros, !Object.keys(reg.perfiles).length && !hay());
+    await root.Partidas.borrarAnalisis(id); await root.Partidas.borrarPartidas(suyos, otros, !Object.keys(reg.perfiles).length && !hay());
   }
 }
 /* Las cuentas que hay en este aparato, sin la que está puesta */
