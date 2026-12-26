@@ -95,7 +95,7 @@ function posDe(p) { const pos = new M.Pos(T.esFen(p) ? p : undefined); let u = '
 
 /* ───── La lista de temas ───── */
 let grupo = T.GRUPOS.some(g => g.id === Q.get('g')) ? Q.get('g') : '';   // sin él salen todos los temas (enlaces de antes)
-$('#volver').innerHTML = Nav.ICONO.atras; if (grupo) { Nav.titulo(T.GRUPOS.find(g => g.id === grupo).nombre); if (grupo === 'aperturas') Nav.atras('repertorio.html'); }
+$('#volver').innerHTML = Nav.ICONO.atras; if (grupo) { Nav.titulo(T.GRUPOS.find(g => g.id === grupo).nombre); if (grupo === 'aperturas') { Nav.titulo('Lecciones de apertura'); Nav.atras('repertorio.html'); } }
 function mini(c, t) {   // la posición más característica: la del primer golpe, o la del primer ejercicio
   const e = t.escenas && t.escenas[0], pos = e ? new M.Pos(e.desde) : posDe(t.practicas[0].pos).pos;
   if (e) for (const s of (e.pre || []).concat(...e.golpes.map(g => g.an))) pos.make(legalDe(pos, s));

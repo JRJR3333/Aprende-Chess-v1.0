@@ -128,7 +128,7 @@ Nav.acciones(`<button class="ib" id="bMasR" aria-label="Más opciones">${Nav.ICO
 $('#bOtras').onclick = () => verOtras(); $('#bNueva').onclick = () => Hoja.abrir('#hAnade'); $('#bAnade').onclick = () => anadir(); $('#tVolver').innerHTML = Nav.ICONO.atras;
 function verOtras() {
   mostrar('vOtras'); const g = (t, x, f) => { const l = APS.filter(f); return l.length ? `<h2 style="margin-top:20px">${t}</h2><p class="nota">${x}</p><div>${l.map(fila).join('')}</div>` : ''; };
-  $('#vOtras').innerHTML = cab('Todas las aperturas') + g(`Repertorio ${GRUPO}`, 'Lo que se juega siempre.', a => a.grupo === 'fijo') + g('Para ir cambiando', 'Una con blancas y otra con negras a la vez. Ábrala y elija «Usarla ahora».', a => a.grupo === 'cambiante'); alAbrir('vOtras');
+  $('#vOtras').innerHTML = cab('Todas las aperturas') + g(`Repertorio ${GRUPO}`, 'Lo que se juega siempre.', a => a.grupo === 'fijo') + g('Para ir cambiando', 'Una con blancas y otra con negras a la vez. Ábrala y, en «···», elija «Usarla ahora».', a => a.grupo === 'cambiante'); alAbrir('vOtras');
 }
 function anadir() {
   const msg = t => { $('#fMsg').textContent = t; }, nombre = $('#fNom').value.trim(), color = +$('#fCol').value;

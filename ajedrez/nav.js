@@ -5,7 +5,7 @@
 (function (root) {
 'use strict';
 const SECCIONES = [
-  ['inicio', 'Inicio', 'profesor.html', 'M4 11l8-7 8 7v9h-5v-6H9v6H4z'],
+  ['inicio', 'Hoy', 'profesor.html', 'M4 11l8-7 8 7v9h-5v-6H9v6H4z'],
   ['partidas', 'Partidas', 'profesor.html#partidas', 'M4 4h16v16H4zM12 4v16M4 12h16'],
   ['aprender', 'Aprender', 'aprender.html', 'M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14'],
   ['ajustes', 'Ajustes', 'cuenta.html', 'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0']
@@ -36,9 +36,11 @@ h.after(b);
 const marcar = id => { b.querySelectorAll('a').forEach(a => { if (a.dataset.tab === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); const l = h.querySelector('.nv-l'); if (l) l.hidden = id !== 'inicio'; };
 marcar(aqui);
 // replace: cambiar de pestaña no llena el historial, y «atrás» sale de la app. Tocar la pestaña en la que ya está, desde una lista de dentro, vuelve a su principio
+// si se llegó desde la página a la que lleva «‹», se vuelve a ella: así el «atrás» del móvil no se queda un paso sin hacer nada
+const vino = url => { try { const r = new URL(document.referrer); return history.length > 1 && r.origin === location.origin && r.pathname === new URL(url).pathname && r.pathname !== location.pathname; } catch (e) { return false; } };
 const ir = a => { if (new URL(a.href).href !== location.href) location.replace(a.href); else scrollTo(0, 0); };
 b.onclick = e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); ir(a); } };
-{ const a = h.querySelector('a.ib'); if (a) a.onclick = e => { e.preventDefault(); location.replace(a.href); }; }
+{ const a = h.querySelector('a.ib'); if (a) a.onclick = e => { e.preventDefault(); if (vino(a.href)) history.back(); else location.replace(a.href); }; }
 root.Nav = { ICONO, con, marcar, titulo: t => { h.querySelector('h1').textContent = t; }, acciones: t => { const m = h.querySelector('.nv-m'); m.innerHTML = t; return m; }, atras: url => { const a = h.querySelector('a.ib'); if (a) a.href = con(url); }, cabecera: si => { h.hidden = !si; }, barra: si => { b.hidden = !si; } };
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('../sw.js').catch(() => {});
 })(self);

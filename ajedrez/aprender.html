@@ -41,12 +41,12 @@ function grupos() {
 /* Lo recomendado: el tema que trabaja lo que más falla; si no se sabe, la última clase sin ver */
 function reco() {
   const r = $('#reco'), pon = (a, b, c, url) => { const s = r.querySelectorAll('small'); s[0].textContent = a; r.querySelector('b').textContent = b; s[1].textContent = c; r.href = Nav.con(url); r.hidden = false; };
-  for (const { causa } of Siguiente.causas(analisis)) { const t = Siguiente.temaDe(causa, TEMAS, lee('teoria', {})); if (t && !t.repaso) return pon('Le recomiendo', t.tema.titulo, 'Trabaja lo que más se le repite', `teoria.html?t=${t.tema.id}`); }
+  for (const { causa, partidas } of Siguiente.causas(analisis)) { const t = Siguiente.temaDe(causa, TEMAS, lee('teoria', {})); if (t && !t.repaso) return pon('Le recomiendo', t.tema.titulo, partidas > 1 ? 'Trabaja lo que más se le repite' : (analisis[0].causas || {})[causa] ? 'Por el fallo de su última partida' : 'Por un fallo de sus partidas', `teoria.html?t=${t.tema.id}`); }
   const c = (clases || []).filter(c => !lee('clases', []).includes(c.n)).pop(); if (c) return pon('Clase nueva', c.nombre.split(':')[0], Math.max(1, Math.round(c.duracion / 60)) + ' min', `clases.html?n=${c.n}`);
   const t = TEMAS.find(t => !hecho(t)); if (t) pon('Para seguir', t.titulo, t.nombre, `teoria.html?t=${t.id}`);
 }
 const pintar = () => { grupos(); reco(); };
-grupos(); addEventListener('progreso', pintar); General.vigilar();
+grupos(); addEventListener('progreso', pintar); General.vigilar(); addEventListener('pageshow', e => { if (e.persisted) pintar(); });   // al volver con «atrás», lo hecho mientras tanto
 Promise.all([fetch('clases/indice.json', { cache: 'no-cache' }).then(r => r.json()).then(ix => { clases = General.clases(ix); }).catch(() => {}),
   Partidas.historialDe(Partidas.jugadorPuesto()).then(a => { analisis = (a || []).filter(e => e && !e.vacia).sort((x, y) => (y.jugada || 0) - (x.jugada || 0)).slice(0, 60); }).catch(() => {})]).then(pintar);
 </script>

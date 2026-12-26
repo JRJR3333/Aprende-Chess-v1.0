@@ -34,10 +34,10 @@ textarea{width:100%; min-height:130px; font:16px/1.4 var(--mono)}
 #ahora .btn{width:100%; min-height:54px; margin-top:14px; background:#fff; color:var(--hondo); font-size:17px} #ahora .btn.vid{background:var(--oro); color:var(--sobre-oro)} #ahora .liso{color:#fff; margin-top:4px} #ahora :focus-visible{outline-color:#fff}
 .ah-n{margin:0 0 2px; font-weight:600; font-size:15px; color:var(--cyan)}
 /* Un error: el tablero a todo el ancho y debajo por qué está mal */
-.error canvas{display:block; width:100%; max-width:min(420px,52dvh); aspect-ratio:1; margin:0 auto 14px; border-radius:12px}
+.error canvas{display:block; width:100%; max-width:min(420px,52dvh); aspect-ratio:1; margin:0 auto; border-radius:12px}
 .error .tit{font:700 19px/1.3 var(--tit); margin-bottom:4px} .error .ops{margin:6px 0; padding-left:18px; line-height:1.45}
 .error .mal{background:var(--rojo-suave); border-radius:18px; padding:14px 16px} .error .mal p{margin:0} .error .bien{background:var(--suave); border-radius:18px; padding:14px 16px; margin-top:10px} .error .bien p:last-child{margin:0} .error .bien .ops:last-child{margin-bottom:0}
-.error .btn{width:100%; margin-top:10px} .hoja .error{border-top:1px solid var(--line); padding:16px 0}
+.error .btn{width:100%; margin-top:10px} .error .vid{margin:12px 0} .hoja .error{border-top:1px solid var(--line); padding:16px 0}
 #eNav{display:flex; align-items:center; gap:8px; margin:0 0 12px} #eNav h2{flex:1; text-align:center; margin:0; font-size:17px} #eNav .ib:disabled{opacity:.35}
 .leccion{font-size:17px; margin:0} .leccion b{display:block; margin-bottom:2px}
 .cuesta{list-style:none; margin:0; padding:0} .cuesta li{display:flex; align-items:center; gap:12px; border-top:1px solid var(--line); padding:10px 0} .cuesta li:first-child{border:0}
@@ -437,10 +437,10 @@ function pintarAnalisis() {
   $('#masTit').textContent = resto.every(j => j.tipo === 'imprecision') ? (n === 1 ? 'Ver una imprecisión' : `Ver las ${n} imprecisiones`) : n === 1 ? 'Ver el otro fallo' : `Ver los otros ${n} fallos`;
   const ficha = j => {
     const T = P.TIPO[j.tipo];
-    const ops = opcionesTxt(j); return `<article class="error"><canvas width="840" height="840" data-i="${j.i}" role="img" aria-label="El tablero: en rojo, ${esc(P.sanES(j.san))}; en verde, la jugada buena"></canvas>
+    const ops = opcionesTxt(j); return `<article class="error"><canvas width="840" height="840" data-i="${j.i}" role="img" aria-label="El tablero: en rojo, ${esc(P.sanES(j.san))}; en verde, la jugada buena"></canvas><button class="btn vid" data-ir data-v="${j.i}">▶ Ver este error en vídeo</button>
       <div class="mal"><div class="tit"><span class="marca" style="background:${T.color}">${T.marca}</span>${j.num}${j.lado ? '…' : '.'} ${esc(P.sanES(j.san))} · ${T.txt}</div><p>${esc(j.texto)}</p></div>
       ${ops || j.consejo ? `<div class="bien">${ops ? '<div class="tit">Mejor así</div>' + ops : ''}${j.consejo ? `<p>${esc(j.consejo)}</p>` : ''}</div>` : ''}
-      <button class="btn vid" data-ir data-v="${j.i}">▶ Ver este error en vídeo</button>${aPracticar(j.causa, 'btn sec', 'Practicar este fallo', 'Repasar este fallo')}</article>`;
+      ${aPracticar(j.causa, 'btn sec', 'Practicar este fallo', 'Repasar este fallo')}</article>`;
   };
   $('#eLista').innerHTML = claves.map(ficha).join(''); $('#eMas').innerHTML = resto.map(ficha).join('');
   const arts = [...$('#eLista').children]; let cual = 0; const verErr = k => { cual = k; arts.forEach((a, i) => { a.hidden = i !== k; }); $('#eTit').textContent = primero ? 'El error que más le costó' : arts.length > 1 ? `Error ${k + 1} de ${arts.length}` : 'Lo que decidió la partida'; $('#eAnt').hidden = $('#eSig').hidden = arts.length < 2; $('#eAnt').disabled = !k; $('#eSig').disabled = k >= arts.length - 1; }; if (arts.length) verErr(0);
@@ -526,11 +526,13 @@ function pintarHistorial() {
   const media = Math.round(h.reduce((a, e) => a + e.precision, 0) / h.length);
   const st = statsDe(), elo = (st && st.ritmos && st.ritmos.rapid && st.ritmos.rapid.elo) || (h.find(e => e.elo) || {}).elo, niv = elo ? P.nivel(elo) : null;
   const c1 = peores.find(c => aPracticar(c.causa, '', '', '')), t1 = c1 && Siguiente.temaDe(c1.causa, Teoria.TEMAS, hechosTeoria());
-  if (c1) $('#cuesta1').innerHTML = `<a class="row" href="${esc(urlTema(t1.tema))}"><i class="pz" aria-hidden="true">${PIEZAS_SVG.wN}</i><span>Lo que más le cuesta<small>${esc(may(P.CAUSA_TXT[c1.causa]))}</small></span></a>`;
-  $('#hLista').innerHTML = (peores.length ? `<ul class="cuesta">${peores.map(c => `<li><span><b>${esc(may(P.CAUSA_TXT[c.causa]))}</b><small>en ${c.partidas} de ${plural(h.length, 'partida analizada', 'partidas analizadas')}</small></span>${aPracticar(c.causa, '', 'Practicar ›', 'Repasar ›')}</li>`).join('')}</ul>` : '<p class="nota">Nada que se le repita. ¡Muy bien!</p>') +
+  const total = partidas.filter(p => p.lado >= 0).length, pocas = h.length < 5 && total > h.length;   // con tan pocas no se sabe qué se repite: no se dice
+  if (c1 && !pocas) $('#cuesta1').innerHTML = `<a class="row" href="${esc(urlTema(t1.tema))}"><i class="pz" aria-hidden="true">${PIEZAS_SVG.wN}</i><span>Lo que más le cuesta<small>${esc(may(P.CAUSA_TXT[c1.causa]))}</small></span></a>`;
+  $('#hLista').innerHTML = (pocas ? `<p>Aún no lo sé: he mirado ${h.length} de ${num(total)} partidas.</p><button class="btn" id="bAnMas" style="margin-bottom:16px">Analizar más</button>` : peores.length ? `<ul class="cuesta">${peores.map(c => `<li><span><b>${esc(may(P.CAUSA_TXT[c.causa]))}</b><small>en ${c.partidas} de ${plural(h.length, 'partida analizada', 'partidas analizadas')}</small></span>${aPracticar(c.causa, '', 'Practicar ›', 'Repasar ›')}</li>`).join('')}</ul>` : '<p class="nota">Nada que se le repita. ¡Muy bien!</p>') +
     `<details><summary>Ver más</summary><p class="nota" style="margin-top:0">Precisión media ${media}%${elo ? ` · su nivel: Elo ${elo} (${niv.nombre})` : ''}</p>` +
-    (peores.length ? `<ul style="margin:6px 0 0;padding-left:22px;line-height:1.5">${peores.map(c => `<li>${esc(may(P.CAUSA_TXT[c.causa]))}, ${plural(c.veces, 'vez', 'veces')}. ${esc(P.CONSEJO[c.causa])}</li>`).join('')}</ul>` : '') +
-    (niv ? `<p class="nota">Para su nivel, lo que más le va a hacer ganar: ${esc(niv.foco)}</p>` : '') + '</details>'; $('#sRitmos').innerHTML = tablaRitmos(h);
+    (peores.length && !pocas ? `<ul style="margin:6px 0 0;padding-left:22px;line-height:1.5">${peores.map(c => `<li>${esc(may(P.CAUSA_TXT[c.causa]))}, ${plural(c.veces, 'vez', 'veces')}. ${esc(P.CONSEJO[c.causa])}</li>`).join('')}</ul>` : '') +
+    (niv ? `<p class="nota">Para su nivel, lo que más le va a hacer ganar: ${esc(niv.foco)}</p>` : '') + '</details>'; $('#sRitmos').innerHTML = pocas ? '' : tablaRitmos(h);
+  if (pocas) $('#bAnMas').onclick = () => { irTab('partidas'); if (!lote) $('#bLote').click(); setTimeout(() => $('#fLote').scrollIntoView({ block: 'center' }), 150); };
 }
 function tablaRitmos(h) {
   const pr = P.porRitmo(h), ks = Object.keys(pr).filter(k => P.RITMOS[k]); if (!ks.length) return '';
@@ -638,7 +640,7 @@ $('#bLote').onclick = async () => {
       pintarHistorial(); if (hechas % 5 === 0) pintarLista();
     }
     if (mia !== analizando) return;
-    lote = 0; pintarTodo(); $('#loteTxt').textContent = 'Listo. En «Inicio» tiene lo que más le cuesta.';
+    lote = 0; pintarTodo(); $('#loteTxt').textContent = 'Listo. En «Hoy» tiene lo que más le cuesta.';
   } catch (e) { if (mia === analizando) { lote = 0; pintarLote(); $('#loteTxt').textContent = (e && e.message) || 'No he podido analizar las partidas.'; } }
   finally { if (!lote) despierta(false); }
 };

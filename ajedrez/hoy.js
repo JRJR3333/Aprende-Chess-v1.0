@@ -1,4 +1,4 @@
-/* La racha de días y el objetivo de hoy, un vídeo y tres ejercicios (1.3.0; desde la 1.8.0 solo sale en «Inicio»).
+/* La racha de días y el objetivo de hoy, un vídeo y tres ejercicios (1.3.0; desde la 1.8.0 solo sale en «Hoy»).
    Un día cuenta para la racha con que haga una sola cosa. Lo apunta cuenta.js (Cuenta.hecho); aquí solo se enseña.
    La página pone <section id="hoy"></section> y carga este archivo detrás. No sale si aún no ha hecho nada: siete círculos vacíos no animan a nadie. */
 (function () {
