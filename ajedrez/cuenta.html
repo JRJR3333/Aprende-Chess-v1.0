@@ -7,22 +7,13 @@
 <title>Su cuenta · Profesor de ajedrez</title>
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="estilo.css">
 <style>
 /* La bienvenida y la cuenta (1.2.0). Lo que hace está en cuenta.js; aquí solo la pantalla. */
-:root{--home:#090a14; --pink:#ff4fa3; --green:#3dff99; --cyan:#5ee8ff; --red:#ff8095; --ink:#fff; --muted:rgba(235,235,245,.68); --line:rgba(94,232,255,.22); --card:rgba(16,20,33,.94)}
-*{box-sizing:border-box}
-html,body{margin:0; min-height:100%; background:var(--home); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif; font-size:16px; -webkit-tap-highlight-color:transparent}
-button,input{font:inherit; color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--cyan); outline-offset:2px}
-[hidden]{display:none!important}
-main{max-width:520px; margin:0 auto; padding:16px 12px calc(env(safe-area-inset-bottom,0px) + 40px)}
+main{max-width:520px}
+.btn{display:flex; width:100%; min-height:48px; margin-top:12px}
 h1{font-size:26px; line-height:1.2; margin:12px 4px 6px}
-h2{font-size:18px; margin:0 0 8px}
-p{line-height:1.45; margin:6px 0}
-.nota{color:var(--muted); font-size:15px}
 .intro{margin:0 4px 16px}
-.card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin:0 0 12px}
 .modos{display:grid; grid-template-columns:1fr 1fr; gap:4px; background:rgba(255,255,255,.06); border-radius:12px; padding:4px; margin:0 0 14px}
 .modos button{border:0; background:none; border-radius:9px; min-height:44px}
 .modos button[aria-pressed=true]{background:var(--cyan); color:var(--home); font-weight:600}
@@ -31,10 +22,6 @@ label small{color:var(--muted); font-size:14px}
 input:not([type=checkbox]){width:100%; min-height:48px; background:rgba(255,255,255,.06); border:1px solid rgba(94,232,255,.35); border-radius:10px; padding:10px 12px}
 .si-no{display:flex; gap:10px; align-items:center; min-height:44px; margin-top:12px; line-height:1.35}
 .si-no input{flex:none; width:22px; height:22px; accent-color:var(--cyan)}
-.btn{display:block; width:100%; min-height:48px; border:1px solid var(--line); background:none; border-radius:12px; padding:0 14px; font-weight:600; margin-top:12px}
-.btn.si{background:var(--cyan); color:var(--home); border-color:var(--cyan)}
-.btn.mal{color:var(--red); border-color:rgba(255,128,149,.45)}
-.btn:disabled{opacity:.5}
 section+.card,.btn+.card{margin-top:12px} #vEntrar,#vCuenta{margin-bottom:12px}
 .liso{border:0; background:none; color:var(--cyan); min-height:44px; padding:0; margin-top:4px}
 .dice{min-height:0; margin:10px 0 0} .dice.error{color:var(--red)} .dice.bien{color:var(--green)}
@@ -43,10 +30,9 @@ section+.card,.btn+.card{margin-top:12px} #vEntrar,#vCuenta{margin-bottom:12px}
 .quien div{min-width:0} .quien b{display:block; font-size:19px; overflow:hidden; text-overflow:ellipsis}
 .av{list-style:none; margin:0; padding:0} .av li{padding:10px 0; border-top:1px solid var(--line)} .av li:first-child{border:0; padding-top:0}
 .av span{display:flex; justify-content:space-between; gap:12px} .av span b{font-variant-numeric:tabular-nums}
-.barra{height:8px; background:rgba(255,255,255,.1); border-radius:4px; overflow:hidden; margin-top:8px} .barra i{display:block; height:100%; background:var(--green)}
+.av .barra{margin:8px 0 0} .av .barra i{background:var(--green)}
 .otra{display:flex; align-items:center; gap:10px; width:100%; min-height:52px; text-align:left; border:1px solid var(--line); background:none; border-radius:12px; padding:8px 14px; margin-top:8px}
 .otra b{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis} .otra small{color:var(--muted); font-size:14px}
-summary{cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600}
 </style>
 </head>
 <body>
@@ -63,7 +49,7 @@ summary{cursor:pointer; min-height:44px; display:flex; align-items:center; font-
       <label for="correo">Correo</label><input id="correo" type="email" name="email" autocomplete="username" autocapitalize="off" required>
       <label for="clave">Contraseña <small id="cPista"></small></label><input id="clave" type="password" name="password" minlength="6" required>
       <label class="si-no" id="cLlevar"><input type="checkbox" id="llevar" checked><span>Añadir a la cuenta el avance que ya hay en este aparato</span></label>
-      <button class="btn si" id="bCorreo"></button>
+      <button class="btn" id="bCorreo"></button>
       <p class="dice" id="dCorreo" role="status"></p>
       <button type="button" class="liso" id="bOlvido">He olvidado la contraseña</button>
     </form>
@@ -71,28 +57,28 @@ summary{cursor:pointer; min-height:44px; display:flex; align-items:center; font-
       <h2 id="lTit">Solo con chess.com</h2>
       <p class="nota" id="lTxt"></p>
       <label for="soloChess">Usuario de chess.com</label><input id="soloChess" name="usuario" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" required>
-      <button class="btn" id="bChess">Ver mis partidas</button>
+      <button class="btn sec" id="bChess">Ver mis partidas</button>
       <p class="dice" id="dChess" role="status"></p>
     </form>
-    <button class="btn" id="bSin">Seguir sin cuenta</button>
-    <button class="btn" id="bVolver" hidden>Volver</button>
+    <button class="btn sec" id="bSin">Seguir sin cuenta</button>
+    <button class="btn sec" id="bVolver" hidden>Volver</button>
   </section>
 
   <section id="vCuenta" hidden>
     <div class="card"><div class="quien"><i id="ini" aria-hidden="true"></i><div><b id="nom"></b><span class="nota" id="est" role="status"></span></div></div>
-      <button class="btn si" id="bPasar" hidden>Crear una cuenta con correo</button>
-      <button class="btn si" id="bOtraVez" hidden>Volver a entrar</button></div>
+      <button class="btn" id="bPasar" hidden>Crear una cuenta con correo</button>
+      <button class="btn" id="bOtraVez" hidden>Volver a entrar</button></div>
     <section id="hoy"></section><script src="hoy.js"></script>
     <div class="card"><h2>Su avance</h2><ul class="av" id="av"></ul></div>
-    <form class="card" id="fUsuario"><h2>Sus partidas</h2><label for="miChess">Usuario de chess.com</label><input id="miChess" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" required><button class="btn">Guardar</button><p class="dice" id="dUsuario" role="status"></p></form>
-    <button class="btn" id="bSalir">Salir o cambiar de cuenta</button>
-    <button class="btn" id="bClave" hidden>Cambiar la contraseña</button><p class="dice" id="dClave" role="status"></p>
+    <form class="card" id="fUsuario"><h2>Sus partidas</h2><label for="miChess">Usuario de chess.com</label><input id="miChess" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" required><button class="btn sec">Guardar</button><p class="dice" id="dUsuario" role="status"></p></form>
+    <button class="btn sec" id="bSalir">Salir o cambiar de cuenta</button>
+    <button class="btn sec" id="bClave" hidden>Cambiar la contraseña</button><p class="dice" id="dClave" role="status"></p>
   </section>
 
   <section class="card" id="cOtras" hidden><h2>Otras cuentas en este aparato</h2><div id="otras"></div></section>
-  <section class="card" id="cInst" hidden><h2>Tenerlo como una app</h2><p class="nota" id="iTxt"></p><button class="btn" id="bInst" hidden>Instalar</button></section>
+  <section class="card" id="cInst" hidden><h2>Tenerlo como una app</h2><p class="nota" id="iTxt"></p><button class="btn sec" id="bInst" hidden>Instalar</button></section>
   <details class="card"><summary>Qué se guarda y dónde</summary><div id="priv"></div>
-    <form id="fBorrar" hidden><h2 style="margin-top:16px">Borrar la cuenta</h2><p class="nota">Se borra la cuenta y todo su avance, en la nube y en este aparato. No se puede deshacer.</p><label for="claveB">Su contraseña</label><input id="claveB" type="password" autocomplete="current-password" required><button class="btn mal">Borrar mi cuenta para siempre</button><p class="dice" id="dBorrar" role="status"></p></form>
+    <form id="fBorrar" hidden><h2 style="margin-top:16px">Borrar la cuenta</h2><p class="nota">Se borra la cuenta y todo su avance, en la nube y en este aparato. No se puede deshacer.</p><label for="claveB">Su contraseña</label><input id="claveB" type="password" autocomplete="current-password" required><button class="btn sec mal">Borrar mi cuenta para siempre</button><p class="dice" id="dBorrar" role="status"></p></form>
   </details>
 </main>
 <script src="partidas.js"></script>
@@ -123,7 +109,7 @@ function verEntrar(m, correo) {
   if (p) { $('#eTit').textContent = m === 'crear' ? 'Guarde su avance en la nube' : 'Vuelva a entrar'; $('#eTxt').textContent = m === 'crear' ? 'Con una cuenta de correo, su avance le sigue a cualquier aparato.' : 'Su avance sigue guardado en este aparato.'; }
   $('#lTit').textContent = nube ? 'Solo con chess.com' : 'Entre con su usuario de chess.com';
   $('#lTxt').textContent = 'Sin contraseña. El avance se guarda solo en este aparato' + (nube ? ': para tenerlo en otros, cree una cuenta con correo.' : '.');
-  $('#bChess').classList.toggle('si', !nube); $('#chess').value = C.usuario(); if (correo) $('#correo').value = correo; ponerModo(m || 'crear'); scrollTo(0, 0);
+  $('#bChess').classList.toggle('sec', nube); $('#chess').value = C.usuario(); if (correo) $('#correo').value = correo; ponerModo(m || 'crear'); scrollTo(0, 0);
 }
 $('#fCorreo').onsubmit = e => { e.preventDefault(); const crear = modo === 'crear', o = { correo: $('#correo').value.trim(), clave: $('#clave').value, chess: $('#chess').value, llevar: llevable() && $('#llevar').checked };
   hacer($('#bCorreo'), '#dCorreo', crear ? 'Creando su cuenta…' : 'Entrando y trayendo su avance…', async () => { await (crear ? C.registrar(o) : C.entrar(o)); aPartidas(); }); };

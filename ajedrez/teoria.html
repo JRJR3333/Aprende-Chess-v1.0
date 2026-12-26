@@ -5,35 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090a14">
 <title>Teoría de ajedrez</title>
+<link rel="stylesheet" href="estilo.css">
 <style>
 /* La teoría del profesor: mates, finales, aperturas, táctica y estrategia. Cada tema tiene su vídeo en 3D, su paso a paso
    en el tablero y sus prácticas. El contenido está en teoria/temas.js; la cabecera y las pestañas las pone nav.js. */
-:root{--home:#090a14; --pink:#ff4fa3; --green:#3dff99; --cyan:#5ee8ff; --amber:#ffb340; --red:#ff4f6d; --ink:#fff; --muted:rgba(235,235,245,.68); --line:rgba(94,232,255,.22); --card:rgba(16,20,33,.94)}
-*{box-sizing:border-box}
-html,body{margin:0; min-height:100%; background:var(--home); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif; font-size:16px; -webkit-tap-highlight-color:transparent}
-button{font:inherit; color:inherit; cursor:pointer}
-:focus-visible{outline:2px solid var(--cyan); outline-offset:2px}
-main{max-width:720px; margin:0 auto; padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 32px)}
-[hidden]{display:none!important}
-h2{font-size:20px; margin:24px 0 2px} h2:first-child{margin-top:8px}
-.nota{color:var(--muted); font-size:15px; line-height:1.45; margin:0 0 10px}
+#lista h2{margin:24px 0 2px} #lista h2:first-child{margin-top:8px}
 .filtros{display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin:0 -12px 4px; padding:2px 12px 6px}
 .filtros::-webkit-scrollbar{display:none}
 .filtros button{flex:none; border:1px solid var(--line); background:none; border-radius:999px; min-height:44px; padding:0 16px; font-size:15px}
 .filtros button[aria-pressed=true]{background:var(--cyan); color:var(--home); border-color:var(--cyan); font-weight:600}
-.tema{display:flex; align-items:center; gap:12px; width:100%; min-height:64px; text-align:left; background:var(--card); border:1px solid transparent; border-radius:12px; padding:10px 12px; margin:0 0 8px}
+.tema{display:flex; align-items:center; gap:12px; width:100%; min-height:64px; text-align:left; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:0 0 8px}
 .tema canvas{flex:none; width:56px; height:56px; border-radius:5px}
 .tema span{flex:1; min-width:0}
 .tema b{display:block; font-size:16px}
-.tema small{display:block; color:var(--muted); font-size:14px; line-height:1.35; margin-top:2px}
+.tema small{display:block; color:var(--muted); font-size:15px; line-height:1.35; margin-top:2px}
 .tema i{flex:none; font-style:normal; font-size:14px; color:var(--muted)}
 .tema.hecho i{color:var(--green); font-weight:600}
 .tema i .visto{display:inline-block; width:24px; height:24px; line-height:24px; margin-right:8px; border-radius:50%; background:var(--green); color:var(--home); text-align:center; font-weight:800}
-.reco{border-color:var(--pink)}
-.barra{display:flex; align-items:center; gap:10px; margin:0 0 10px}
-.barra h1{flex:1; min-width:0; font-size:20px; line-height:1.2; margin:0}
-.barra h1 small{display:block; font-size:14px; font-weight:400; color:var(--muted); margin-top:2px}
-.ib{border:1px solid var(--line); background:none; border-radius:10px; min-width:44px; height:44px; padding:0 12px; font-size:18px}
+.tema.reco{border-color:var(--pink)}
 .modos{display:grid; grid-auto-flow:column; grid-auto-columns:auto; gap:4px; background:rgba(255,255,255,.06); border-radius:12px; padding:4px; margin:0 0 12px}
 .modos button{border:0; background:none; border-radius:9px; min-height:44px; font-size:15px; padding:0 4px}
 .modos button[aria-pressed=true]{background:var(--cyan); color:var(--home); font-weight:600}
@@ -44,12 +33,9 @@ h2{font-size:20px; margin:24px 0 2px} h2:first-child{margin-top:8px}
 .dice{font-size:17px; line-height:1.45; margin:0; min-height:3em}
 .fijate{color:var(--amber); font-size:15px; line-height:1.4; margin:8px 0 0}
 .bien{color:var(--green)} .mal{color:var(--red)}
-.fila{display:flex; gap:8px; margin-top:12px}
+#ficha .fila{margin-top:12px; flex-wrap:nowrap}
+#ficha .fila .btn{flex:1; min-height:48px}
 #bPasos{position:sticky; bottom:0; background:var(--home); padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))}   /* con textos largos, «Siguiente» sigue a mano */
-.btn{flex:1; border:1px solid var(--line); background:none; border-radius:12px; min-height:48px; padding:0 12px; font-weight:600}
-.btn.si{background:var(--cyan); color:var(--home); border-color:var(--cyan)}
-.btn.vid{background:var(--pink); border-color:var(--pink); color:#1d0312}
-.btn:disabled{opacity:.4}
 .resumen{margin:10px 0 0; padding:0; list-style:none}
 .resumen li{background:var(--card); border-radius:10px; padding:10px 12px; margin:0 0 6px; line-height:1.4}
 .resumen b{display:block}
@@ -76,7 +62,7 @@ h2{font-size:20px; margin:24px 0 2px} h2:first-child{margin-top:8px}
     <div id="lista"></div>
   </div>
   <div id="ficha" hidden>
-    <div class="barra"><button class="ib" id="volver" aria-label="Volver a la lista de temas">‹</button><h1 id="fTit"></h1></div>
+    <div class="cab"><button class="ib" id="volver" aria-label="Volver a la lista de temas">‹</button><h1 id="fTit"></h1></div>
     <div class="modos" id="modos" role="group" aria-label="Cómo verlo">
       <button data-m="video" aria-haspopup="dialog">▶ Vídeo</button><button data-m="pasos">Paso a paso</button><button data-m="mapa">Mapa</button><button data-m="practica">Practicar</button>
     </div>
@@ -86,8 +72,8 @@ h2{font-size:20px; margin:24px 0 2px} h2:first-child{margin-top:8px}
       <div aria-live="polite"><p class="titulo" id="tTit"></p><p class="dice" id="tTxt"></p><p class="fijate" id="tFij"></p></div>
       <ul class="resumen" id="tRes" hidden></ul>
       <div class="mapa" id="tMapa" hidden></div>
-      <div class="fila" id="bPasos"><button class="btn" id="pAtras">Atrás</button><button class="btn si" id="pSig">Siguiente</button></div>
-      <div class="fila" id="bPrac"><button class="btn" id="eOtra">Empezar de nuevo</button><button class="btn" id="ePista">Pista</button><button class="btn si" id="eSig" hidden>Siguiente</button></div>
+      <div class="fila" id="bPasos"><button class="btn sec" id="pAtras">Atrás</button><button class="btn" id="pSig">Siguiente</button></div>
+      <div class="fila" id="bPrac"><button class="btn sec" id="eOtra">Empezar de nuevo</button><button class="btn sec" id="ePista">Pista</button><button class="btn" id="eSig" hidden>Siguiente</button></div>
     </section>
     <div class="fila" id="enlaces"></div>
   </div>
@@ -140,7 +126,7 @@ function fila(t, por) {
 function lista() {
   $('#filtros').innerHTML = [{ id: '', nombre: 'Todo' }].concat(T.GRUPOS).map(g => `<button data-g="${g.id}" aria-pressed="${g.id === grupo}">${esc(g.nombre)}</button>`).join('');
   const r = grupo ? null : recomendado();
-  $('#lista').innerHTML = (r ? `<h2>Le recomiendo</h2>${fila(r[0], r[1])}` : '') + T.GRUPOS.filter(g => !grupo || g.id === grupo).map(g => `<h2>${esc(g.nombre)}</h2><p class="nota">${esc(g.txt)}</p>` + T.TEMAS.filter(t => t.grupo === g.id).map(t => fila(t)).join('')).join('');
+  $('#lista').innerHTML = (r ? `<h2>Le recomiendo</h2>${fila(r[0], r[1])}` : '') + T.GRUPOS.filter(g => !grupo || g.id === grupo).map(g => `<h2>${esc(g.nombre)}</h2><p class="nota" style="margin:0 0 10px">${esc(g.txt)}</p>` + T.TEMAS.filter(t => t.grupo === g.id).map(t => fila(t)).join('')).join('');
   $('#filtros').querySelectorAll('button').forEach(b => { b.onclick = () => { grupo = b.dataset.g; pon('arana.profesor.teoria.grupo', grupo); lista(); $('#filtros').querySelector('[aria-pressed=true]').focus(); }; });
   $('#lista').querySelectorAll('.tema').forEach(b => { b.onclick = () => abrir(b.dataset.t); }); minis();
 }
@@ -156,8 +142,8 @@ async function abrir(id, m) {
   $('#indice').hidden = true; $('#ficha').hidden = false; scrollTo(0, 0);
   $('#fTit').innerHTML = `${esc(t.titulo)}<small>${esc(t.nombre)}</small>`;
   $('#modos [data-m=video]').hidden = !hayVideo(t); $('#modos [data-m=pasos]').hidden = !t.escenas; $('#modos [data-m=mapa]').hidden = !t.mapa; $('#modos').hidden = !t.escenas;
-  $('#enlaces').innerHTML = (t.clase && (!clases || clases.includes(t.clase)) ? `<a class="btn vid" data-ir="clases.html" data-q="n=${t.clase}">▶ Ver la clase en vídeo</a>` : '') + (t.repertorio && document.querySelector('.nv a[href^="repertorio"]') ? `<a class="btn" data-ir="repertorio.html" data-q="ap=${t.repertorio}">Ver en mi repertorio</a>` : '');
-  $('#enlaces').querySelectorAll('a').forEach(a => { a.href = enlace(a.dataset.ir, a.dataset.q); a.style.cssText = 'display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:' + (a.classList.contains('vid') ? '#1d0312' : 'inherit'); });
+  $('#enlaces').innerHTML = (t.clase && (!clases || clases.includes(t.clase)) ? `<a class="btn vid" data-ir="clases.html" data-q="n=${t.clase}">▶ Ver la clase en vídeo</a>` : '') + (t.repertorio && document.querySelector('.nv a[href^="repertorio"]') ? `<a class="btn sec" data-ir="repertorio.html" data-q="ap=${t.repertorio}">Ver en mi repertorio</a>` : '');
+  $('#enlaces').querySelectorAll('a').forEach(a => { a.href = enlace(a.dataset.ir, a.dataset.q); });
   poner(m && (m !== 'video' || hayVideo(t)) && (m === 'practica' || (m === 'mapa' ? t.mapa : t.escenas)) ? m : t.escenas ? 'pasos' : 'practica');
 }
 function cerrarFicha() { turno++; Visor.cerrar(); tema = null; $('#ficha').hidden = true; $('#indice').hidden = false; lista(); scrollTo(0, arriba); }
