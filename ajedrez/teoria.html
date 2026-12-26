@@ -285,7 +285,7 @@ addEventListener('progreso', () => { if (!tema) lista(); });   // visto en otro 
 lista(); [150, 600].forEach(t => setTimeout(minis, t));   // las piezas son imágenes: se repinta cuando han cargado
 fetch('clases/indice.json', { cache: 'no-cache' }).then(r => r.json()).then(ix => { clases = General.clases(ix).map(c => c.n); }).catch(() => {}).then(() => { if (Q.get('t')) abrir(Q.get('t'), Q.get('m'), true); });
 // los 60 últimos análisis de sus partidas, para recomendarle un tema
-self.Partidas.analisis().then(a => { analisis = (a || []).filter(e => e && !e.vacia).sort((x, y) => (y.jugada || 0) - (x.jugada || 0)).slice(0, 60); if (analisis.length && !tema) lista(); }).catch(() => {});
+self.Partidas.historialDe(self.Partidas.jugadorPuesto()).then(a => { analisis = (a || []).filter(e => e && !e.vacia).sort((x, y) => (y.jugada || 0) - (x.jugada || 0)).slice(0, 60); if (analisis.length && !tema) lista(); }).catch(() => {});
 setTimeout(() => Reproductor3D.adelantar(), 1000);   // la gráfica, lista para el primer vídeo
 General.vigilar();
 window.__teoria = { abrir, poner, tab, ejercicio, pasos, mapa, verVideo };

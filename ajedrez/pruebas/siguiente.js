@@ -31,7 +31,7 @@ const srv = http.createServer((q, r) => { const f = path.join(RAIZ, decodeURICom
       if (/archives$/.test(u)) return d({ archives: [...new Set(j.map(mes))].sort().map(m => 'https://api.chess.com/pub/player/prueba/games/' + m) }); const m = u.match(/games\/(\d+\/\d+)$/); if (m) return d({ games: j.filter(g => mes(g) === m[1]) }); if (/stats$/.test(u)) return d({}); return d({ username: 'Prueba' }); });
     await p.goto(url || W); return { c, p, est };
   };
-  const foto = (p, n, o) => FOTOS && p.screenshot({ path: path.join(FOTOS, n + '.png'), ...o }), busca = (p, re) => p.waitForFunction(s => new RegExp(s).test(document.querySelector('#buTit').textContent), re, { timeout: 30000 }).then(() => true, () => false);
+  const foto = (p, n, o) => FOTOS && p.screenshot({ path: path.join(FOTOS, n + '.png'), ...o }), busca = (p, re) => p.waitForFunction(s => new RegExp(s).test((document.querySelector('#buTit') || {}).textContent), re, { timeout: 30000 }).then(() => true, () => false);
   const entrar = async p => { await p.fill('#usuario', 'Prueba'); await p.click('#bVer'); }, dice = (p, re) => p.waitForFunction(s => new RegExp(s).test(document.querySelector('#dice').textContent), re, { timeout: 15000 }).then(() => true, () => false);
   const recorrido = async (movil, m) => {
     const { c, p } = await abrir(movil, [partida(1, 0, '1-0'), partida(2, 2, '0-1'), partida(3, 4, '0-1')]);

@@ -45,6 +45,9 @@ jobs:
             echo "── $t"; node ajedrez/pruebas/$t.js || { echo "::error::Falla la prueba $t"; mal=1; }
           done
           exit $mal
+      - name: Dos jugadores en un aparato
+        if: '!cancelled()'
+        run: node ajedrez/pruebas/jugadores.js
       - name: Las cuentas, con un Firebase de mentira
         if: '!cancelled()'
         run: |
