@@ -3,23 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#302e2b">
+<meta name="theme-color" content="#090a14">
 <title>Clases de ajedrez</title>
+<link rel="stylesheet" href="estilo.css">
 <style>
 /* Las clases del profesor (0.63.0): lista de clases y reproductor con su voz. El tablero lo dibuja clases/dibujo.js y,
    desde la 0.64.0, las clases en 3D (formato 3) clases/tres/clase3d.js. */
-*{box-sizing:border-box}
-html,body{margin:0; height:100%; background:#302e2b; color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif; -webkit-tap-highlight-color:transparent}
-button{font:inherit; color:inherit; cursor:pointer}
-#lista{max-width:720px; margin:0 auto; padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 30px)}
-.clase{display:flex; gap:12px; align-items:center; width:100%; text-align:left; background:#262421; border:0; border-radius:12px; padding:12px 14px; margin:0 0 10px; min-height:64px}
+.clase{display:flex; gap:12px; align-items:center; width:100%; text-align:left; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:0 0 10px; min-height:64px}
 .clase b{display:block; font-size:16px}
-.clase em{font:800 12px/1 inherit; background:#81b64c; color:#14160f; border-radius:6px; padding:3px 6px; vertical-align:middle}
-.clase span{display:block; color:#bab9b8; font-size:14px; margin-top:3px}
-.clase i{font-style:normal; font-size:26px; color:#81b64c; flex:none; width:30px; text-align:center}
-.clase.vista i{flex:none; width:30px; height:30px; line-height:30px; border-radius:50%; background:#3dff99; color:#14160f; font-size:18px; font-weight:800}
-.clase strong{color:#fff; font-weight:600; white-space:nowrap}
-.nota{color:#bab9b8; font-size:14px; line-height:1.4}
+.clase em{font-style:normal; font-weight:800; font-size:13px; line-height:1; background:var(--cyan); color:var(--home); border-radius:6px; padding:3px 6px; vertical-align:middle}
+.clase span{display:block; color:var(--muted); font-size:15px; line-height:1.35; margin-top:3px}
+.clase i{font-style:normal; font-size:26px; color:var(--pink); flex:none; width:30px; text-align:center}
+.clase.vista i{flex:none; width:30px; height:30px; line-height:30px; border-radius:50%; background:var(--green); color:var(--home); font-size:18px; font-weight:800}
+.clase strong{color:var(--ink); font-weight:600; white-space:nowrap}
 </style>
 </head>
 <body>

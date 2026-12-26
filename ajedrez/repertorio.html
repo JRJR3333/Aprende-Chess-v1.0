@@ -5,40 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090a14">
 <title>Mi repertorio de ajedrez</title>
+<link rel="stylesheet" href="estilo.css">
 <style>
 /* El repertorio de Juan (0.68.0, lo pidió él): uno fijo y otro para ir cambiando. Mismo estilo que profesor.html.
    Las líneas están en repertorio/lineas.js y lo que no es pantalla en repertorio/entreno.js. */
-:root{
-  --home:#090a14; --pink:#ff4fa3; --green:#3dff99; --cyan:#5ee8ff; --amber:#ffb340; --red:#ff4f6d;
-  --ink:#fff; --muted:rgba(235,235,245,.7); --line:rgba(94,232,255,.22); --card:rgba(10,13,23,.9);
-  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
-  --sys:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
-}
-*{box-sizing:border-box}
-html,body{margin:0; min-height:100%; background:var(--home); color:var(--ink); font-family:var(--sys); font-size:16px; -webkit-tap-highlight-color:transparent}
-body{background:
-  repeating-linear-gradient(0deg,rgba(94,232,255,.05) 0 1px,transparent 1px 28px),
-  repeating-linear-gradient(90deg,rgba(94,232,255,.05) 0 1px,transparent 1px 28px),var(--home); background-attachment:fixed}
-button,input,select,textarea{font:inherit; color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--cyan); outline-offset:2px}
-main{max-width:720px; margin:0 auto; padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 40px)}
-.card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin:0 0 12px}
-h2{margin:0 0 6px; font:700 18px/1.3 var(--sys)}
 h3{margin:14px 0 6px; font:600 14px/1.3 var(--sys); color:var(--muted)}
-p{line-height:1.45; margin:6px 0}
-.nota{color:var(--muted); font-size:14px}
-.fila{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
-.btn{border:0; border-radius:10px; min-height:44px; padding:0 16px; background:var(--cyan); color:var(--home); font-weight:600}
-.btn.sec{background:none; color:var(--ink); border:1px solid var(--line)}
-.btn.vid{background:var(--pink); color:#fff}
-.visto{color:var(--green); font-weight:800}
-.btn.ya::after{content:'✓ Visto'; margin-left:8px; background:var(--green); color:var(--home); border-radius:6px; padding:2px 7px; font-size:12.5px; font-weight:700}
-.btn:disabled{opacity:.4}
 .ap{display:flex; align-items:center; gap:12px; width:100%; text-align:left; border:1px solid var(--line); background:rgba(255,255,255,.03); border-radius:12px; padding:10px 12px; margin:0 0 6px; min-height:56px}
 .ap .q{flex:1; min-width:0}
 .ap b{display:block}
-.ap small{color:var(--muted); font-size:13.5px}
+.ap small{color:var(--muted); font-size:15px}
 .bola{width:26px; height:26px; border-radius:50%; flex:none; border:2px solid rgba(255,255,255,.5)}
 .bola.b{background:#f4f4ee} .bola.n{background:#22252c}
 .pct{font:600 14px var(--mono); min-width:42px; text-align:right; color:var(--muted)} .pct.ya{color:var(--green)}
@@ -50,16 +25,12 @@ ul{margin:6px 0; padding-left:20px} li{margin:4px 0; line-height:1.4}
 #txt{min-height:56px; font-size:17px; line-height:1.4; margin:10px 0}
 #txt .bien{color:var(--green); font-weight:700} #txt .mal{color:var(--red); font-weight:700}
 #tira{margin-top:10px; font:15px/2 var(--mono); max-height:96px; overflow:auto; position:relative}
-#tira button{border:0; background:none; border-radius:6px; padding:3px 6px; min-height:32px}
+#tira button{border:0; background:none; border-radius:6px; padding:3px 8px; min-height:44px; min-width:44px}
 #tira button.yo{font-weight:700} #tira button[aria-current]{background:var(--cyan); color:var(--home)}
 #tira span{color:var(--muted)}
-input[type=text],select,textarea{background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:10px; padding:10px 12px; min-height:44px; width:100%}
-select{width:auto} option{color:#000}
+input[type=text],textarea{width:100%}
 label{display:block; margin:8px 0 4px; font-size:14px; color:var(--muted)}
-summary{cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:600}
 .sale{border-top:1px solid var(--line); padding:10px 0} .sale:first-child{border:0}
-.barra{height:8px; background:rgba(255,255,255,.08); border-radius:4px; overflow:hidden; margin:10px 0 4px} .barra i{display:block; height:100%; width:0; background:var(--cyan)}
-[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -124,14 +95,14 @@ function verLista() {
   const ls = activas().flatMap(a => a.lineas), nT = ls.filter(l => { const e = R.estadoLinea(l, E.tarjetas); return e.toca && !e.nueva; }).length, nN = ls.filter(l => R.estadoLinea(l, E.tarjetas).nueva).length;
   $('#vLista').innerHTML = `
   <section class="card"><h2>Practicar</h2>
-    <p class="nota">${nT ? `Hoy te toca repasar ${n1(nT, 'línea', 'líneas')}.` : nN ? 'Yo muevo por el rival y tú contestas.' : 'Hoy no te toca repasar nada. ¡Muy bien!'}${nN ? ` Te quedan ${nN} por aprender: van saliendo poco a poco.` : ''}</p>
+    <p class="nota">${nT ? `Hoy le toca repasar ${n1(nT, 'línea', 'líneas')}.` : nN ? 'Yo muevo por el rival y usted contesta.' : 'Hoy no le toca repasar nada. ¡Muy bien!'}${nN ? ` Le quedan ${nN} por aprender: van saliendo poco a poco.` : ''}</p>
     <button class="btn" id="bPract"${nT + nN ? '' : ' disabled'}>Practicar ${Math.min(5, nT + nN) || ''} ${nT + nN === 1 ? 'línea' : 'líneas'}</button></section>
   <section class="card"><h2>Repertorio fijo</h2><p class="nota">Lo que juegas siempre. Apréndetelo bien y ahorrarás reloj.</p>${fijas.map(a => fila(a)).join('')}</section>
-  <section class="card"><h2>Para ir cambiando</h2><p class="nota">Una con blancas y otra con negras a la vez. Cuando te canses, cámbiala.</p>
+  <section class="card"><h2>Para ir cambiando</h2><p class="nota">Una con blancas y otra con negras a la vez. Cuando se canse, cámbiela.</p>
     ${acts.map(a => fila(a, true) + `<div class="fila" style="margin:0 0 12px"><button class="btn sec" data-cambia="${a.color}">Cambiar por otra</button></div>`).join('')}
     ${otras.length ? `<details id="otras"${abiertas ? ' open' : ''}><summary>Ver las otras ${otras.length}</summary>${otras.map(a => fila(a)).join('')}</details>` : ''}</section>
-  <section class="card"><h2>En tus partidas</h2><div id="mias"><p class="nota">Mirando tus partidas…</p></div></section>
-  <section class="card"><details><summary>Añadir una línea tuya</summary>
+  <section class="card"><h2>En sus partidas</h2><div id="mias"><p class="nota">Mirando sus partidas…</p></div></section>
+  <section class="card"><details><summary>Añadir una línea suya</summary>
     <label for="fNom">Apertura</label><input type="text" id="fNom" maxlength="30" placeholder="Por ejemplo: Holandesa">
     <label for="fJug">Jugadas</label><textarea id="fJug" rows="3" placeholder="1.d4 f5 2.c4 Cf6 3.Cc3 e6" autocapitalize="off" spellcheck="false"></textarea>
     <div class="fila" style="margin:8px 0"><select id="fCol" aria-label="Con qué color"><option value="0">Con blancas</option><option value="1">Con negras</option></select><select id="fGru" aria-label="En qué repertorio"><option value="fijo">Fijo</option><option value="cambiante">Para ir cambiando</option></select><button class="btn" id="bAnade">Añadir</button></div>
@@ -144,13 +115,13 @@ function verLista() {
 }
 function anadir() {
   const msg = t => { $('#fMsg').textContent = t; }, nombre = $('#fNom').value.trim(), color = +$('#fCol').value;
-  if (!nombre) return msg('Ponle un nombre a la apertura.');
+  if (!nombre) return msg('Póngale un nombre a la apertura.');
   let sans; try { sans = R.leerSuya($('#fJug').value); } catch (e) { return msg(e.message || 'No entiendo esas jugadas.'); }
-  if (!sans.some((_, i) => i % 2 === color)) return msg('Falta alguna jugada tuya.');
+  if (!sans.some((_, i) => i % 2 === color)) return msg('Falta alguna jugada suya.');
   let a = E.propias.find(x => x.nombre.toLowerCase() === nombre.toLowerCase() && x.color === color); const nueva = !a, linea = [`Línea ${a ? a.lineas.length + 1 : 1}`, sans.join(' ')];
   // en una misma posición solo cabe una jugada suya: si no, no se puede practicar
   if (a) { const v = new Map(R.preparar(a).lineas.flatMap(l => l.jugadas).filter(j => j.suya).map(j => [j.epd, j.san])), x = R.preparar({ id: 'x', color, nombre, lineas: [linea] }).lineas[0].jugadas.find(j => j.suya && v.has(j.epd) && v.get(j.epd) !== j.san);
-    if (x) return msg(`Ya tienes ${P.sanES(v.get(x.epd))} en esa posición y ahora pones ${P.sanES(x.san)}. Elige una, o usa otro nombre.`); }
+    if (x) return msg(`Ya tiene ${P.sanES(v.get(x.epd))} en esa posición y ahora pone ${P.sanES(x.san)}. Elija una, o use otro nombre.`); }
   else { a = { id: 'mia-' + Date.now().toString(36), color, nombre, contra: color ? '1.' + P.sanES(sans[0]) : '1.' + sans.slice(0, 2).map(P.sanES).join(' '), lineas: [], propia: true }; E.propias.push(a); }
   a.lineas.push(linea); a.grupo = nueva ? $('#fGru').value : a.grupo; guarda(); cargar(); verAp(a.id);
 }
@@ -170,12 +141,12 @@ async function mirarPartidas() {
 function pintarMias() {
   const c = $('#mias'); if (!comp) { mirarPartidas(); return; }
   const sel = `<select id="ritmo" aria-label="Ritmo"><option value="">Todos los ritmos</option><option value="rapid">Rápidas</option><option value="blitz">Blitz</option><option value="bullet">Bala</option></select>`;
-  if (!comp.n) c.innerHTML = ritmo ? `<p class="nota">No hay partidas de ese ritmo guardadas.</p>${sel}` : '<p class="nota">Aún no hay partidas tuyas en este aparato. Tráelas en «Partidas» y aquí verás dónde te sales del repertorio.</p>';
+  if (!comp.n) c.innerHTML = ritmo ? `<p class="nota">No hay partidas de ese ritmo guardadas.</p>${sel}` : '<p class="nota">Aún no hay partidas suyas en este aparato. Tráigalas en «Partidas» y aquí verá dónde se sale del repertorio.</p>';
   else {
     const s = comp.sale.filter(x => x.n > 1).slice(0, 5), v = comp.nuevo.filter(x => x.n > 1).slice(0, 3);
-    c.innerHTML = `<div class="fila"><p style="flex:1">En ${comp.dentro} de tus ${n1(comp.n, 'última partida', 'últimas partidas')} seguiste el repertorio.</p>${sel}</div>
-      ${s.length ? '<h3>Donde te sales tú</h3>' + s.map((x, i) => `<div class="sale">${x.antes.length ? `Tras ${esc(R.texto(x.antes))} juegas` : 'Empiezas con'} <b>${esc(P.sanES(x.jugada))}</b> (${x.n} veces, ${x.pct} % de puntos). En tu repertorio toca <b>${esc(x.toca.map(P.sanES).join(' o '))}</b>.<div class="fila" style="margin-top:8px"><button class="btn sec" data-s="${i}">Ver la línea</button></div></div>`).join('') : '<p class="nota">No te sales dos veces en el mismo sitio. ¡Muy bien!</p>'}
-      ${v.length ? '<h3>Lo que te juegan y aún no está</h3>' + v.map(x => `<div class="sale">${x.antes.length ? esc(R.texto(x.antes)) + ' y ' : ''}<b>${esc(P.sanES(x.jugada))}</b> (${x.n} veces, ${x.pct} % de puntos)</div>`).join('') : ''}`;
+    c.innerHTML = `<div class="fila"><p style="flex:1">En ${comp.dentro} de sus ${n1(comp.n, 'última partida', 'últimas partidas')} siguió el repertorio.</p>${sel}</div>
+      ${s.length ? '<h3>Donde se sale usted</h3>' + s.map((x, i) => `<div class="sale">${x.antes.length ? `Tras ${esc(R.texto(x.antes))} juega` : 'Empieza con'} <b>${esc(P.sanES(x.jugada))}</b> (${x.n} veces, ${x.pct} % de puntos). En su repertorio toca <b>${esc(x.toca.map(P.sanES).join(' o '))}</b>.<div class="fila" style="margin-top:8px"><button class="btn sec" data-s="${i}">Ver la línea</button></div></div>`).join('') : '<p class="nota">No se sale dos veces en el mismo sitio. ¡Muy bien!</p>'}
+      ${v.length ? '<h3>Lo que le juegan y aún no está</h3>' + v.map(x => `<div class="sale">${x.antes.length ? esc(R.texto(x.antes)) + ' y ' : ''}<b>${esc(P.sanES(x.jugada))}</b> (${x.n} veces, ${x.pct} % de puntos)</div>`).join('') : ''}`;
     c.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => { const x = s[+b.dataset.s]; verLinea(x.donde.l, x.donde.i); }; });
   }
   if ($('#ritmo')) { $('#ritmo').value = ritmo; $('#ritmo').onchange = e => { ritmo = e.target.value; try { localStorage.setItem(CLAVE + '.ritmo', JSON.stringify(ritmo)); Cuenta.cambio(CLAVE + '.ritmo'); } catch (x) {} mirarPartidas(); }; }
@@ -189,12 +160,12 @@ function verAp(id) {
   const cam = a.grupo === 'cambiante', act = E.ahora.includes(id), d = R.dominio(a, E.tarjetas);
   $('#vAp').innerHTML = `<div class="fila" style="margin-bottom:8px"><button class="btn sec" id="aVolver">‹ Repertorio</button></div>
   <section class="card"><h2>${esc(a.nombre)}</h2><p class="nota">${a.color ? 'Con negras contra' : 'Con blancas tras'} ${esc(a.contra)} · dominada al ${d} %</p>
-    ${a.por ? `<p>${esc(a.por)}</p>` : ''}${a.plan ? `<h3>El plan</h3><ul>${a.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${a.ojo ? `<p class="ojo"><b>Fíjate:</b> ${esc(a.ojo)}</p>` : ''}
+    ${a.por ? `<p>${esc(a.por)}</p>` : ''}${a.plan ? `<h3>El plan</h3><ul>${a.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${a.ojo ? `<p class="ojo"><b>Ojo:</b> ${esc(a.ojo)}</p>` : ''}
     <div class="fila" style="margin-top:12px"><button class="btn" id="aPrac">Practicar todas</button>${a.clase && clases.includes(a.clase) ? `<button class="btn vid" id="aClase">▶ Clase ${a.clase}</button>` : ''}</div></section>
-  ${a.mapa.length ? `<section class="card"><h2>Qué estudiar primero</h2><p class="nota">Lo más importante, por orden. Con esto ya puedes jugarla.</p>
-    ${a.mapa.map((f, i) => { const r = f.l.jugadas[f.i - 1], t = f.l.jugadas[f.i], e = R.estadoLinea(f.l, E.tarjetas); return `<button class="ap" data-m="${i}"><span class="pct" style="min-width:20px;text-align:left">${i + 1}</span><span class="q"><b>Si ${esc(R.texto([r.san], f.i - 1))}, tú ${esc(P.sanES(t.san))}</b><small>${esc(f.para)}${f.veces ? ` Te lo han jugado ${f.veces} veces.` : ''}</small></span><span class="pct${e.pct >= 100 ? ' ya' : ''}">${e.pct ? e.pct + ' %' : ''}</span></button>`; }).join('')}
+  ${a.mapa.length ? `<section class="card"><h2>Qué estudiar primero</h2><p class="nota">Lo más importante, por orden. Con esto ya puede jugarla.</p>
+    ${a.mapa.map((f, i) => { const r = f.l.jugadas[f.i - 1], t = f.l.jugadas[f.i], e = R.estadoLinea(f.l, E.tarjetas); return `<button class="ap" data-m="${i}"><span class="pct" style="min-width:20px;text-align:left">${i + 1}</span><span class="q"><b>Si ${esc(R.texto([r.san], f.i - 1))}, usted ${esc(P.sanES(t.san))}</b><small>${esc(f.para)}${f.veces ? ` Te lo han jugado ${f.veces} veces.` : ''}</small></span><span class="pct${e.pct >= 100 ? ' ya' : ''}">${e.pct ? e.pct + ' %' : ''}</span></button>`; }).join('')}
     <div class="fila" style="margin-top:10px"><button class="btn vid" id="aRes">▶ Vídeo resumen</button><button class="btn sec" id="aEst">Practicar estas</button></div></section>
-  <section class="card"><h2>Te sirve en otras situaciones</h2><ul>${a.otras.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
+  <section class="card"><h2>Le sirve en otras situaciones</h2><ul>${a.otras.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
   <section class="card"><h2>Todas las líneas</h2>${a.lineas.map((l, i) => { const e = R.estadoLinea(l, E.tarjetas); return `<button class="ap" data-l="${i}"><span class="q"><b>${esc(l.nombre)}${Cuenta.estaVisto('rep:' + l.id) ? ' <span class="visto" role="img" aria-label="Vídeo visto">✓</span>' : ''}</b><small>${esc(R.texto(l.jugadas.slice(0, 8).map(j => j.san)))}${l.jugadas.length > 8 ? '…' : ''}${!e.nueva && e.toca ? ' <span class="toca">· toca repasar</span>' : ''}</small></span><span class="pct${e.pct >= 100 ? ' ya' : ''}">${e.nueva && !e.pct ? 'nueva' : e.pct + ' %'}</span></button>`; }).join('')}</section>
   <div class="fila">${cam && !act ? '<button class="btn sec" id="aUsar">Usarla ahora</button>' : ''}<button class="btn sec" id="aGrupo">${cam ? 'Pasar al fijo' : 'Pasar a «para ir cambiando»'}</button>${a.propia ? `<button class="btn sec" id="aBorrar">${borrar ? '¿Seguro? Borrar' : 'Borrar'}</button>` : ''}</div>`;
   $('#aVolver').onclick = verLista; $('#aPrac').onclick = () => practicar(R.porOrden(a));
@@ -227,9 +198,9 @@ function tira(l, hasta, ir) {   // las jugadas; ir(k): tocar una la pone en el t
 }
 /* Ver: adelante, atrás o sola */
 function verLinea(l, desde) {
-  const a = abrirTablero(l, 'Mira la línea'), js = l.jugadas; let k = 0, sola = 0, mia = sesion;
+  const a = abrirTablero(l, 'Mire la línea'), js = l.jugadas; let k = 0, sola = 0, mia = sesion;
   $('#tBot').innerHTML = '<button class="btn sec" id="bAtras" aria-label="Jugada anterior">◀</button><button class="btn sec" id="bSola">Reproducir</button><button class="btn sec" id="bAdel" aria-label="Jugada siguiente">▶</button><button class="btn" id="bEsta">Practicar</button><button class="btn vid" id="bVid">▶ Vídeo 3D</button>';
-  const texto = () => { const j = js[k - 1]; if (j) T.senalar(senales(j)); decirTxt(!j ? esc((a.plan || ['Pulsa ▶ para ver la primera jugada.'])[0]) : j.nota ? `<b>${esc(P.sanES(j.san))}</b> ${esc(j.nota)}` : `<b>${esc(P.sanES(j.san))}</b> ${j.suya ? 'Tu jugada.' : `Juega el rival.`}`); tira(l, k, x => { parar(); ir(x); }); $('#bAtras').disabled = !k; $('#bAdel').disabled = k >= js.length; };
+  const texto = () => { const j = js[k - 1]; if (j) T.senalar(senales(j)); decirTxt(!j ? esc((a.plan || ['Pulse ▶ para ver la primera jugada.'])[0]) : j.nota ? `<b>${esc(P.sanES(j.san))}</b> ${esc(j.nota)}` : `<b>${esc(P.sanES(j.san))}</b> ${j.suya ? 'Su jugada.' : `Juega el rival.`}`); tira(l, k, x => { parar(); ir(x); }); $('#bAtras').disabled = !k; $('#bAdel').disabled = k >= js.length; };
   const ir = x => { k = Math.max(0, Math.min(js.length, x)); T.poner(k ? js[k - 1].fenD : js[0].fen, k ? { ultima: js[k - 1].uci } : undefined); texto(); };
   const adel = async () => { if (k >= js.length) return false; const j = js[k]; T.poner(j.fen, k ? { ultima: js[k - 1].uci } : undefined); k++; const ok = await T.mover(j.uci); if (ok && mia === sesion) texto(); return ok; };
   const parar = () => { sola++; $('#bSola').textContent = 'Reproducir'; };
@@ -245,21 +216,21 @@ function verLinea(l, desde) {
 async function practicar(ls) {
   if (!ls.length) return; let fallos = 0, limpias = 0;
   for (let q = 0; q < ls.length; q++) {
-    const l = ls[q], a = abrirTablero(l, ls.length > 1 ? `Línea ${q + 1} de ${ls.length}` : 'Tu turno'), js = l.jugadas, mia = sesion, vivo = () => mia === sesion; let k = R.empieza(l, E.tarjetas), malas = 0;
+    const l = ls[q], a = abrirTablero(l, ls.length > 1 ? `Línea ${q + 1} de ${ls.length}` : 'Su turno'), js = l.jugadas, mia = sesion, vivo = () => mia === sesion; let k = R.empieza(l, E.tarjetas), malas = 0;
     // si empieza a mitad, se ve antes la última jugada del rival
     if (k > 0) k--; $('#tBot').innerHTML = '<button class="btn sec" id="bPista">Pista</button><button class="btn sec" id="bSeguir" hidden>Seguir</button>';
-    T.poner(js[k].fen, k ? { ultima: js[k - 1].uci } : undefined); tira(l, k); decirTxt(a.color ? 'Juegas con negras.' : 'Juegas con blancas.'); await pausa(500); if (!vivo()) return;
+    T.poner(js[k].fen, k ? { ultima: js[k - 1].uci } : undefined); tira(l, k); decirTxt(a.color ? 'Juega usted con negras.' : 'Juega usted con blancas.'); await pausa(500); if (!vivo()) return;
     for (; k < js.length; k++) {
       const j = js[k];
       if (!j.suya) { if (!await T.mover(j.uci) || !vivo()) return; tira(l, k + 1); if (k === js.length - 1) break; await pausa(150); if (!vivo()) return; continue; }
-      let veces = 0; decirTxt(`${k ? `Tu rival ha jugado <b>${esc(P.sanES(js[k - 1].san))}</b>. ` : ''}¿Qué juegas?`);
+      let veces = 0; decirTxt(`${k ? `Su rival ha jugado <b>${esc(P.sanES(js[k - 1].san))}</b>. ` : ''}¿Qué juega?`);
       const pista = () => { veces++; if (veces === 1) { malas++; R.anotar(E.tarjetas, l, j, false); guarda(); } T.senalar(veces === 1 ? [j.uci.slice(0, 2) + ' a'] : [`${j.uci.slice(0, 2)}-${j.uci.slice(2, 4)} g`]); };
-      $('#bPista').hidden = false; $('#bPista').onclick = () => { pista(); decirTxt(veces === 1 ? 'Mueve la pieza marcada.' : `Es <b>${esc(P.sanES(j.san))}</b>. Muévela tú.`); };
+      $('#bPista').hidden = false; $('#bPista').onclick = () => { pista(); decirTxt(veces === 1 ? 'Mueva la pieza marcada.' : `Es <b>${esc(P.sanES(j.san))}</b>. Muévala usted.`); };
       await new Promise(ok => {
         alMover = u => {
           if (u === j.uci) { ok(); return true; }
           const p = new M.Pos(j.fen), s = P.sanES(M.san(p, M.parseUci(p, u)));
-          setTimeout(() => { if (!vivo()) return; pista(); decirTxt(`<span class="mal">${esc(s)} no es la del repertorio.</span> ${veces === 1 ? 'Prueba con la pieza marcada.' : `Es <b>${esc(P.sanES(j.san))}</b>.`}`); }, 0);
+          setTimeout(() => { if (!vivo()) return; pista(); decirTxt(`<span class="mal">${esc(s)} no es la del repertorio.</span> ${veces === 1 ? 'Pruebe con la pieza marcada.' : `Es <b>${esc(P.sanES(j.san))}</b>.`}`); }, 0);
           return false;
         }; T.jugar(true);
       });
@@ -269,7 +240,7 @@ async function practicar(ls) {
       if (!vivo()) return;
     }
     Cuenta.hecho('e', 'rep:' + l.id); fallos += malas; if (!malas) limpias++; const ultima = q === ls.length - 1;
-    decirTxt(`<span class="bien">${malas ? 'Línea terminada' : '¡Línea perfecta!'}</span> ${malas ? `Has dudado en ${n1(malas, 'jugada', 'jugadas')}: te la volveré a preguntar pronto.` : 'Te la volveré a preguntar en unos días.'}${ultima && ls.length > 1 ? `<br>${n1(limpias, 'línea', 'líneas')} sin fallos de ${ls.length}.` : ''}`);
+    decirTxt(`<span class="bien">${malas ? 'Línea terminada' : '¡Línea perfecta!'}</span> ${malas ? `Ha dudado en ${n1(malas, 'jugada', 'jugadas')}: se la volveré a preguntar pronto.` : 'Se la volveré a preguntar en unos días.'}${ultima && ls.length > 1 ? `<br>${n1(limpias, 'línea', 'líneas')} sin fallos de ${ls.length}.` : ''}`);
     $('#tBot').innerHTML = `${ultima ? '<button class="btn" id="bFin">Terminar</button>' : '<button class="btn" id="bSig">Siguiente línea</button>'}<button class="btn sec" id="bRep">Repetir</button><button class="btn vid" id="bVid">▶ Vídeo 3D</button>`;
     { const b = $('#bVid'), c = 'rep:' + l.id; b.onclick = () => video(R.guionLinea(a, l), c, b); ponerTic(b, c); } $('#bRep').onclick = () => { practicar([l, ...ls.slice(q + 1)]); };
     if (ultima) { $('#bFin').onclick = () => vuelve(); return; }

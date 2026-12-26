@@ -3,7 +3,7 @@
 //   node ajedrez/pruebas/cuenta-nube.js [carpeta para capturas]
 'use strict';
 const assert = require('assert'), http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
-const RAIZ = path.join(__dirname, '../..'), FOTOS = process.argv[2], P = 'demo-ajedrez', TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.m4a': 'audio/mp4' };
+const RAIZ = path.join(__dirname, '../..'), FOTOS = process.argv[2], P = 'demo-ajedrez', TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.m4a': 'audio/mp4' };
 const juego = (n, w, b) => ({ url: `https://www.chess.com/game/live/${n}`, end_time: Math.floor(Date.now() / 1000) - 86400 - n, time_class: 'rapid', rules: 'chess', white: { username: w, rating: 1476, result: 'win' }, black: { username: b, rating: 1450, result: 'resigned' },
   pgn: `[White "${w}"]\n[Black "${b}"]\n[Result "1-0"]\n[UTCDate "2026.12.20"]\n[UTCTime "10:00:0${n}"]\n[Link "https://www.chess.com/game/live/${n}"]\n\n1. e4 e5 2. Nf3 Nc6 3. d4 exd4 1-0` });
 const NUBE = { proyecto: P, clave: 'prueba', registro: true };
