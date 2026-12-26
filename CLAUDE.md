@@ -46,6 +46,6 @@ GitHub las pasa solo en cada propuesta (`.github/workflows/pruebas.yml`), con `c
 
 ## Publicar y volver atrás
 
-- Publicar: pruebas en verde y al día con `master`, el sí de Juan, y unir. `vigilancia.yml` comprueba que lo publicado es lo de `master` y que las cuentas responden; también lo mira cada día. Si falla, abre una incidencia asignada a Juan y la cierra sola al arreglarse.
+- Publicar: pruebas en verde y al día con `master`, el sí del dueño, y unir. `vigilancia.yml` comprueba que lo publicado es lo de `master` y que las cuentas responden; también lo mira cada día. Si falla, abre una incidencia asignada al dueño del repositorio y la cierra sola al arreglarse.
 - Volver atrás: `git revert` del cambio en una propuesta nueva, subiendo `version.json` y `sw.js` (nunca bajándolos), y se une igual. No se borra historia.
 - Antes de volver a una versión anterior, mirar si guardaba en la nube menos datos: `fundir()` de la 1.3.0 y anteriores quita los que no conoce.

@@ -1,4 +1,4 @@
-# Mira que la web publicada y las cuentas funcionan: al publicar y una vez al día. Si algo falla, abre una incidencia asignada a Juan
+# Mira que la web publicada y las cuentas funcionan: al publicar y una vez al día. Si algo falla, abre una incidencia asignada al dueño del repositorio
 # (GitHub le avisa por correo) y la cierra sola cuando se arregla.
 name: Vigilancia
 on:
