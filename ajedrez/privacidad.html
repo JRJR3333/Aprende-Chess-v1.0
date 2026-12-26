@@ -82,7 +82,7 @@ a{color:var(--cyan)} :focus-visible{outline:2px solid var(--cyan); outline-offse
 const NUBE_SI = Cuenta.registro() || Cuenta.enNube();
 document.querySelectorAll('[data-nube]').forEach(x => { x.hidden = !NUBE_SI; }); document.querySelectorAll('[data-local]').forEach(x => { x.hidden = NUBE_SI; });
 /* Quién responde. Hace falta para abrir el registro: sin esto no se publica con registro (lo comprueba pruebas/privacidad.js). */
-const RESPONSABLE = { nombre: '', correo: '' };
+const RESPONSABLE = { nombre: '', correo: 'aprendechess.app@gmail.com' };
 { const p = document.querySelector('#responsable'), { nombre, correo } = RESPONSABLE;
   if (!correo) document.querySelector('#sResp').hidden = true;
   else { const a = document.createElement('a'); a.href = 'mailto:' + correo; a.textContent = correo; p.append(nombre ? `${nombre}. Contacto: ` : 'Para cualquier duda, escriba a ', a, '.'); if (!nombre) document.querySelector('#sResp h2').textContent = 'Contacto'; } }
