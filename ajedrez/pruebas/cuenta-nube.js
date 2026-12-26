@@ -28,13 +28,15 @@ const NUBE = { proyecto: P, clave: 'prueba' };
   const ve = (p, u) => p.goto(base + u, { waitUntil: 'load' }), ls = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem('arana.profesor.' + k)), k);
   const quieto = p => p.waitForFunction(() => Cuenta.estado() === 'bien'), partidas = async (p, n) => { await p.waitForFunction(n => document.querySelectorAll('.partida').length === n, n); };
   const verClase = (p, n) => p.evaluate(n => { const v = JSON.parse(localStorage.getItem('arana.profesor.clases') || '[]'); pon(VISTAS, [...v, n]); return lista(true); }, n);
-  const crear = async (p, correo, chess) => { if (await p.locator('[data-m=crear]').getAttribute('aria-pressed') !== 'true') await p.click('[data-m=crear]'); await p.fill('#chess', chess); await p.fill('#correo', correo); await p.fill('#clave', CLAVE); await p.click('#bCorreo'); await p.waitForURL(/profesor\.html/); };
+  const crear = async (p, correo, chess) => { if (await p.locator('[data-m=crear]').getAttribute('aria-pressed') !== 'true') await p.click('[data-m=crear]'); await p.fill('#chess', chess); await p.fill('#correo', correo); await p.fill('#clave', CLAVE); await p.check('#edad'); await p.click('#bCorreo'); await p.waitForURL(/profesor\.html/); };
   const entrar = async (p, correo) => { await p.click('[data-m=entrar]'); await p.fill('#correo', correo); await p.fill('#clave', CLAVE); await p.click('#bCorreo'); await p.waitForURL(/profesor\.html/); };
   const salir = async p => { await ve(p, 'ajedrez/cuenta.html'); await p.click('#bSalir'); await p.waitForSelector('#vEntrar:not([hidden])'); };
   const bien = t => console.log('✓', t), uno = `uno${N}@ejemplo.com`, dos = `dos${N}@ejemplo.com`;
 
   const A = await movil(); await ve(A, ''); await A.waitForURL(/cuenta\.html/); await foto(A, '1-bienvenida');
-  await A.fill('#chess', 'noexiste'); await A.fill('#correo', uno); await A.fill('#clave', CLAVE); await A.click('#bCorreo'); await A.waitForSelector('#dCorreo.error'); assert.match(await A.textContent('#dCorreo'), /no conoce/);
+  await A.fill('#chess', 'noexiste'); await A.fill('#correo', uno); await A.fill('#clave', 'corta12'); await A.click('#bCorreo'); assert.ok(await A.evaluate(() => !document.querySelector('#clave').checkValidity() && !document.querySelector('#edad').checkValidity()));
+  await assert.rejects(A.evaluate(() => Cuenta.registrar({ correo: 'x@ejemplo.com', clave: 'corta12' })), /8 caracteres/); bien('sin la edad o con una contraseña corta no se registra');
+  await A.fill('#clave', CLAVE); await A.check('#edad'); await A.click('#bCorreo'); await A.waitForSelector('#dCorreo.error'); assert.match(await A.textContent('#dCorreo'), /no conoce/);
   await crear(A, uno, 'jrj3333'); await partidas(A, 2); bien('se registra con correo y salen sus partidas'); await foto(A, '2-partidas');
   await ve(A, 'ajedrez/clases.html'); await A.waitForSelector('.clase'); await verClase(A, 5); await verClase(A, 6); assert.strictEqual(await A.locator('.clase.vista i').count(), 2); await foto(A, '3-clases');
   await A.waitForTimeout(1700); await quieto(A);
@@ -62,8 +64,15 @@ const NUBE = { proyecto: P, clave: 'prueba' };
   await Promise.all([ve(A, 'ajedrez/repertorio.html'), ve(B, 'ajedrez/teoria.html')]); await Promise.all([A.evaluate(() => { Cuenta.visto('rep:a'); return Cuenta.sincronizar(); }), B.evaluate(() => { Cuenta.visto('rep:b'); return Cuenta.sincronizar(); })]); await A.evaluate(() => Cuenta.sincronizar());
   assert.deepStrictEqual(Object.keys(await ls(A, 'vistos')).sort(), ['rep:a', 'rep:b']); bien('dos aparatos a la vez no se pisan');
 
+  // sus datos: lo de esta cuenta y nada de la otra. Y el correo sin confirmar se avisa
+  await ve(A, 'ajedrez/cuenta.html'); await A.waitForSelector('#cConf:not([hidden])'); await A.click('details summary');
+  { const [f] = await Promise.all([A.waitForEvent('download'), A.click('#bDatos')]), t = fs.readFileSync(await f.path(), 'utf8'), j = JSON.parse(t); assert.strictEqual(j.cuenta.correo, uno); assert.deepStrictEqual(j.avance.clases, [2, 3, 4, 5, 6]); assert.deepStrictEqual(j.nube.avance.v.clases, [2, 3, 4, 5, 6]); assert.strictEqual(j.analisis.length, 1); assert.strictEqual(Object.values(j.nube.analisis).flatMap(x => Object.keys(x)).length, 1); assert.ok(!t.includes(dos) && !/idt|refresh/i.test(t)); }
+  bien('descarga sus datos y solo los suyos');
+  await A.evaluate(() => Partidas.guardarEntero('https://www.chess.com/game/live/22026.12.20', { x: 1 }));
   await ve(A, 'ajedrez/cuenta.html'); await A.waitForSelector('#av li'); await A.waitForTimeout(500); await foto(A, '6-cuenta'); await A.click('details summary'); await A.fill('#claveB', 'otra-cosa'); await A.click('#fBorrar button'); await A.waitForSelector('#dBorrar.error');
   await A.fill('#claveB', CLAVE); await A.click('#fBorrar button'); await A.waitForSelector('#vEntrar:not([hidden])'); await A.click('[data-m=entrar]'); await A.fill('#correo', uno); await A.fill('#clave', CLAVE); await A.click('#bCorreo'); await A.waitForSelector('#dCorreo.error'); bien('borrar la cuenta la borra');
+  { const q = await A.evaluate(async uno => ({ ls: JSON.stringify(Object.entries(localStorage)).includes(uno), ps: (await Partidas.lista({})).map(p => p.url.slice(-1)), pgn: await Partidas.pgn('https://www.chess.com/game/live/2'), an: await Partidas.entero('https://www.chess.com/game/live/22026.12.20') }), uno);
+    assert.deepStrictEqual(q, { ls: false, ps: ['1'], pgn: '', an: null }); bien('y no deja nada suyo aquí; la partida que también es de la otra cuenta se queda'); }
 
   // sin Firebase todavía: perfiles de este aparato. Y lo que ya había antes de las cuentas sigue ahí
   const D = await movil(false); await ve(D, 'ajedrez/motor.js'); await D.evaluate(() => { localStorage.setItem('arana.profesor.clases', '[1,2,3]'); localStorage.setItem('arana.profesor.periodo', '"30"'); });

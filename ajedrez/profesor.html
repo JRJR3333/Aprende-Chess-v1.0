@@ -445,7 +445,7 @@ function apuntarAnalisis(e) { apuntar(e); B.guardarAnalisis(e).catch(() => {}); 
 function guardarHistorial(an, lado, ambos) {
   if (ambos) return;
   const t = an.partida.tags, m = an.partida.meta || {}, id = idDe(an), r = an.resumen[lado];
-  apuntarAnalisis({ id, link: t.Link || t.Site || '', jugada: m.fin || 0, fecha: Date.now(), rival: lado ? t.White : t.Black, elo: P.eloDe(t, lado), ritmo: m.ritmo || ritmoDeTags(t), fin: finDe(t, lado), precision: r.precision, conPrisa: r.conPrisa || 0, grave: r.grave, error: r.error, imprecision: r.imprecision, causas: r.causas });
+  apuntarAnalisis({ id, link: t.Link || t.Site || '', jugada: m.fin || 0, fecha: Date.now(), elo: P.eloDe(t, lado), ritmo: m.ritmo || ritmoDeTags(t), fin: finDe(t, lado), precision: r.precision, conPrisa: r.conPrisa || 0, grave: r.grave, error: r.error, imprecision: r.imprecision, causas: r.causas });
 }
 function pintarHistorial() {
   const f = filtroDe(), h = origen === 'pgn' ? recientes() : orden().filter(e => jugada(e) >= f.desde && (!f.ritmo || e.ritmo === f.ritmo)); $('#hist').classList.toggle('oculto', !h.length); if (!h.length) return;

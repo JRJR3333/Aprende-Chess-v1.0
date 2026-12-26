@@ -17,6 +17,7 @@ En **Authentication → Plantillas** se puede poner en español el correo de «c
 
 - `usuarios/{uid}`: el avance (vídeos vistos, teoría, repertorio, usuario de chess.com y preferencias) en un texto JSON, `datos`.
 - `usuarios/{uid}/analisis/{AAAA-MM-n}`: el resumen de las partidas analizadas, por tramos de diez días.
+- El nombre del rival no va en el resumen. Lo que se guarda se le explica a la persona en `ajedrez/privacidad.html`.
 - Las partidas no se suben: cada aparato las trae de chess.com.
 
 ## Probarlo sin Firebase de verdad

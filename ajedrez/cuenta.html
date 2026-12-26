@@ -38,6 +38,7 @@ input:not([type=checkbox]){width:100%; min-height:48px; background:rgba(255,255,
 section+.card,.btn+.card{margin-top:12px} #vEntrar,#vCuenta{margin-bottom:12px}
 .liso{border:0; background:none; color:var(--cyan); min-height:44px; padding:0; margin-top:4px}
 .dice{min-height:0; margin:10px 0 0} .dice.error{color:var(--red)} .dice.bien{color:var(--green)}
+main a{color:var(--cyan)}
 .quien{display:flex; gap:14px; align-items:center}
 .quien i{flex:none; width:56px; height:56px; border-radius:50%; background:var(--cyan); color:var(--home); font-weight:700; font-size:26px; line-height:56px; font-style:normal; text-align:center}
 .quien div{min-width:0} .quien b{display:block; font-size:19px; overflow:hidden; text-overflow:ellipsis}
@@ -63,6 +64,7 @@ summary{cursor:pointer; min-height:44px; display:flex; align-items:center; font-
       <label for="correo">Correo</label><input id="correo" type="email" name="email" autocomplete="username" autocapitalize="off" required>
       <label for="clave">Contraseña <small id="cPista"></small></label><input id="clave" type="password" name="password" minlength="6" required>
       <label class="si-no" id="cLlevar"><input type="checkbox" id="llevar" checked><span>Añadir a la cuenta el avance que ya hay en este aparato</span></label>
+      <label class="si-no" id="cEdad"><input type="checkbox" id="edad"><span>Tengo 14 años o más y he leído <a href="privacidad.html" target="_blank" rel="noopener">qué se guarda y para qué</a></span></label>
       <button class="btn si" id="bCorreo"></button>
       <p class="dice" id="dCorreo" role="status"></p>
       <button type="button" class="liso" id="bOlvido">He olvidado la contraseña</button>
@@ -81,7 +83,8 @@ summary{cursor:pointer; min-height:44px; display:flex; align-items:center; font-
   <section id="vCuenta" hidden>
     <div class="card"><div class="quien"><i id="ini" aria-hidden="true"></i><div><b id="nom"></b><span class="nota" id="est" role="status"></span></div></div>
       <button class="btn si" id="bPasar" hidden>Crear una cuenta con correo</button>
-      <button class="btn si" id="bOtraVez" hidden>Volver a entrar</button></div>
+      <button class="btn si" id="bOtraVez" hidden>Volver a entrar</button>
+      <div id="cConf" hidden><p class="nota" id="confTxt"></p><button class="btn" id="bConf">Enviar otra vez</button><p class="dice" id="dConf" role="status"></p></div></div>
     <section id="hoy"></section><script src="hoy.js"></script>
     <div class="card"><h2>Su avance</h2><ul class="av" id="av"></ul></div>
     <form class="card" id="fUsuario"><h2>Sus partidas</h2><label for="miChess">Usuario de chess.com</label><input id="miChess" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" required><button class="btn">Guardar</button><p class="dice" id="dUsuario" role="status"></p></form>
@@ -92,7 +95,8 @@ summary{cursor:pointer; min-height:44px; display:flex; align-items:center; font-
   <section class="card" id="cOtras" hidden><h2>Otras cuentas en este aparato</h2><div id="otras"></div></section>
   <section class="card" id="cInst" hidden><h2>Tenerlo como una app</h2><p class="nota" id="iTxt"></p><button class="btn" id="bInst" hidden>Instalar</button></section>
   <details class="card"><summary>Qué se guarda y dónde</summary><div id="priv"></div>
-    <form id="fBorrar" hidden><h2 style="margin-top:16px">Borrar la cuenta</h2><p class="nota">Se borra la cuenta y todo su avance, en la nube y en este aparato. No se puede deshacer.</p><label for="claveB">Su contraseña</label><input id="claveB" type="password" autocomplete="current-password" required><button class="btn mal">Borrar mi cuenta para siempre</button><p class="dice" id="dBorrar" role="status"></p></form>
+    <button class="btn" id="bDatos">Descargar mis datos</button><p class="dice" id="dDatos" role="status"></p>
+    <form id="fBorrar" hidden><h2 style="margin-top:16px">Borrar la cuenta</h2><p class="nota">Se borran la cuenta, su avance y sus partidas, en la nube y en este aparato. En otro aparato donde haya entrado puede quedar una copia: bórrela desde los ajustes de su navegador. No se puede deshacer.</p><label for="claveB">Su contraseña</label><input id="claveB" type="password" autocomplete="current-password" required><button class="btn mal">Borrar mi cuenta para siempre</button><p class="dice" id="dBorrar" role="status"></p></form>
   </details>
 </main>
 <script src="partidas.js"></script>
@@ -114,7 +118,7 @@ const nube = C.configurada(), p = C.perfil();
 const llevable = () => !C.enNube() && C.hayAvance();
 function ponerModo(m) {
   modo = m; $('#modos').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); const crear = m === 'crear';
-  $('#cChess').hidden = !crear; $('#bOlvido').hidden = crear; $('#bCorreo').textContent = crear ? 'Crear mi cuenta' : 'Entrar'; $('#cPista').textContent = crear ? '(6 caracteres o más)' : '';
+  $('#cChess').hidden = !crear; $('#bOlvido').hidden = crear; $('#bCorreo').textContent = crear ? 'Crear mi cuenta' : 'Entrar'; $('#cPista').textContent = crear ? `(${C.CLAVE_MIN} caracteres o más)` : ''; $('#clave').minLength = crear ? C.CLAVE_MIN : 6; $('#cEdad').hidden = !crear; $('#edad').required = crear;
   $('#clave').autocomplete = crear ? 'new-password' : 'current-password'; $('#cLlevar').hidden = !llevable(); dice('#dCorreo');
 }
 $('#modos').onclick = e => { const b = e.target.closest('button'); if (b) ponerModo(b.dataset.m); };
@@ -136,8 +140,17 @@ const EST = { subiendo: 'Guardando…', bien: 'Avance guardado en la nube', red:
 function pintarEstado() { if (!p) return; const e = C.estado(); $('#est').textContent = p.tipo === 'nube' ? (EST[e] || p.correo) : 'Solo en este aparato'; $('#bOtraVez').hidden = e !== 'sesion'; }
 async function verCuenta() {
   $('#vCuenta').hidden = false; $('#ini').textContent = (p.nombre || '?').slice(0, 1).toUpperCase(); $('#nom').textContent = p.correo || p.nombre; $('#miChess').value = C.usuario();
-  $('#bPasar').hidden = p.tipo === 'nube' || !nube; $('#bClave').hidden = $('#fBorrar').hidden = p.tipo !== 'nube'; pintarEstado(); await pintarAvance();
+  $('#bPasar').hidden = p.tipo === 'nube' || !nube; $('#bClave').hidden = $('#fBorrar').hidden = p.tipo !== 'nube'; pintarEstado(); verConfirmado(); await pintarAvance();
 }
+async function verConfirmado() {   // sin confirmar puede usarla igual: solo se avisa
+  if (await C.confirmado() !== false) return;
+  $('#confTxt').textContent = `Falta confirmar su correo. Le enviamos un mensaje a ${p.correo}: pulse el enlace. Si el correo está mal escrito, no podrá recuperar la contraseña.`; $('#cConf').hidden = false;
+}
+$('#bConf').onclick = () => hacer($('#bConf'), '#dConf', 'Un momento…', async () => { await C.reenviar(); dice('#dConf', 'Enviado. Mire también en «no deseado».', 'bien'); });
+$('#bDatos').onclick = () => hacer($('#bDatos'), '#dDatos', 'Preparando el archivo…', async () => {
+  const u = URL.createObjectURL(new Blob([JSON.stringify(await C.datos(), null, 1)], { type: 'application/json' })), a = document.createElement('a');
+  a.href = u; a.download = 'aprende-chess-mis-datos.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); dice('#dDatos', 'Listo. El archivo lleva su cuenta, su avance y sus análisis.', 'bien');
+});
 let clases = null, temas = null;
 async function pintarAvance() {
   if (!clases) { clases = await fetch('clases/indice.json').then(r => r.json()).catch(() => []); await new Promise(ok => { const s = document.createElement('script'); s.src = 'teoria/temas.js'; s.onload = s.onerror = ok; document.head.appendChild(s); }); temas = self.Teoria ? self.Teoria.TEMAS : []; }
@@ -157,7 +170,7 @@ const otras = C.otras().filter(o => o.tipo === 'local' || nube);
 $('#cOtras').hidden = !otras.length; if (!p) $('#vEntrar').before($('#cOtras'));   // al salir de una, las demás van delante
 $('#otras').innerHTML = otras.map((o, i) => `<button class="otra" data-i="${i}"><b>${esc(o.correo || o.nombre)}</b><small>${o.tipo === 'nube' ? 'pide contraseña' : 'chess.com'}</small></button>`).join('');
 $('#otras').onclick = async e => { const b = e.target.closest('button'); if (!b) return; const o = otras[+b.dataset.i]; b.disabled = true; if (o.tipo === 'nube') { if (p) { await C.salir(); return location.replace('cuenta.html?entrar=' + encodeURIComponent(o.id) + cola().replace('?', '&')); } b.disabled = false; verEntrar('entrar', o.correo); return $('#clave').focus(); } if (C.enNube()) await C.salir(); C.cambiarA(o.id); aPartidas(); };
-$('#priv').innerHTML = '<p class="nota">Sus partidas son públicas en chess.com: las leo de allí y se quedan en este aparato. Nunca le pido la contraseña de chess.com.</p>' + (nube ? '<p class="nota">Con una cuenta de correo se guardan en Firebase, un servicio de Google: su correo, su usuario de chess.com, los vídeos vistos, los ejercicios, el repertorio y el resumen de sus partidas analizadas. La contraseña la guarda Google cifrada: nadie la ve. Su avance solo lo ven usted y quien administra la app.</p><p class="nota">Sin cuenta de correo, no se sube nada.</p>' : '<p class="nota">Su avance se queda en este aparato: no se sube nada.</p>') + '<p class="nota">No hay anuncios ni se siguen sus visitas.</p>';
+$('#priv').innerHTML = '<p class="nota">Sus partidas son públicas en chess.com: las leo de allí y se quedan en este aparato. Nunca le pido la contraseña de chess.com.</p>' + (nube ? '<p class="nota">Con una cuenta de correo se guardan en Firebase, un servicio de Google: su correo, su usuario de chess.com, los vídeos vistos, los ejercicios, el repertorio y el resumen de sus partidas analizadas. La contraseña la guarda Google cifrada: nadie la ve. Su avance solo lo ven usted y quien administra la app.</p><p class="nota">Sin cuenta de correo, no se sube nada.</p>' : '<p class="nota">Su avance se queda en este aparato: no se sube nada.</p>') + '<p class="nota">No hay anuncios ni se siguen sus visitas. <a href="privacidad.html">Privacidad y licencias</a></p>';
 if (!matchMedia('(display-mode: standalone)').matches && !navigator.standalone) {
   if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) { $('#cInst').hidden = false; $('#iTxt').textContent = 'En Safari, pulse Compartir y luego «Añadir a pantalla de inicio». El icono nuevo empieza vacío: entre con su cuenta de correo y sale todo su avance.'; }
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); $('#cInst').hidden = $('#bInst').hidden = false; $('#iTxt').textContent = 'Con su icono, a pantalla completa y también sin conexión.'; $('#bInst').onclick = async () => { e.prompt(); await e.userChoice; $('#cInst').hidden = true; }; });

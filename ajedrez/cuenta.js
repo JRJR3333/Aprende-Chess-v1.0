@@ -217,7 +217,9 @@ async function mirarChess(u) {
 const usuario = () => lee(PRE + 'usuario', {}).chesscom || '';
 function ponUsuario(u) { const us = lee(PRE + 'usuario', {}); us.chesscom = u; pon(PRE + 'usuario', us); pon(PRE + 'fuente', 'chesscom'); quita(PRE + 'stats'); cambio('usuario'); cambio('fuente'); if (perfil() && perfil().tipo === 'local') { perfil().nombre = u; guardaReg(); } }
 const deNube = correo => ({ tipo: 'nube', correo, nombre: correo.split('@')[0] });
+const CLAVE_MIN = 8;   // solo para cuentas nuevas: las de antes pueden tener 6
 async function registrar({ correo, clave, chess, llevar }) {
+  if (String(clave || '').length < CLAVE_MIN) throw new Fallo(`La contraseña necesita al menos ${CLAVE_MIN} caracteres.`, 'WEAK_PASSWORD');
   const u = await mirarChess(chess), r = await auth('signUp', { email: correo, password: clave, returnSecureToken: true });
   guardaSesion(r.localId, r.idToken, r.refreshToken, r.expiresIn); await pasar(r.localId, deNube(correo), llevar); if (u && u !== usuario()) ponUsuario(u);
   auth('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: r.idToken }).catch(() => {});
@@ -236,6 +238,21 @@ async function salir() {
   poner('invitado'); estado = '';
 }
 const olvidada = correo => auth('sendOobCode', { requestType: 'PASSWORD_RESET', email: correo });
+/* ¿Ha confirmado el correo? null si no se sabe (sin conexión, o sin cuenta de correo) */
+async function confirmado() { if (!enNube() || !configurada()) return null; try { const r = await auth('lookup', { idToken: await ficha(reg.activa) }); return !!(r.users && r.users[0] && r.users[0].emailVerified); } catch (e) { return null; } }
+const reenviar = async () => auth('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: await ficha(reg.activa) });
+/* Todo lo que se guarda de la cuenta activa, para que se lo pueda llevar: lo de este aparato y, si tiene correo, lo que hay en la nube tal cual */
+async function datos() {
+  const id = reg.activa, p = perfil() || { tipo: 'invitado' }, r = { app: 'Aprende Chess', fecha: new Date().toISOString(), cuenta: { tipo: p.tipo, correo: p.correo, nombre: p.nombre }, avance: local().v, analisis: root.Partidas ? await root.Partidas.analisis() : [] };
+  if (!enNube()) return r;
+  const u = ((await auth('lookup', { idToken: await ficha(id) })).users || [])[0] || {}, dia = x => x ? new Date(+x).toISOString() : undefined;
+  Object.assign(r.cuenta, { id, correoConfirmado: !!u.emailVerified, creada: dia(u.createdAt), ultimaEntrada: dia(u.lastLoginAt) });
+  const lee1 = d => { const t = d.fields && d.fields.datos && d.fields.datos.stringValue; try { return JSON.parse(t); } catch (e) { return t; } };
+  r.nube = { avance: null, analisis: {} };
+  try { r.nube.avance = lee1(await fs(id, `/usuarios/${id}`)); } catch (e) { if (!/NOT_FOUND|^404$/.test(e.cod)) throw e; }
+  let pag = ''; do { const l = await fs(id, `/usuarios/${id}/analisis?pageSize=100${pag && '&pageToken=' + encodeURIComponent(pag)}`); for (const d of l.documents || []) r.nube.analisis[d.name.split('/').pop()] = lee1(d); pag = l.nextPageToken || ''; } while (pag);
+  return r;
+}
 async function borrarCuenta(clave) {   // la nube y este aparato
   const id = reg.activa; if (!enNube()) return; const r = await auth('signInWithPassword', { email: perfil().correo, password: clave, returnSecureToken: true });
   if (r.localId !== id) throw new Fallo('El correo o la contraseña no son correctos.', 'INVALID_PASSWORD'); guardaSesion(id, r.idToken, r.refreshToken, r.expiresIn);
@@ -245,8 +262,12 @@ async function borrarCuenta(clave) {   // la nube y este aparato
     await fs(id, ':commit', { writes: l.map(d => ({ delete: d.name })) });
   }
   await fs(id, ':commit', { writes: [{ delete: docu(id) }] }); await auth('delete', { idToken: r.idToken });
+  const u = usuario();
   quitaSesion(id); poner('invitado'); quita(FOTO + id); quita(SINC + id); delete reg.perfiles[id]; guardaReg(); estado = '';
-  if (root.Partidas) await root.Partidas.borrarAnalisis(id).catch(() => {});
+  if (root.Partidas) {   // también sus partidas, menos las que use otra cuenta de este aparato
+    const deOtra = f => { try { return JSON.parse(f.usuario).chesscom; } catch (e) { return ''; } }, otros = [usuario(), ...Object.keys(reg.perfiles).map(k => deOtra(lee(FOTO + k, {})))].filter(Boolean);
+    await root.Partidas.borrarAnalisis(id); await root.Partidas.borrarPartidas(u, otros, !Object.keys(reg.perfiles).length && !hay());
+  }
 }
 /* Las cuentas que hay en este aparato, sin la que está puesta */
 const otras = () => Object.entries(reg.perfiles).filter(([id]) => id !== reg.activa).map(([id, p]) => Object.assign({ id }, p));
@@ -257,5 +278,5 @@ root.addEventListener('storage', e => { if (e.key === REG && e.newValue && JSON.
 root.addEventListener('online', () => pronto(500));
 document.addEventListener('visibilitychange', () => { if (enNube()) sincronizar().catch(() => {}); });   // al salir sube lo último; al volver trae lo de otro aparato
 root.addEventListener('load', () => pronto(100));
-root.Cuenta = { activa, perfil, viejas: () => reg.viejas, empezado: () => !!reg.empezado, configurada, enNube, hayAvance: hay, cambio, cambioAnalisis, visto, estaVisto, hecho, racha, segundo, usuario, ponUsuario, mirarChess, registrar, entrar, entrarLocal, salir, olvidada, borrarCuenta, otras, cambiarA, seguirSin, sincronizar, estado: () => estado };
+root.Cuenta = { activa, perfil, viejas: () => reg.viejas, empezado: () => !!reg.empezado, configurada, enNube, hayAvance: hay, cambio, cambioAnalisis, visto, estaVisto, hecho, racha, segundo, usuario, ponUsuario, mirarChess, registrar, entrar, entrarLocal, salir, olvidada, confirmado, reenviar, datos, borrarCuenta, CLAVE_MIN, otras, cambiarA, seguirSin, sincronizar, estado: () => estado };
 })(typeof self !== 'undefined' ? self : this);
