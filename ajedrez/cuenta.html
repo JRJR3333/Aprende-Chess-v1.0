@@ -132,7 +132,7 @@ $('#bOlvido').onclick = () => { const c = $('#correo').value.trim(); if (!c) { d
 $('#bSin').onclick = () => { C.seguirSin(); aPartidas(); }; $('#bVolver').onclick = otraVez;
 
 /* ───── Su cuenta ───── */
-const EST = { subiendo: 'Guardando…', bien: 'Avance guardado en la nube', red: 'Sin conexión: se guardará al volver', sesion: 'Hay que volver a entrar para guardar en la nube', fallo: 'No he podido guardar en la nube. Lo intentaré otra vez' };
+const EST = { subiendo: 'Guardando…', bien: 'Avance guardado en la nube', red: 'Sin conexión: se guardará al volver', sesion: 'Hay que volver a entrar para guardar en la nube', fallo: 'No he podido guardar en la nube. Lo intentaré otra vez', parte: 'Guardado en la nube, salvo algunas partidas analizadas', roto: 'No puedo leer su avance de la nube. No lo he tocado, y lo de este aparato sigue aquí' };
 function pintarEstado() { if (!p) return; const e = C.estado(); $('#est').textContent = p.tipo === 'nube' ? (EST[e] || p.correo) : 'Solo en este aparato'; $('#bOtraVez').hidden = e !== 'sesion'; }
 async function verCuenta() {
   $('#vCuenta').hidden = false; $('#ini').textContent = (p.nombre || '?').slice(0, 1).toUpperCase(); $('#nom').textContent = p.correo || p.nombre; $('#miChess').value = C.usuario();
