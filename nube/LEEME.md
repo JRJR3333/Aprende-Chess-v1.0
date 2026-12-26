@@ -17,6 +17,7 @@ En **Authentication → Plantillas** se puede poner en español el correo de «c
 
 - `usuarios/{uid}`: el avance (vídeos vistos, teoría, repertorio, usuario de chess.com y preferencias) en un texto JSON, `datos`.
 - `usuarios/{uid}/analisis/{AAAA-MM-n}`: el resumen de las partidas analizadas, por tramos de diez días.
+- El nombre del rival no va en el resumen. Lo que se guarda se le explica a la persona en `ajedrez/privacidad.html`.
 - Las partidas no se suben: cada aparato las trae de chess.com.
 - El nombre del rival no se sube (`sinRival`).
 - Lo que guarde una versión más nueva y esta no conozca se devuelve tal cual, y un texto que no se puede leer no se pisa. Una clave nueva puede salir sin miedo a las pestañas antiguas **desde la versión que lleva esto**; la 1.3.0 y anteriores sí la borrarían.
