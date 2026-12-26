@@ -33,7 +33,7 @@ const NUBE = { proyecto: P, clave: 'prueba' };
   const salir = async p => { await ve(p, 'ajedrez/cuenta.html'); await p.click('#bSalir'); await p.waitForSelector('#vEntrar:not([hidden])'); };
   const bien = t => console.log('✓', t), uno = `uno${N}@ejemplo.com`, dos = `dos${N}@ejemplo.com`;
 
-  const A = await movil(); await ve(A, ''); await A.waitForURL(/cuenta\.html/); await foto(A, '1-bienvenida');
+  const A = await movil(); await ve(A, ''); await A.waitForURL(/empezar\.html/); await foto(A, '1-bienvenida'); await ve(A, 'ajedrez/cuenta.html');
   await A.fill('#chess', 'noexiste'); await A.fill('#correo', uno); await A.fill('#clave', CLAVE); await A.click('#bCorreo'); await A.waitForSelector('#dCorreo.error'); assert.match(await A.textContent('#dCorreo'), /no conoce/);
   await crear(A, uno, 'jrj3333'); await partidas(A, 2); bien('se registra con correo y salen sus partidas'); await foto(A, '2-partidas');
   await ve(A, 'ajedrez/clases.html'); await A.waitForSelector('.clase'); await verClase(A, 5); await verClase(A, 6); assert.strictEqual(await A.locator('.clase.vista i').count(), 2); await foto(A, '3-clases');
@@ -96,7 +96,8 @@ const NUBE = { proyecto: P, clave: 'prueba' };
 
   // sin Firebase todavía: perfiles de este aparato. Y lo que ya había antes de las cuentas sigue ahí
   const D = await movil(false); await ve(D, 'ajedrez/motor.js'); await D.evaluate(() => { localStorage.setItem('arana.profesor.clases', '[1,2,3]'); localStorage.setItem('arana.profesor.periodo', '"30"'); });
-  await ve(D, ''); await D.waitForURL(/profesor\.html/); await partidas(D, 2); assert.deepStrictEqual(await ls(D, 'clases'), [1, 2, 3]); bien('quien ya la usaba sigue igual, sin registrarse');
+  await ve(D, ''); await D.waitForURL(/profesor\.html/); await D.waitForSelector('#avUsuario', { state: 'visible' }); assert.strictEqual(((await ls(D, 'usuario')) || {}).chesscom || '', ''); await D.fill('#avUsuario', 'jrj3333'); await D.press('#avUsuario', 'Enter');
+  await partidas(D, 2); assert.deepStrictEqual(await ls(D, 'clases'), [1, 2, 3]); bien('quien ya la usaba escribe su usuario una vez y conserva su avance');
   await D.evaluate(() => Partidas.guardarAnalisis({ id: 'viejo', fecha: 1 })); await ve(D, 'ajedrez/cuenta.html'); assert.ok(await D.isHidden('#fCorreo')); await foto(D, '7-sin-nube'); await D.fill('#soloChess', 'jrj3333'); await D.click('#bChess'); await D.waitForURL(/profesor\.html/); await partidas(D, 2);
   assert.deepStrictEqual(await ls(D, 'clases'), [1, 2, 3]); assert.strictEqual((await D.evaluate(() => Partidas.analisis())).length, 1);
   await salir(D); await D.evaluate(() => Partidas.guardarAnalisis({ id: 'invitado', fecha: 1 })); await D.fill('#soloChess', 'ana'); await D.click('#bChess'); await D.waitForURL(/profesor\.html/); await partidas(D, 1); assert.strictEqual(await ls(D, 'clases'), null);
