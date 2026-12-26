@@ -3,25 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090a14">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-title" content="Aprende Chess">
 <title>Privacidad y licencias · Profesor de ajedrez</title>
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="estilo.css">
 <style>
 /* Qué se guarda, quién responde y las licencias. Si cambia lo que se guarda (NUBE_CLAVES en cuenta.js), se cambia también aquí. */
-main{max-width:640px}
-h1{font-size:26px; line-height:1.2; margin:12px 4px 6px} h3{font-size:16px; margin:16px 0 4px}
+h3{font-size:16px; margin:16px 0 4px}
 p,li{line-height:1.5} ul{margin:6px 0; padding-left:20px} li{margin:4px 0; overflow-wrap:anywhere}
-main a{color:var(--cyan)} .intro{margin:0 4px 16px}
+main a{color:var(--cyan)} .intro{margin:0 0 16px}
 </style>
 </head>
 <body>
 <script src="nube.js"></script>
 <script src="cuenta.js"></script>
-<script src="nav.js" data-aqui="privacidad"></script>
+<script src="nav.js" data-aqui="ajustes" data-tit="Privacidad y licencias" data-atras="cuenta.html"></script>
 <main>
-  <h1>Privacidad y licencias</h1>
   <p class="intro nota">En vigor desde la versión que está usando.</p>
 
   <section class="card"><h2>En pocas palabras</h2><ul>
@@ -30,8 +28,8 @@ main a{color:var(--cyan)} .intro{margin:0 4px 16px}
     <li data-nube>Con cuenta de correo, se guarda en Firebase, de Google, para que le siga a otros aparatos.</li>
     <li>No hay anuncios, no se venden datos y no se siguen sus visitas.</li>
     <li>Nunca se le pide la contraseña de chess.com ni la de Lichess.</li>
-    <li data-local>Puede descargar sus datos cuando quiera en <a href="cuenta.html">Su cuenta</a> y volver a cargarlos ahí o en otro aparato. Si borra los datos del navegador sin una copia, el avance se pierde. Para borrarlos, borre los datos de esta web en su navegador.</li>
-    <li data-nube>Puede descargar sus datos o borrar la cuenta cuando quiera, en <a href="cuenta.html">Su cuenta</a>.</li></ul></section>
+    <li data-local>Puede descargar sus datos cuando quiera en <a href="cuenta.html">Ajustes</a> y volver a cargarlos ahí o en otro aparato. Si borra los datos del navegador sin una copia, el avance se pierde. Para borrarlos, borre los datos de esta web en su navegador.</li>
+    <li data-nube>Puede descargar sus datos o borrar la cuenta cuando quiera, en <a href="cuenta.html">Ajustes</a>.</li></ul></section>
 
   <section class="card" id="sResp"><h2>Quién responde de sus datos</h2>
     <p id="responsable"></p></section>
@@ -60,7 +58,7 @@ main a{color:var(--cyan)} .intro{margin:0 4px 16px}
     <p>Mientras tenga la cuenta. Al borrarla se eliminan sus datos de la nube y de este aparato. Google puede tardar hasta 180 días en quitar los datos de acceso de sus copias, y guarda las direcciones IP unas semanas. En otros aparatos donde haya entrado puede quedar una copia hasta que borre los datos de esta web.</p></section>
 
   <section class="card" data-nube><h2>Sus derechos</h2>
-    <p>Puede pedir ver, corregir, borrar o llevarse sus datos, limitar su uso u oponerse. Lo más rápido es hacerlo usted en <a href="cuenta.html">Su cuenta</a>; para lo demás, escriba al contacto de arriba. Si cree que no se ha respetado algo, puede reclamar ante la <a href="https://www.aepd.es" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
+    <p>Puede pedir ver, corregir, borrar o llevarse sus datos, limitar su uso u oponerse. Lo más rápido es hacerlo usted en <a href="cuenta.html">Ajustes</a>; para lo demás, escriba al contacto de arriba. Si cree que no se ha respetado algo, puede reclamar ante la <a href="https://www.aepd.es" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
     <p>Para crear una cuenta hay que tener 14 años o más.</p></section>
 
   <section class="card" id="licencias"><h2>Licencias</h2>

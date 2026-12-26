@@ -3,20 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090a14">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-title" content="Aprende Chess">
 <title>Clases de ajedrez</title>
 <link rel="stylesheet" href="estilo.css">
 <style>
 /* Las clases del profesor (0.63.0): lista de clases y reproductor con su voz. El tablero lo dibuja clases/dibujo.js y,
    desde la 0.64.0, las clases en 3D (formato 3) clases/tres/clase3d.js. */
-.clase{display:flex; gap:12px; align-items:center; width:100%; text-align:left; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:0 0 10px; min-height:64px}
-.clase b{display:block; font-size:16px}
-.clase em{font-style:normal; font-weight:800; font-size:13px; line-height:1; background:var(--cyan); color:var(--home); border-radius:6px; padding:3px 6px; vertical-align:middle}
-.clase span{display:block; color:var(--muted); font-size:15px; line-height:1.35; margin-top:3px}
-.clase i{font-style:normal; font-size:26px; color:var(--pink); flex:none; width:30px; text-align:center}
-.clase.vista i{flex:none; width:30px; height:30px; line-height:30px; border-radius:50%; background:var(--green); color:var(--home); font-size:18px; font-weight:800}
-.clase .av{font-style:italic}
+.clase>i{flex:none; width:52px; height:52px; border-radius:50%; display:grid; place-items:center; background:var(--oro); color:var(--sobre-oro); font-style:normal; font-size:20px; padding-left:3px}
+.clase.vista>i{background:var(--suave); color:var(--hondo); font-weight:800; padding:0}
 .clase strong{color:var(--ink); font-weight:600; white-space:nowrap}
 </style>
 </head>
@@ -24,15 +19,15 @@
 <script src="nube.js"></script>
 <script src="cuenta.js"></script>
 <script src="general.js"></script>
-<script src="nav.js" data-aqui="clases"></script>
+<script src="nav.js" data-aqui="aprender" data-tit="Clases en vídeo" data-atras="aprender.html"></script>
 <main id="lista" aria-live="polite"><p class="nota">Cargando las clases…</p></main>
 <script src="piezas.js"></script>
 <script src="clases/dibujo.js"></script>
 <script src="clases/tres/guion.js"></script>
 <script src="clases/tres/sonido.js"></script>
 <script src="clases/tres/reproductor.js"></script>
+<script src="hoja.js"></script>
 <script src="visor.js"></script>
-<script src="instalar.js"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search);
@@ -40,17 +35,18 @@ const VISTAS = 'arana.profesor.clases';   // números de las clases ya vistas
 const lee = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return; } Cuenta.cambio(k); };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const nn = n => String(n).padStart(2, '0'), min = s => Math.max(1, Math.round(s / 60)) + ' min';
+const nn = n => String(n).padStart(2, '0'), min = s => Math.max(1, Math.round(s / 60)) + '\u00a0min';
 /* ───── La lista ───── */
 const sitio = c => { const s = Cuenta.segundo(`clases/${nn(c.n)}.json`); return s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : ''; };   // por dónde lo dejó
 let indice = [];
+const tit = c => c.nombre.split(':')[0], sub = c => { const s = c.nombre.split(':').slice(1).join(':').trim(); return s && s[0].toUpperCase() + s.slice(1); };
 async function lista(vuelve) {
   try { indice = General.clases(await (await fetch('clases/indice.json', { cache: 'no-cache' })).json()); }
   catch (e) { $('#lista').innerHTML = '<p class="nota">No he podido cargar las clases. Compruebe la conexión.</p>'; return; }
   const vistas = lee(VISTAS, []), q = +Q.get('n'), pide = !vuelve && q, esta = indice.some(c => c.n === q);
   const nuevas = indice.filter(c => !vistas.includes(c.n)).length;
-  $('#lista').innerHTML = (pide && !esta ? '<p class="nota" role="status"><b>Esa clase no está disponible. Aquí tiene las demás.</b></p>' : '') + `<p class="nota">${nuevas ? `Tiene ${nuevas === 1 ? 'una clase nueva' : nuevas + ' clases nuevas'}.` : 'Ha visto todas las clases.'}${General.propia() ? ' Cada día llega una: aperturas, táctica, finales y estrategia.' : ''}</p>` +
-    indice.slice().reverse().map(c => `<button class="clase${vistas.includes(c.n) ? ' vista' : ''}" data-n="${c.n}"><i${vistas.includes(c.n) ? ' role="img" aria-label="Vista"' : ' aria-hidden="true"'}>${vistas.includes(c.n) ? '✓' : '▶'}</i><div><b>${esc(c.titulo)}${c.formato === 3 ? ' <em>3D</em>' : ''}</b><span>${General.propia() || !c.titulo.includes(c.tema) ? esc(c.tema) + ' · ' : ''}${esc(c.nombre)} · ${min(c.duracion)}${sitio(c) ? ` · <strong>sigue en ${sitio(c)}</strong>` : ''}</span>${c.aviso ? `<span class="av">${esc(c.aviso)}</span>` : ''}</div></button>`).join('');
+  $('#lista').innerHTML = (pide && !esta ? '<p class="nota" role="status"><b>Esa clase no está disponible. Aquí tiene las demás.</b></p>' : '') + `<p class="nota">${nuevas ? `Tiene ${nuevas === 1 ? 'una clase nueva' : nuevas + ' clases nuevas'}.` : 'Ha visto todas las clases.'}</p>` +
+    '<div>' + indice.slice().reverse().map(c => `<button class="row clase${vistas.includes(c.n) ? ' vista' : ''}" data-n="${c.n}"><i${vistas.includes(c.n) ? ' role="img" aria-label="Vista"' : ' aria-hidden="true"'}>${vistas.includes(c.n) ? '✓' : '▶'}</i><span>${esc(tit(c))}<small>${sub(c) ? esc(sub(c)) + '<br>' : ''}${esc(c.titulo)} · ${min(c.duracion)}${sitio(c) ? ` · <strong>sigue en ${sitio(c)}</strong>` : ''}${c.aviso ? `<br>${esc(c.aviso)}` : ''}</small></span></button>`).join('') + '</div>';
   document.querySelectorAll('.clase').forEach(b => b.onclick = () => abrir(+b.dataset.n));
   if (pide && esta) abrir(q, true);
 }

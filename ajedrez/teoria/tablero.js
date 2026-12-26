@@ -45,7 +45,7 @@ function TableroVivo(caja, opc) {
   function corona() {
     return new Promise(ok => { const d = document.createElement('div'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '¿Qué pieza quiere?'); d.style.cssText = 'position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:8px;align-content:center;justify-content:center;background:rgba(9,10,20,.8);border-radius:8px;z-index:2';
       const fin = p => { d.remove(); ok(p); }; d.onclick = e => { if (e.target === d) fin(''); };
-      for (const p of 'qrbn') { const b = document.createElement('button'); b.type = 'button'; b.textContent = NOM[p]; b.style.cssText = 'min-height:48px;min-width:40%;border:0;border-radius:10px;background:#5ee8ff;color:#090a14;font:600 16px system-ui,sans-serif'; b.onclick = () => fin(p); d.appendChild(b); }
+      for (const p of 'qrbn') { const b = document.createElement('button'); b.type = 'button'; b.textContent = NOM[p]; b.style.cssText = 'min-height:48px;min-width:40%;border:0;border-radius:10px;background:#fff;color:#14211b;font:600 16px system-ui,sans-serif'; b.onclick = () => fin(p); d.appendChild(b); }
       caja.appendChild(d); d.querySelector('button').focus(); });
   }
   cv.addEventListener('pointerdown', e => {

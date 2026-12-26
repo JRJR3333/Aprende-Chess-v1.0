@@ -3,169 +3,137 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090a14">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-title" content="Aprende Chess">
 <title>Profesor de ajedrez</title>
 <link rel="stylesheet" href="estilo.css">
 <style>
-/* El profesor de ajedrez de la araña (0.61.0). Mismo estilo que la sala: rejilla, puntos y líneas. */
-.tabs{display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap}
-.tabs button{border:1px solid var(--line); background:none; border-radius:999px; min-height:44px; padding:6px 16px; font-size:15px}
-.tabs button[aria-pressed=true]{background:var(--cyan); color:var(--home); border-color:var(--cyan)}
+/* Inicio y Partidas (1.8.0: dos pestañas de esta página, #inicio y #partidas), con «Mi progreso», el resumen del periodo y la ficha de una partida. */
 input[type=text]{flex:1; min-width:160px}
-textarea{width:100%; min-height:130px; font:13px/1.4 var(--mono)}
-.lista{display:flex; flex-direction:column; gap:6px; margin-top:10px}
-.partida{display:flex; align-items:center; gap:10px; text-align:left; border:1px solid var(--line); background:rgba(255,255,255,.03); border-radius:12px; padding:10px 12px; min-height:52px}
-.partida .res{font:700 14px var(--mono); width:46px; text-align:center; border-radius:8px; padding:4px 0}
-.gana{background:rgba(61,255,153,.18); color:var(--green)} .pierde{background:rgba(255,79,109,.18); color:var(--red)} .tablas{background:rgba(255,255,255,.1)}
-.partida .q{flex:1; min-width:0}
-.partida .q b{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.partida .q small{color:var(--muted); font-size:14px}
-.cifras{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; text-align:center}
-.cifras div{border:1px solid var(--line); border-radius:12px; padding:10px 4px}
-.cifras b{display:block; font:700 24px var(--mono)}
-.cifras small{color:var(--muted); font-size:13px}
-.marca{display:inline-block; font:700 12px var(--mono); padding:2px 7px; border-radius:6px; color:var(--home); margin-right:6px; vertical-align:2px}
-.jugadas{font:14px/1.9 var(--mono); word-spacing:2px}
-.jugadas span{padding:2px 4px; border-radius:5px; white-space:nowrap}
-.curva{width:100%; height:90px; display:block}
-.periodos{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:12px 0}
-.periodos button{border:1px solid var(--line); background:none; border-radius:10px; min-height:44px; font-size:15px}
-.periodos button[aria-pressed=true]{background:var(--cyan); color:var(--home); border-color:var(--cyan); font-weight:600}
-#cuentas{margin-top:8px}
-.dice{color:var(--red); margin:8px 0 0} .dice:empty{display:none}
-.cuenta{display:flex; align-items:center; gap:10px; margin:0 0 4px}
-.cuenta p{flex:1; margin:0}
-.wdl{display:flex; height:10px; border-radius:5px; overflow:hidden; margin:12px 0 6px; gap:2px}
-.wdl i{display:block}
-.ap{width:100%; border-collapse:collapse; font-size:15px; margin:4px 0 12px}
-.ap caption{text-align:left; font-weight:600; padding:6px 0}
-.ap td{padding:7px 0; border-top:1px solid var(--line)} .ap td+td{text-align:right; color:var(--muted); white-space:nowrap; padding-left:10px}
-#video{position:fixed; inset:0; z-index:20; background:rgba(9,10,20,.97); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
-#video[hidden]{display:none}
-#video canvas{max-width:100%; max-height:calc(100dvh - 120px); aspect-ratio:720/1000; border-radius:12px; border:1px solid var(--line)}
-#video .fila{justify-content:center}
+textarea{width:100%; min-height:130px; font:16px/1.4 var(--mono)}
 .oculto{display:none!important}
+.partida .res{flex:none; width:44px; height:44px; border-radius:14px; display:grid; place-items:center; font:800 18px var(--tit)}
+.gana{background:var(--suave); color:var(--hondo)} .pierde{background:var(--rojo-suave); color:var(--red)} .tablas{background:var(--card); color:var(--muted)}
+.partida .q b{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap} .partida .val{max-width:36%}
+.cifras{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; text-align:center}
+.cifras div{padding:6px 0} .cifras b{display:block; font:800 24px var(--tit)} .cifras small{color:var(--muted); font-size:14px}
+.marca{display:inline-block; font:700 13px var(--mono); padding:2px 7px; border-radius:6px; color:var(--ink); margin-right:6px; vertical-align:2px}
+.jugadas{font:14px/1.9 var(--mono); word-spacing:2px} .jugadas span{padding:2px 4px; border-radius:5px; white-space:nowrap}
+.curva{width:100%; height:90px; display:block; border-radius:10px; background:var(--card)}
+.dice{color:var(--red); margin:8px 0 0} .dice:empty{display:none}
+#msg{margin:0 0 4px}
+.wdl{display:flex; height:14px; border-radius:7px; overflow:hidden; margin:4px 0 12px; gap:2px} .wdl i{display:block}
+.ap{width:100%; border-collapse:collapse; margin:4px 0 16px} .ap caption{text-align:left; font:700 17px var(--tit); padding:6px 0}
+.ap td{padding:10px 0; border-top:1px solid var(--line)} .ap td+td{text-align:right; color:var(--muted); white-space:nowrap; padding-left:10px}
+#video{position:fixed; inset:0; z-index:20; background:rgba(9,10,20,.97); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
+#video canvas{max-width:100%; max-height:calc(100dvh - 120px); aspect-ratio:720/1000; border-radius:12px} #video .fila{justify-content:center}
+/* La tarjeta de lo que toca ahora */
+#ahora{background:var(--cyan); color:#fff; border-radius:26px; padding:18px 20px 10px; margin:0 0 20px}
+#ahora .ah-n{color:#dcf3e8} #ahora h2{font-size:24px; font-weight:800; line-height:1.15; margin:2px 0 4px} #ahora .nota{color:#dcf3e8; margin:0}
+#ahora canvas{display:block; width:min(100%,36dvh); aspect-ratio:1; margin:12px auto 0; border-radius:12px}
+#ahora .btn{width:100%; min-height:54px; margin-top:14px; background:#fff; color:var(--hondo); font-size:17px} #ahora .btn.vid{background:var(--oro); color:var(--sobre-oro)} #ahora .liso{color:#fff; margin-top:4px} #ahora :focus-visible{outline-color:#fff}
+.ah-n{margin:0 0 2px; font-weight:600; font-size:15px; color:var(--cyan)}
 /* Un error: el tablero a todo el ancho y debajo por qué está mal */
-.error canvas{display:block; width:100%; max-width:420px; aspect-ratio:1; margin:0 auto 12px; border-radius:6px}
-.error .tit{font-weight:700; font-size:17px; margin-bottom:4px}
-.error .ops{margin:6px 0; padding-left:18px; line-height:1.45}
-.error .consejo{color:var(--green); font-size:15px}
-.error .btn{width:100%; margin-top:8px}
-#masErr>summary{margin:0 4px 8px}
-.leccion{font-size:17px; margin:0 0 12px}
-.leccion b{display:block; margin-bottom:2px}
-/* El siguiente paso (1.7.0) y la búsqueda del primer fallo */
-#ahora{border-color:var(--cyan)} #ahora .btn{width:100%; min-height:48px; margin-top:8px}
-.ah-n{margin:0 0 2px; color:var(--cyan); font-weight:600; font-size:15px} #ahora h2{font-size:20px; margin:0}
-.liso{display:flex; align-items:center; justify-content:center; width:100%; min-height:44px; border:0; background:none; color:var(--cyan); text-decoration:none}
-#ahora .liso{margin:4px 0 -8px}
-.cuesta{list-style:none; margin:0; padding:0} .cuesta li{display:flex; align-items:center; gap:12px; border-top:1px solid var(--line); padding:8px 0}
-.cuesta li>span{flex:1; min-width:0} .cuesta small{display:block; color:var(--muted); font-size:14px; line-height:1.4}
-.cuesta a{flex:none; display:flex; align-items:center; min-height:44px; color:var(--cyan); text-decoration:none}
-#busca h2{font-size:22px} #busca ol{list-style:none; margin:16px 0; padding:0} #busca li{padding:8px 0; color:var(--muted)} #busca li.ya{color:var(--green)} #busca li.va{color:var(--ink); font-weight:600}
-#buSal .btn{width:100%; margin-top:8px}
-#aRes.primero{display:flex; flex-direction:column} #aRes.primero #errores,#aRes.primero #aGuarda{order:-1}
+.error canvas{display:block; width:100%; max-width:min(420px,52dvh); aspect-ratio:1; margin:0 auto 14px; border-radius:12px}
+.error .tit{font:700 19px/1.3 var(--tit); margin-bottom:4px} .error .ops{margin:6px 0; padding-left:18px; line-height:1.45}
+.error .mal{background:var(--rojo-suave); border-radius:18px; padding:14px 16px} .error .mal p{margin:0} .error .bien{background:var(--suave); border-radius:18px; padding:14px 16px; margin-top:10px} .error .bien p:last-child{margin:0} .error .bien .ops:last-child{margin-bottom:0}
+.error .btn{width:100%; margin-top:10px} .hoja .error{border-top:1px solid var(--line); padding:16px 0}
+#eNav{display:flex; align-items:center; gap:8px; margin:0 0 12px} #eNav h2{flex:1; text-align:center; margin:0; font-size:17px} #eNav .ib:disabled{opacity:.35}
+.leccion{font-size:17px; margin:0} .leccion b{display:block; margin-bottom:2px}
+.cuesta{list-style:none; margin:0; padding:0} .cuesta li{display:flex; align-items:center; gap:12px; border-top:1px solid var(--line); padding:10px 0} .cuesta li:first-child{border:0}
+.cuesta li>span{flex:1; min-width:0} .cuesta small{display:block; color:var(--muted); font-size:15px; line-height:1.4}
+.cuesta a{flex:none; display:flex; align-items:center; min-height:44px; color:var(--cyan); text-decoration:none; font-weight:600}
+.row.ya>span::after{content:' ✓ Visto'; color:var(--green); font-size:15px}
+#sProg details{border-top:1px solid var(--line)} #sProg details details{border:0} #sProg details[open]{padding-bottom:12px} #sProg>details>summary{min-height:60px; font:700 19px var(--tit)}
+.av{list-style:none; margin:0; padding:0} .av li{padding:10px 0} .av span{display:flex; justify-content:space-between; gap:12px} .av b{font-variant-numeric:tabular-nums} .av .barra{margin:8px 0 0}
+#busca h2{font-size:24px} #busca ol{list-style:none; margin:16px 0; padding:0} #busca li{padding:8px 0; color:var(--muted)} #busca li.ya{color:var(--green)} #busca li.va{color:var(--ink); font-weight:600} #buSal .btn{width:100%; margin-top:8px}
 /* Lo que aún está llegando */
-.hueco{height:64px; border-radius:12px; background:rgba(255,255,255,.06); margin-top:6px; animation:hueco 1.4s ease-in-out infinite alternate}
-@keyframes hueco{to{background:rgba(255,255,255,.12)}}
+.hueco{height:64px; border-radius:16px; background:var(--card); margin-top:8px; animation:hueco 1.4s ease-in-out infinite alternate}
+@keyframes hueco{to{background:var(--line)}}
 @media (prefers-reduced-motion:reduce){.hueco{animation:none}}
 </style>
 </head>
 <body>
 <script src="nube.js"></script>
 <script src="cuenta.js"></script>
-<script src="nav.js" data-aqui="partidas"></script>
+<script src="general.js"></script>
+<script src="nav.js" data-aqui="inicio" data-tit="Hoy"></script>
+<script src="entrada.js"></script>
 <main>
   <div id="vLista">
-  <section class="card" id="ahora" hidden><p class="ah-n">Ahora le toca</p><h2 id="ahTit" role="status"></h2><p class="nota" id="ahTxt"></p><button class="btn" id="ahBot"></button><button class="liso" id="ahOtra">Hacer otra cosa</button></section>
-  <section id="hoy" data-linea></section>
-  <script src="hoy.js"></script>
-  <section class="card oculto" id="hist">
-    <h2>Lo que más le cuesta</h2>
-    <div id="hLista"></div>
-  </section>
-  <section class="card" id="traer">
-    <h2>Sus partidas</h2>
-    <div class="cuenta" id="fMsg"><p class="nota" id="msg" role="status">Buscando sus partidas…</p><button class="btn sec" id="bNuevas">Traer nuevas</button></div>
+    <form class="card aviso oculto" id="aviso"><h2 id="avTit" role="status"></h2><p class="nota" id="avTxt"></p><input type="text" id="avUsuario" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" style="width:100%;margin-top:6px"><button class="btn" id="avBot"></button></form>
     <div id="huecos" class="oculto" aria-hidden="true"><div class="hueco"></div><div class="hueco"></div><div class="hueco"></div></div>
-    <form class="aviso oculto" id="aviso"><h2 id="avTit" role="status"></h2><p class="nota" id="avTxt"></p><input type="text" id="avUsuario" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" style="width:100%;margin-top:6px"><button class="btn" id="avBot"></button></form>
-    <div id="fPeriodo">
-      <div class="periodos" id="periodos" role="group" aria-label="Qué partidas mirar"></div>
-      <select id="ritmo" aria-label="Ritmo" style="width:100%"><option value="">Todos los ritmos</option><option value="rapid">Rápidas</option><option value="blitz">Blitz</option><option value="bullet">Bala</option><option value="daily">Diarias</option></select>
+
+    <div id="tInicio">
+      <section id="ahora" hidden><p class="ah-n">Ahora le toca</p><h2 id="ahTit" role="status"></h2><p class="nota" id="ahTxt"></p><canvas id="ahTab" width="672" height="672" hidden aria-hidden="true"></canvas><button class="btn" id="ahBot"></button><button class="liso" id="ahOtra">Hacer otra cosa</button></section>
+      <section id="hoy"></section>
+      <script src="hoy.js"></script>
+      <div id="filas"><div id="cuesta1"></div><button class="row oculto" id="bProg"><i class="pz" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:28px;height:28px" fill="none" stroke="#0b7a53" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-7"/></svg></i><span>Mi progreso<small>Su nivel, sus fallos y su avance</small></span></button></div>
+      <div id="instalarFila"></div>
     </div>
-    <div id="resumen"></div>
-    <div id="fLote" class="oculto">
-      <button class="btn" id="bLote" style="width:100%;margin-top:12px">Analizar</button>
-      <p class="nota" id="loteTxt" role="status"></p>
+
+    <div id="tPartidas" hidden>
+      <p class="nota" id="msg" role="status">Buscando sus partidas…</p>
+      <div id="lista"></div>
+      <button class="btn sec oculto" id="bMas" style="width:100%;margin-top:10px">Ver más</button>
+      <div id="fLote" class="oculto">
+        <button class="btn" id="bLote" style="width:100%;margin-top:16px">Analizar</button>
+        <p class="nota" id="loteTxt" role="status"></p>
+      </div>
     </div>
-    <details id="cuentas">
-      <summary>Otra cuenta o pegar partida</summary>
-      <div class="tabs" role="group" aria-label="De dónde">
-        <button data-f="chesscom" aria-pressed="true">chess.com</button>
-        <button data-f="lichess" aria-pressed="false">Lichess</button>
-        <button data-f="pgn" aria-pressed="false">Pegar PGN</button>
-      </div>
-      <div id="fUsuario" class="fila">
-        <input type="text" id="usuario" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Nombre de usuario">
-        <button class="btn" id="bTraer">Usar esta cuenta</button>
-      </div>
-      <div id="fPgn" class="oculto">
-        <textarea id="pgn" placeholder="Pegue aquí el PGN de una o varias partidas" spellcheck="false"></textarea>
-        <div class="fila" style="margin-top:8px"><input type="text" id="yoPgn" placeholder="Su nombre en la partida (opcional)" autocapitalize="off" spellcheck="false"><button class="btn" id="bPgn">Leer</button></div>
-      </div>
-      <p class="dice" id="cMsg" role="alert"></p>
-      <label class="nota" style="display:block">Análisis de una partida
-        <select id="prof" aria-label="Profundidad del análisis">
-          <option value="10">Rápido</option><option value="13" selected>Normal</option><option value="16">Fino (más lento)</option>
-        </select>
-      </label>
-      <p class="nota">Solo hace falta su nombre de usuario: las partidas de chess.com y Lichess son públicas. No se guarda ninguna contraseña.</p>
-    </details>
-  </section>
-
-  <section class="card oculto" id="unaauna">
-    <h2>Partida a partida</h2>
-    <p class="nota" style="margin-top:0">Toque una para ver sus errores y su vídeo.</p>
-    <div class="lista" id="lista"></div>
-    <button class="btn sec oculto" id="bMas" style="width:100%;margin-top:10px">Ver más</button>
-  </section>
-
-  <section class="card oculto" id="aperturas">
-    <h2>Sus aperturas</h2>
-    <div id="apLista"></div>
-  </section>
-
-  <section class="card oculto" id="stats">
-    <h2>Su chess.com</h2>
-    <div class="cifras" id="sCifras"></div>
-    <p class="nota" id="sNota"></p>
-  </section>
   </div>
 
-  <!-- La ficha de una partida (1.4.0): primero lo que la decidió, de lo peor a lo menos malo; las cifras, al final -->
+  <div id="sProg" hidden>
+    <div class="cab"><button class="ib" data-sale aria-label="Volver"></button><h1>Mi progreso</h1></div>
+    <section class="oculto" id="hist"><h2>Lo que más le cuesta</h2><div id="hLista"></div></section>
+    <details class="oculto" id="stats"><summary>Su nivel</summary><div class="cifras" id="sCifras"></div><p class="nota" id="sNota"></p><div id="sRitmos"></div></details>
+    <details id="dAv"><summary>Su avance</summary><ul class="av" id="av"></ul></details>
+  </div>
+  <div id="sRes" hidden>
+    <div class="cab"><button class="ib" data-sale aria-label="Volver"></button><h1>Resumen<small id="rCual"></small></h1></div>
+    <div id="resumen"></div>
+    <section class="oculto" id="aperturas"><h2 style="margin-top:24px">Sus aperturas</h2><div id="apLista"></div></section>
+  </div>
+
+  <!-- La ficha de una partida: un error cada vez, de lo peor a lo menos malo; las cifras y las jugadas, en «···» -->
   <div id="ficha" hidden>
-    <div class="cab"><button class="ib" id="volver" aria-label="Volver a sus partidas">‹</button><h1 id="aTit"></h1></div>
-    <section class="card" id="aProg"><div class="barra" id="aCaja"><i id="aBarra"></i></div><p class="nota" id="aTxt" role="status"></p><button class="btn oculto" id="aOtra" style="width:100%;margin-top:8px">Probar otra vez</button></section>
+    <div class="cab"><button class="ib" id="volver" aria-label="Volver a sus partidas"></button><h1 id="aTit"></h1><button class="ib" id="bFichaMas" aria-label="Más de esta partida" hidden></button></div>
+    <section id="aProg"><div class="barra" id="aCaja"><i id="aBarra"></i></div><p class="nota" id="aTxt" role="status"></p><button class="btn oculto" id="aOtra" style="width:100%;margin-top:8px">Probar otra vez</button></section>
     <section id="busca" hidden><h2 id="buTit"></h2><div class="barra" id="buCaja"><i id="buBarra"></i></div><p class="nota" id="buTxt" role="status"></p><ol id="buPasos"></ol><div id="buSal"></div>
       <div class="card" id="buTip"><p class="ah-n">Mientras tanto</p><p style="margin:0">Un error no es perder: es saber qué practicar mañana.</p></div><button class="liso" id="buDejar">Dejarlo y ver mis partidas</button></section>
     <div id="aRes" hidden>
-      <section class="card">
-        <p class="leccion" id="leccionTxt"></p>
-        <div class="fila"><button class="btn vid" id="bVideo" style="flex:1 0 auto">▶ Ver el vídeo de la partida</button><button class="btn sec" id="bPuzles" style="flex:1 0 auto">Puzles de esta partida</button></div>
-      </section>
-      <section id="errores"><h2 style="margin:20px 4px 8px" id="eTit"></h2><div id="eLista"></div></section>
-      <section class="card" id="aGuarda" hidden><p class="nota" style="margin:0"></p></section>
-      <details id="masErr"><summary id="masTit"></summary><div id="eMas"></div></details>
-      <section class="card"><h2>La partida en cifras</h2>
-        <div class="cifras" id="cifras"></div>
-        <canvas class="curva" id="curva" width="680" height="90" role="img" aria-label="Cómo fue la partida" style="margin-top:12px"></canvas>
-        <p class="nota" id="nivelTxt"></p>
-      </section>
-      <section class="card"><h2>Las jugadas</h2><div class="jugadas" id="jugadas"></div></section>
+      <section id="errores"><div id="eNav"><button class="ib" id="eAnt" aria-label="Error anterior"></button><h2 id="eTit" role="status"></h2><button class="ib" id="eSig" aria-label="Error siguiente" style="transform:scaleX(-1)"></button></div><div id="eLista"></div></section>
+      <section class="card" id="aGuarda" hidden style="margin-top:14px"><p class="nota" style="margin:0"></p></section>
+      <section class="card" id="aLec" style="margin-top:14px"><p class="leccion" id="leccionTxt"></p><div id="lecBot"></div></section>
     </div>
   </div>
 </main>
+
+<dialog class="hoja" id="hFiltro" data-tit="Qué partidas ver"><h3>Desde cuándo</h3><div class="op" id="periodos" role="group" aria-label="Desde cuándo"></div><h3>Ritmo</h3><div class="op" id="ritmos" role="group" aria-label="Ritmo"></div><button class="btn" id="bListo" style="width:100%">Listo</button></dialog>
+<dialog class="hoja" id="hMas" data-tit="Partidas">
+  <button class="row" data-ir id="bResumen"><span>Resumen del periodo<small>Ganadas, perdidas y aperturas</small></span></button>
+  <button class="row" id="bNuevas"><span>Buscar partidas nuevas</span></button>
+  <button class="row" data-ir id="bPegar"><span>Pegar una partida</span></button>
+</dialog>
+<dialog class="hoja" id="cuentas" data-tit="De dónde vienen">
+  <div class="pest" id="fuentes" role="group" aria-label="De dónde"><button data-f="chesscom" aria-pressed="true">chess.com</button><button data-f="lichess" aria-pressed="false">Lichess</button><button data-f="pgn" aria-pressed="false">Pegar</button></div>
+  <div id="fUsuario"><input type="text" id="usuario" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Nombre de usuario" style="width:100%"><button class="btn" id="bTraer" style="width:100%;margin-top:10px">Usar esta cuenta</button><p class="nota">Solo su nombre de usuario: las partidas son públicas. No se guarda ninguna contraseña.</p></div>
+  <div id="fPgn" class="oculto"><textarea id="pgn" placeholder="Pegue aquí el PGN de una o varias partidas" aria-label="PGN" spellcheck="false"></textarea><input type="text" id="yoPgn" placeholder="Su nombre en la partida (opcional)" aria-label="Su nombre en la partida" autocapitalize="off" spellcheck="false" style="width:100%;margin-top:8px"><button class="btn" id="bPgn" style="width:100%;margin-top:10px">Leer la partida</button></div>
+  <p class="dice" id="cMsg" role="alert"></p>
+</dialog>
+<dialog class="hoja" id="hFicha" data-tit="Esta partida">
+  <button class="row" data-ir id="bVideo"><span>Ver el vídeo de la partida</span></button>
+  <button class="row" data-ir id="bPuzles"><span>Puzles de esta partida</span></button>
+  <button class="row" data-ir id="bDetalles"><span>Detalles<small>La lección, las cifras y las jugadas</small></span></button>
+</dialog>
+<dialog class="hoja" id="hDet" data-tit="Detalles de la partida">
+  <p class="leccion" id="dLec"></p>
+  <div class="cifras" id="cifras" style="margin-top:12px"></div>
+  <canvas class="curva" id="curva" width="680" height="90" role="img" aria-label="Cómo fue la partida" style="margin-top:12px"></canvas>
+  <p class="nota" id="nivelTxt"></p>
+  <details><summary>Las jugadas</summary><div class="jugadas" id="jugadas"></div></details>
+  <details id="masErr"><summary id="masTit"></summary><div id="eMas"></div></details>
+</dialog>
 
 <div id="video" hidden role="dialog" aria-label="Vídeo de la lección">
   <canvas id="vCanvas" width="720" height="1000"></canvas>
@@ -175,6 +143,7 @@ textarea{width:100%; min-height:130px; font:13px/1.4 var(--mono)}
   </div>
 </div>
 
+<script src="hoja.js"></script>
 <script src="piezas.js"></script>
 <script src="motor.js"></script>
 <script src="profesor.js"></script>
@@ -201,40 +170,43 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 /* ───── De dónde vienen las partidas ───── */
 let fuente = lee(K.fuente, 'chesscom');
 $('#usuario').value = lee(K.usuario, {})[fuente] || '';
-$('#prof').value = String(lee(K.prof, 13));
-$('#prof').onchange = () => pon(K.prof, +$('#prof').value);
 function elegirFuente(f) {
   fuente = f; $('#cMsg').textContent = '';
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
+  document.querySelectorAll('#fuentes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
   $('#fUsuario').classList.toggle('oculto', f === 'pgn'); $('#fPgn').classList.toggle('oculto', f !== 'pgn');
   const us = lee(K.usuario, {}); $('#usuario').value = us[f] || '';
   $('#usuario').placeholder = f === 'lichess' ? 'Usuario de Lichess' : 'Usuario de chess.com';
 }
-document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => elegirFuente(b.dataset.f); });
+document.querySelectorAll('#fuentes button').forEach(b => { b.onclick = () => elegirFuente(b.dataset.f); });
 elegirFuente(fuente);
 const msg = t => { $('#msg').textContent = t; }, msgCuenta = t => { $('#cMsg').textContent = t; };   // msgCuenta: junto al formulario, que se ve aunque no haya partidas
 const num = n => n.toLocaleString('es-ES'), plural = (n, a, b) => `${num(n)} ${n === 1 ? a : b}`;
 
 /* ───── Las partidas (0.66.0): se traen solas al abrir y se eligen por periodo ───── */
-const CUANTAS = 5;   // las que se ven de entrada: debajo hay más cosas
+const CUANTAS = 10;   // las que se ven de entrada
 let partidas = [], yo = '', origen = 'chesscom', periodo = lee('arana.profesor.periodo', '30'), cuantas = CUANTAS, traida = 0, cubierto = Infinity, vista = '';
 $('#periodos').innerHTML = B.PERIODOS.map(p => `<button type="button" data-p="${p.id}">${p.txt}</button>`).join('');
 const pintarPeriodo = () => $('#periodos').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === periodo));
 $('#periodos').onclick = e => { const b = e.target.closest('button'); if (!b) return; periodo = b.dataset.p; pon('arana.profesor.periodo', periodo); pararLote(); pintarPeriodo(); mostrar(); if (origen === 'chesscom' && B.desdeDe(periodo) < cubierto) traer(); };
-$('#ritmo').value = lee('arana.profesor.ritmo', ''); $('#ritmo').onchange = () => { pon('arana.profesor.ritmo', $('#ritmo').value); pararLote(); mostrar(); };
+const RIT = { '': 'Todos', rapid: 'Rápidas', blitz: 'Blitz', bullet: 'Bala', daily: 'Diarias' }; let ritmo = lee('arana.profesor.ritmo', ''); if (!RIT[ritmo]) ritmo = '';
+$('#ritmos').innerHTML = Object.entries(RIT).map(([k, t]) => `<button type="button" data-r="${k}">${t}</button>`).join('');
+const pintarRitmo = () => $('#ritmos').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === ritmo));
+const elegirRitmo = r => { ritmo = r; pon('arana.profesor.ritmo', r); pararLote(); pintarRitmo(); mostrar(); };
+$('#ritmos').onclick = e => { const b = e.target.closest('button'); if (b) elegirRitmo(b.dataset.r); };
+$('#bListo').onclick = () => Hoja.cerrar(); pintarRitmo();
 pintarPeriodo();
 let todas = [], enCurso = null;   // todas: sin mirar el periodo ni el ritmo; enCurso: la búsqueda de partidas en marcha
 let sueltas = null;   // Lichess o PGN pegado: esas partidas no se guardan
-const filtroDe = () => ({ desde: B.desdeDe(periodo), ritmo: $('#ritmo').value });
+const filtroDe = () => ({ desde: B.desdeDe(periodo), ritmo: ritmo });
 async function mostrar() {
   const f = filtroDe(), quien = yo, per = periodo;
   const ps = sueltas ? sueltas.filter(p => origen === 'pgn' || ((p.fin || Infinity) >= f.desde && (!f.ritmo || p.ritmo === f.ritmo))) : await B.lista({ ...f, usuario: yo });
   const tt = sueltas || await B.lista({ usuario: yo });
-  if (quien !== yo || per !== periodo || f.ritmo !== $('#ritmo').value) return;   // ya ha elegido otra cosa
+  if (quien !== yo || per !== periodo || f.ritmo !== ritmo) return;   // ya ha elegido otra cosa
   todas = tt;
   partidas = ps; const que = [yo, per, f.ritmo, origen].join('|'); if (que !== vista) { vista = que; cuantas = CUANTAS; } pintarTodo();   // si solo llegan partidas nuevas, la lista sigue igual de larga
 }
-const pintarTodo = () => { pintarAhora(); pintarEstado(); pintarResumen(); pintarLista(); pintarHistorial(); pintarLote(); };
+const pintarTodo = () => { pintarAhora(); pintarCabeza(); pintarEstado(); pintarResumen(); pintarLista(); pintarHistorial(); pintarLote(); };
 /* Qué se enseña arriba (1.4.0): las partidas o, si no hay, un solo aviso con una sola cosa que hacer. fase: 'sin' (falta el usuario), 'trae', 'fallo' o 'bien' */
 let fase = 'trae', fallo = null, alAviso = null;
 function avisar(tit, txt, boton, f, campo) {
@@ -244,18 +216,17 @@ function avisar(tit, txt, boton, f, campo) {
 }
 $('#aviso').onsubmit = e => { e.preventDefault(); if (alAviso) alAviso(); };
 const elegirPeriodo = id => $(`#periodos [data-p="${id}"]`).click();
-const usarOtra = () => { $('#cuentas').open = true; $('#usuario').focus(); $('#usuario').select(); };
+const usarOtra = () => { if (fuente === 'pgn') elegirFuente('chesscom'); Hoja.abrir('#cuentas'); $('#usuario').focus(); $('#usuario').select(); };
 async function pintarEstado() {
   const hay = partidas.length > 0, sin = fase === 'sin', trae = fase === 'trae', lic = origen === 'lichess', pgn = origen === 'pgn';
-  $('#fMsg').classList.toggle('oculto', !hay && !trae); $('#bNuevas').classList.toggle('oculto', pgn || !hay); $('#bNuevas').textContent = fase === 'fallo' ? 'Probar otra vez' : 'Traer nuevas';
-  $('#huecos').classList.toggle('oculto', hay || !trae); $('#fPeriodo').classList.toggle('oculto', !hay || pgn);
+  $('#msg').classList.toggle('oculto', !hay && !trae); $('#bNuevas').classList.toggle('oculto', pgn || !yo); $('#huecos').classList.toggle('oculto', hay || !trae);
   if (hay || trae) return avisar('');
   const sitio = lic ? 'Lichess' : 'chess.com';
   if (sin) return avisar(`¿Cuál es su usuario de ${sitio}?`, 'Con él traigo sus partidas y le explico cada fallo. No hace falta contraseña.', 'Traer mis partidas', () => { $('#usuario').value = $('#avUsuario').value.trim(); if ($('#usuario').value) $('#bTraer').click(); else $('#avUsuario').focus(); }, `Usuario de ${sitio}`);
-  const otra = () => { if (lic) lichess(); else traer(); }, per = periodo, rit = $('#ritmo').value, quien = yo;
-  const guardadas = sueltas || await B.lista({ usuario: yo }).catch(() => []); if (per !== periodo || rit !== $('#ritmo').value || quien !== yo || partidas.length || fase === 'trae') return;
+  const otra = () => { if (lic) lichess(); else traer(); }, per = periodo, rit = ritmo, quien = yo;
+  const guardadas = sueltas || await B.lista({ usuario: yo }).catch(() => []); if (per !== periodo || rit !== ritmo || quien !== yo || partidas.length || fase === 'trae') return;
   const enPeriodo = guardadas.some(p => (p.fin || 0) >= B.desdeDe(per));
-  if (rit && enPeriodo) return avisar('No hay partidas de ese ritmo', 'En este periodo ha jugado a otros ritmos.', 'Ver todos los ritmos', () => { $('#ritmo').value = ''; $('#ritmo').onchange(); });
+  if (rit && enPeriodo) return avisar('No hay partidas de ese ritmo', 'En este periodo ha jugado a otros ritmos.', 'Ver todos los ritmos', () => { elegirRitmo(''); });
   if (fase === 'fallo') {
     if (guardadas.length) return avisar(`No llego a ${sitio}`, 'De este periodo no tengo nada guardado, pero sí de antes.', 'Ver las guardadas', () => elegirPeriodo('todo'));
     if (fallo.nadie) return avisar('No encuentro ese usuario', fallo.txt + ' Mire cómo está escrito.', 'Cambiar el usuario', usarOtra);
@@ -280,7 +251,7 @@ async function traer() {
     fase = 'fallo'; fallo = { txt, nadie: /no conoce a/.test(txt) }; msg(red ? 'Sin conexión con chess.com. Estas son las que ya tenía guardadas.' : txt); mostrar();
   } finally { if (mia === traida) b.disabled = false; }
 }
-$('#bNuevas').onclick = () => { if (origen === 'lichess') lichess(); else traer(); };
+$('#bNuevas').onclick = () => { Hoja.cerrar(); if (origen === 'lichess') lichess(); else traer(); };
 async function lichess() {
   const mia = ++traida; fase = 'trae'; fallo = null; msg('Buscando sus partidas en Lichess…'); pintarEstado();
   try { const gs = await P.partidasLichess(yo, 100); if (mia !== traida) return; sueltas = gs.map(g => deTags(g.pgn, yo)); fase = 'bien'; await mostrar(); msg(`He encontrado ${plural(sueltas.length, 'partida', 'partidas')} (las 100 últimas como mucho).`); }
@@ -288,7 +259,7 @@ async function lichess() {
 }
 $('#bTraer').onclick = () => {
   const u = $('#usuario').value.trim(); if (!u) return msgCuenta('Escriba su nombre de usuario.'); msgCuenta('');
-  const us = lee(K.usuario, {}); us[fuente] = u; pon(K.usuario, us); empezar();
+  const us = lee(K.usuario, {}); us[fuente] = u; pon(K.usuario, us); Hoja.cerrar(); empezar();
 };
 /* Con la cuenta elegida: lo guardado sale al momento y lo nuevo llega después */
 function empezar() {
@@ -308,15 +279,15 @@ async function leer(p) { return p.leida || Object.assign(P.leerPartida(await B.p
 $('#bPgn').onclick = () => {
   const gs = P.leerPGN($('#pgn').value), malas = gs.filter(g => g.error), bien = gs.filter(g => !g.error);
   msgCuenta(''); if (!bien.length) return msgCuenta(malas.length ? malas[0].error : 'No encuentro ninguna partida en el texto.');
-  traida++; pararLote(); origen = 'pgn'; yo = $('#yoPgn').value.trim(); otroJugador(); sueltas = bien.map(g => deTags('', yo, g)); fase = 'bien';
+  Hoja.dejar(); traida++; pararLote(); origen = 'pgn'; yo = $('#yoPgn').value.trim(); otroJugador(); sueltas = bien.map(g => deTags('', yo, g)); fase = 'bien';
   msg(`He leído ${plural(bien.length, 'partida', 'partidas')}.` + (malas.length ? ` ${malas.length} no se pudieron leer.` : ''));
-  mostrar().then(() => { if (bien.length === 1) analizarPartida(partidas[0]); });
+  mostrar().then(() => { if (bien.length === 1) analizarPartida(partidas[0]); else irTab('partidas'); });
 };
 
 function pintarResumen() {
   const conLado = partidas.filter(p => p.lado >= 0 && p.res !== '*'), r = B.resumen(conLado), t = r.total;
-  $('#resumen').innerHTML = !t.n ? '' :
-    `<div class="wdl" aria-hidden="true"><i style="flex:${t.g};background:var(--green)"></i><i style="flex:${t.t};background:rgba(255,255,255,.35)"></i><i style="flex:${t.p};background:var(--red)"></i></div>
+  $('#rCual').textContent = cualTxt(); $('#resumen').innerHTML = !t.n ? '<p class="nota">No hay partidas en este periodo.</p>' :
+    `<div class="wdl" aria-hidden="true"><i style="flex:${t.g};background:var(--green)"></i><i style="flex:${t.t};background:#9aa8a0"></i><i style="flex:${t.p};background:var(--red)"></i></div>
      <p style="margin:0;line-height:1.5"><b>${plural(t.n, 'partida', 'partidas')}</b>: ${plural(t.g, 'ganada', 'ganadas')}, ${num(t.t)} tablas y ${plural(t.p, 'perdida', 'perdidas')}.</p>
      <p class="nota" style="margin-top:4px">Con blancas saca el ${r.color[0].n ? r.color[0].pct : '–'}% de los puntos; con negras, el ${r.color[1].n ? r.color[1].pct : '–'}%.</p>`;
   $('#aperturas').classList.toggle('oculto', t.n < 5);
@@ -324,16 +295,16 @@ function pintarResumen() {
     '<p class="nota" style="margin:0">El porcentaje son los puntos que saca: una victoria vale 1 y unas tablas, medio.</p>';
 }
 function resultadoPara(p) {
-  if (p.res === '1/2-1/2') return ['½', 'tablas'];
-  if (p.lado < 0 || p.res === '*') return [p.res, 'tablas'];
-  return B.puntosDe(p) ? ['Gané', 'gana'] : ['Perdí', 'pierde'];
+  if (p.res === '1/2-1/2') return ['T', 'tablas', 'Tablas'];
+  if (p.lado < 0 || p.res === '*') return ['–', 'tablas', p.res];
+  return B.puntosDe(p) ? ['G', 'gana', 'Ganada'] : ['P', 'pierde', 'Perdida'];
 }
 function pintarLista() {
-  $('#unaauna').classList.toggle('oculto', !partidas.length); $('#bMas').classList.toggle('oculto', partidas.length <= cuantas);
+  $('#bMas').classList.toggle('oculto', partidas.length <= cuantas); const este = new Date().getFullYear();
   $('#lista').innerHTML = partidas.slice(0, cuantas).map((p, k) => {
-    const [rt, rc] = resultadoPara(p), rival = p.lado === 0 ? p.negras : p.lado === 1 ? p.blancas : `${p.blancas} – ${p.negras}`, a = analizada(p), elo = p.lado === 0 ? p.eloB : p.eloN;
-    const fecha = p.fin ? new Date(p.fin * 1000).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-    return `<button class="partida" data-k="${k}"><span class="res ${rc}">${esc(rt)}</span><span class="q"><b>${p.lado >= 0 ? 'contra ' : ''}${esc(rival)}${p.lado >= 0 ? ` (${p.lado ? 'negras' : 'blancas'})` : ''}</b><small>${[fecha, P.RITMOS[p.ritmo], esc(p.url ? B.familia(p.apertura) : p.apertura), p.lado >= 0 && elo ? 'su Elo ' + elo : ''].filter(Boolean).join(' · ')}${a && !a.vacia ? ` · <span style="color:var(--cyan)">precisión ${a.precision}%</span>` : ''}${p.link && Cuenta.estaVisto('par:' + p.link) ? ' · <span class="visto">✓ vídeo visto</span>' : ''}</small></span><span aria-hidden="true">›</span></button>`;
+    const [rt, rc, rl] = resultadoPara(p), rival = p.lado === 0 ? p.negras : p.lado === 1 ? p.blancas : `${p.blancas} – ${p.negras}`, a = analizada(p), d = p.fin ? new Date(p.fin * 1000) : null;
+    const fecha = d ? d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', ...(d.getFullYear() === este ? {} : { year: 'numeric' }) }) : '', n = a && !a.vacia ? (a.grave || 0) + (a.error || 0) : 0;
+    return `<button class="row partida" data-k="${k}"><i class="res ${rc}" role="img" aria-label="${esc(rl)}" style="font-style:normal">${esc(rt)}</i><span class="q"><b>${esc(rival)}</b><small>${[P.RITMOS[p.ritmo], fecha].filter(Boolean).join(', ')}</small></span><small class="val">${!a ? 'Sin analizar' : a.vacia ? '' : n ? `${n} ${n === 1 ? 'fallo' : 'fallos'}` : 'Sin fallos'}${p.link && Cuenta.estaVisto('par:' + p.link) ? '<br><span class="visto">✓ Vídeo</span>' : ''}</small></button>`;
   }).join('');
   $('#lista').querySelectorAll('.partida').forEach(b => { b.onclick = () => analizarPartida(partidas[+b.dataset.k]); });
 }
@@ -343,11 +314,39 @@ $('#bMas').onclick = () => { cuantas += 25; pintarLista(); };
 const statsDe = () => { const st = lee('arana.profesor.stats', null); return st && (!st.de || st.de === jugador) ? st : null; };
 function pintarStats(st) {
   const ks = Object.keys(P.RITMOS).filter(k => st.ritmos[k]); if (!ks.length) return;
-  $('#stats').classList.remove('oculto');
+  $('#sCifras').style.gridTemplateColumns = `repeat(${Math.min(4, ks.length)},1fr)`; $('#stats').classList.remove('oculto');
   $('#sCifras').innerHTML = ks.map(k => { const x = st.ritmos[k]; return `<div><b>${x.elo}</b><small>${P.RITMOS[k]}<br>${x.pct}% de puntos</small></div>`; }).join('');
   const alto = ks.reduce((a, k) => st.ritmos[k].elo > st.ritmos[a].elo ? k : a, ks[0]), bajo = ks.reduce((a, k) => st.ritmos[k].elo < st.ritmos[a].elo ? k : a, ks[0]);
   $('#sNota').textContent = (alto !== bajo && st.ritmos[alto].elo - st.ritmos[bajo].elo >= 150 ? `Juega mucho mejor en ${P.RITMOS[alto].toLowerCase()} (${st.ritmos[alto].elo}) que en ${P.RITMOS[bajo].toLowerCase()} (${st.ritmos[bajo].elo}): con prisa se le escapan más cosas. ` : '') +
     'Cada partida se mide con el Elo de su ritmo.' + (st.problemas ? ` Problemas: ${st.problemas}.` : '');
+}
+
+/* ───── Las pestañas de esta página, «Mi progreso» y el resumen ───── */
+let pest = '', sub = '';
+const cualTxt = () => origen === 'pgn' ? 'Partidas pegadas' : (B.PERIODOS.find(p => p.id === periodo) || { txt: '' }).txt + (ritmo ? `, ${RIT[ritmo].toLowerCase()}` : '');
+function pintarCabeza() {   // en Partidas, el filtro dice lo elegido
+  if (pest !== 'partidas') return Nav.acciones(''); const pgn = origen === 'pgn';
+  Nav.acciones(`<button class="chip" id="bFiltro"${pgn || !yo ? ' hidden' : ''} aria-label="Filtrar: ${esc(cualTxt())}">${Nav.ICONO.filtro}<span>${esc(cualTxt())}</span></button><button class="ib" id="bMasP" aria-label="Más opciones">${Nav.ICONO.mas}</button>`);
+  $('#bFiltro').onclick = () => Hoja.abrir('#hFiltro'); $('#bMasP').onclick = () => Hoja.abrir('#hMas');
+}
+function ponerTab(t) { pest = t === 'partidas' ? t : 'inicio'; const p = pest === 'partidas'; $('#tInicio').hidden = p; $('#tPartidas').hidden = !p; Nav.marcar(pest); Nav.titulo(p ? 'Partidas' : 'Hoy'); pintarCabeza(); }
+let tras = null;   // la pestaña tocada con una ficha abierta: primero se cierra la ficha
+function irTab(t) { if (abierta || sub) { tras = t; return history.back(); } history.replaceState(history.state, '', location.pathname + location.search + '#' + t); ponerTab(t); scrollTo(0, 0); }
+document.querySelectorAll('.nt [data-tab=inicio], .nt [data-tab=partidas]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); irTab(a.dataset.tab); }));
+addEventListener('hashchange', () => { if (!abierta && !sub) ponerTab(location.hash.slice(1)); });
+function abrirSub(id) { arriba = scrollY; sub = id; history.pushState({ sub: id }, ''); $('#vLista').hidden = true; Nav.cabecera(false); $('#' + id).hidden = false; scrollTo(0, 0); $(`#${id} [data-sale]`).focus({ preventScroll: true }); }
+function cerrarSub() { $('#' + sub).hidden = true; sub = ''; $('#vLista').hidden = false; Nav.cabecera(true); scrollTo(0, arriba); trasCerrar(); }
+const trasCerrar = () => { if (tras) { const t = tras; tras = null; irTab(t); } };
+document.querySelectorAll('[data-sale], #volver, #eAnt, #eSig').forEach(b => { b.innerHTML = Nav.ICONO.atras; if ('sale' in b.dataset) b.onclick = () => history.back(); });
+$('#bFichaMas').innerHTML = Nav.ICONO.mas; $('#bFichaMas').onclick = () => Hoja.abrir('#hFicha'); $('#bDetalles').onclick = () => Hoja.abrir('#hDet');
+$('#bProg').onclick = () => { pintarAvance(); abrirSub('sProg'); }; $('#bResumen').onclick = () => abrirSub('sRes');
+let indiceClases = null;
+async function pintarAvance() {
+  if (!indiceClases) indiceClases = await fetch('clases/indice.json').then(r => r.json()).catch(() => null);
+  const vis = General.clases(indiceClases || []), v = lee('arana.profesor.clases', []), t = hechosTeoria(), T = Teoria.TEMAS, tj = Object.values(lee('arana.profesor.repertorio', {}).tarjetas || {}), an = [...hist.values()].filter(e => !e.vacia).length;
+  const f = (txt, n, de) => `<li><span>${txt}<b>${de ? `${n} de ${de}` : n}</b></span>${de ? `<div class="barra" aria-hidden="true"><i style="width:${Math.min(100, 100 * n / de)}%"></i></div>` : ''}</li>`;
+  $('#av').innerHTML = f('Clases vistas', vis.filter(c => v.includes(c.n)).length, vis.length) + f('Vídeos de teoría vistos', T.filter(x => t[x.id] && t[x.id].visto).length, T.length) +
+    f('Ejercicios resueltos', T.reduce((a, x) => a + ((t[x.id] || {}).ok || []).length, 0), T.reduce((a, x) => a + x.practicas.length, 0)) + f('Jugadas de apertura aprendidas', tj.filter(x => x.c >= 3).length) + f('Partidas analizadas', an);
 }
 
 /* ───── Stockfish en su hilo ───── */
@@ -367,24 +366,24 @@ let actual = null, analizando = 0, abierta = null, arriba = 0;   // abierta: la 
 const hayVideo = () => !!Visor.estado() || !$('#video').hidden, cerrarVideo = () => { Visor.cerrar(); if (!$('#video').hidden) $('#vCerrar').click(); };
 function abrirFicha(p) {
   if (!abierta) { arriba = scrollY; history.pushState({ partida: 1 }, ''); }
-  abierta = p; $('#vLista').hidden = true; $('#ficha').hidden = false; $('#aTit').textContent = 'Abriendo la partida…'; $('#aRes').hidden = $('#busca').hidden = true; $('#aProg').hidden = false; $('#aCaja').hidden = false; $('#aOtra').classList.add('oculto');
+  abierta = p; $('#vLista').hidden = true; Nav.cabecera(false); $('#bFichaMas').hidden = true; $('#ficha').hidden = false; $('#aTit').textContent = 'Abriendo la partida…'; $('#aRes').hidden = $('#busca').hidden = true; $('#aProg').hidden = false; $('#aCaja').hidden = false; $('#aOtra').classList.add('oculto');
   $('#aBarra').style.width = '0'; $('#aTxt').textContent = 'Preparando el análisis…'; scrollTo(0, 0); $('#volver').focus({ preventScroll: true });
 }
 function cerrarFicha() {
-  const k = partidas.findIndex(p => p === abierta || p.url && p.url === abierta.url); analizando++; abierta = null; cerrarVideo(); $('#ficha').hidden = true; $('#vLista').hidden = false; pintarTodo(); scrollTo(0, arriba);
-  const b = $(`#lista [data-k="${k}"]`); if (b) b.focus({ preventScroll: true });
+  const k = partidas.findIndex(p => p === abierta || p.url && p.url === abierta.url); analizando++; abierta = null; cerrarVideo(); $('#ficha').hidden = true; $('#vLista').hidden = false; Nav.cabecera(true); pintarTodo(); scrollTo(0, arriba);
+  const b = $(`#lista [data-k="${k}"]`); if (b) b.focus({ preventScroll: true }); trasCerrar();
 }
 $('#volver').onclick = () => { if (history.state && history.state.partida) history.back(); else cerrarFicha(); };
 $('#aOtra').onclick = () => analizarPartida(abierta);
 history.scrollRestoration = 'manual';   // al volver, la lista la coloca cerrarFicha
 addEventListener('popstate', () => {
-  if (!abierta) return;
+  if (!abierta) return sub ? cerrarSub() : undefined;
   if (hayVideo()) { cerrarVideo(); history.pushState({ partida: 1 }, ''); return; }   // «atrás» con el vídeo abierto: solo cierra el vídeo
   cerrarFicha();
 });
 async function analizarPartida(p, primero) {   // primero: es la de su primer fallo; se ve #busca en vez de la barra de siempre
   pararLote(); const mia = ++analizando; abrirFicha(p); let g; if (primero) { $('#aProg').hidden = true; $('#busca').hidden = false; }
-  try { g = p.ucis ? p : await leer(p); } catch (e) { if (mia === analizando) falloFicha('No encuentro las jugadas de esta partida. Vuelva y toque «Traer nuevas».'); return; }
+  try { g = p.ucis ? p : await leer(p); } catch (e) { if (mia === analizando) falloFicha('No encuentro las jugadas de esta partida. Vuelva y busque partidas nuevas en «···».'); return; }
   if (mia !== analizando) return;
   let lado = P.ladoDe(g.tags, yo);
   const t = g.tags, rival = lado === 0 ? t.Black : lado === 1 ? t.White : '';
@@ -392,7 +391,7 @@ async function analizarPartida(p, primero) {   // primero: es la de su primer fa
   $('#aTit').innerHTML = `${lado >= 0 ? `Contra ${esc(rival || '?')}` : `${esc(t.White || '?')} – ${esc(t.Black || '?')}`}<small>${[res, lado >= 0 ? `con ${lado ? 'negras' : 'blancas'}` : '', dia].filter(Boolean).join(' · ')}</small>`;
   if (g.error) return falloFicha(g.error);
   try {
-    const depth = +$('#prof').value, clave = idDe({ partida: g }), ya = await B.entero(clave).catch(() => null); if (mia !== analizando) return;
+    const depth = +lee(K.prof, 13) || 13, clave = idDe({ partida: g }), ya = await B.entero(clave).catch(() => null); if (mia !== analizando) return;
     Visor.adelantar();   // la voz y el dibujo se van cargando mientras tanto
     let an = ya && ya.v === VER && ya.lado === lado && ya.depth >= depth ? Object.assign(ya.an, { partida: g }) : null;
     if (!an) { const s = stockfish(); await s.listo; const t0 = Date.now(); an = await P.analizar(g, s.u, { lado: lado >= 0 ? lado : 2, depth, opciones: true, progresoOpciones: (k, n) => { if (mia !== analizando) throw new Parado(); $('#aTxt').textContent = `Busco otras jugadas buenas: error ${k} de ${n}`; if (primero) pintarBusca(3, 90 + 10 * k / n); }, progreso: (k, n) => {
@@ -418,40 +417,42 @@ const opcionesTxt = j => { const os = Errores3D.resumenOpciones(j).filter(o => o
 function pintarAnalisis() {
   const { an, lado, ambos, niv, elo, eloP, primero } = actual, r = an.resumen[lado];
   const otras = actual.hist.filter(e => e.id !== idDe(an)), rep = P.repetidos(otras);
-  $('#aProg').hidden = $('#busca').hidden = true; $('#aRes').hidden = false; $('#aRes').classList.toggle('primero', !!primero);
-  $('#eTit').textContent = primero ? 'El error que más le costó' : 'Lo que decidió la partida';
+  $('#aProg').hidden = $('#busca').hidden = true; $('#aRes').hidden = $('#bFichaMas').hidden = false; $('#aRes').classList.toggle('primero', !!primero);
   const guarda = primero ? Instalar.aviso() : ''; $('#aGuarda').hidden = !guarda; $('#aGuarda p').textContent = guarda;
   $('#cifras').innerHTML = [[r.precision + '%', 'precisión'], [r.grave, 'graves ??'], [r.error, 'errores ?'], [r.imprecision, 'imprecisiones ?!']]
     .map(([b, s]) => `<div><b>${b}</b><small>${s}</small></div>`).join('');
   curva(an, lado);
   const top = Object.entries(r.causas).sort((a, b) => (a[0] === 'posicion') - (b[0] === 'posicion') || b[1] - a[1])[0];
   const veces = top ? rep[top[0]] || 0 : 0;
-  $('#leccionTxt').innerHTML = ambos ? 'No sé con qué color jugaba usted: enseño los errores de los dos bandos.' :
+  $('#leccionTxt').innerHTML = $('#dLec').innerHTML = ambos ? 'No sé con qué color jugaba usted: enseño los errores de los dos bandos.' :
     top ? `<b>La lección: ${esc(P.CAUSA_TXT[top[0]])}</b>${veces >= 2 ? `Ya le pasó en ${veces} de sus otras ${otras.length} partidas analizadas.` : esc(P.CONSEJO[top[0]])}` : '<b>Muy bien jugado</b>No he encontrado errores importantes.';
   $('#nivelTxt').textContent = ambos ? '' :
     (elo ? `${eloP && eloP !== elo ? `Elo de esta partida ${eloP}; su nivel real (rápidas) ${elo}` : `Elo ${elo}`}: nivel ${niv.nombre}. ${niv.tipos.includes('imprecision') ? '' : 'A su nivel enseño solo los errores graves y los errores; las imprecisiones, más adelante.'}` : '');
   const mias = an.jugadas.filter(j => j.texto && (ambos || (j.lado === lado && niv.tipos.includes(j.tipo)))).sort((a, b) => GRAVEDAD[a.tipo] - GRAVEDAD[b.tipo] || b.caida - a.caida);
-  const claves = mias.filter(j => primero || j.tipo !== 'imprecision').slice(0, primero ? 1 : 3), resto = mias.slice(claves.length), n = resto.length;
-  if (primero && !claves.length) $('#leccionTxt').innerHTML = '<b>Muy bien jugada</b>No hay errores importantes.' + (primero === 1 && otraParaMirar(actual.partida) ? '<button class="btn sec" id="bOtraP" style="width:100%;margin-top:12px">Mirar otra partida</button>' : '');
+  const claves = mias.filter(j => primero || j.tipo !== 'imprecision').slice(0, primero ? 1 : undefined), resto = mias.slice(claves.length), n = resto.length;
+  if (primero && !claves.length) $('#leccionTxt').innerHTML = '<b>Muy bien jugada</b>No hay errores importantes.';
+  $('#aLec').hidden = !primero && !!claves.length; $('#lecBot').innerHTML = primero === 1 && !claves.length && otraParaMirar(actual.partida) ? '<button class="btn sec" id="bOtraP" style="width:100%;margin-top:12px">Mirar otra partida</button>' : '';
   if ($('#bOtraP')) $('#bOtraP').onclick = () => primerFallo(actual.partida);
   $('#errores').hidden = !claves.length; $('#masErr').hidden = !n; $('#masErr').open = false;
   $('#masTit').textContent = resto.every(j => j.tipo === 'imprecision') ? (n === 1 ? 'Ver una imprecisión' : `Ver las ${n} imprecisiones`) : n === 1 ? 'Ver el otro fallo' : `Ver los otros ${n} fallos`;
   const ficha = j => {
     const T = P.TIPO[j.tipo];
-    return `<article class="card error"><canvas width="840" height="840" data-i="${j.i}" role="img" aria-label="El tablero: en rojo, ${esc(P.sanES(j.san))}; en verde, la jugada buena"></canvas>
-      <div class="tit"><span class="marca" style="background:${T.color}">${T.marca}</span>${j.num}${j.lado ? '…' : '.'} ${esc(P.sanES(j.san))} · ${T.txt}</div>
-      <p>${esc(j.texto)}</p>${opcionesTxt(j)}<p class="consejo">${esc(j.consejo)}</p>
-      <button class="btn vid" data-v="${j.i}">▶ Ver este error en vídeo</button>${aPracticar(j.causa, 'btn sec', 'Practicar este fallo', 'Repasar este fallo')}</article>`;
+    const ops = opcionesTxt(j); return `<article class="error"><canvas width="840" height="840" data-i="${j.i}" role="img" aria-label="El tablero: en rojo, ${esc(P.sanES(j.san))}; en verde, la jugada buena"></canvas>
+      <div class="mal"><div class="tit"><span class="marca" style="background:${T.color}">${T.marca}</span>${j.num}${j.lado ? '…' : '.'} ${esc(P.sanES(j.san))} · ${T.txt}</div><p>${esc(j.texto)}</p></div>
+      ${ops || j.consejo ? `<div class="bien">${ops ? '<div class="tit">Mejor así</div>' + ops : ''}${j.consejo ? `<p>${esc(j.consejo)}</p>` : ''}</div>` : ''}
+      <button class="btn vid" data-ir data-v="${j.i}">▶ Ver este error en vídeo</button>${aPracticar(j.causa, 'btn sec', 'Practicar este fallo', 'Repasar este fallo')}</article>`;
   };
   $('#eLista').innerHTML = claves.map(ficha).join(''); $('#eMas').innerHTML = resto.map(ficha).join('');
-  document.querySelectorAll('#ficha .error canvas').forEach(c => {
+  const arts = [...$('#eLista').children]; let cual = 0; const verErr = k => { cual = k; arts.forEach((a, i) => { a.hidden = i !== k; }); $('#eTit').textContent = primero ? 'El error que más le costó' : arts.length > 1 ? `Error ${k + 1} de ${arts.length}` : 'Lo que decidió la partida'; $('#eAnt').hidden = $('#eSig').hidden = arts.length < 2; $('#eAnt').disabled = !k; $('#eSig').disabled = k >= arts.length - 1; }; if (arts.length) verErr(0);
+  $('#eAnt').onclick = () => verErr(cual - 1); $('#eSig').onclick = () => verErr(cual + 1);
+  document.querySelectorAll('.error canvas').forEach(c => {
     const j = an.jugadas[+c.dataset.i], pos = new M.Pos(j.fen), m = M.parseUci(pos, j.uci), b = M.parseUci(pos, j.mejor), fl = [];
     if (b && j.mejor !== j.uci) fl.push({ de: M.mFrom(b), a: M.mTo(b), color: '#3dff99' });
     if (m) fl.push({ de: M.mFrom(m), a: M.mTo(m), color: '#ff4f6d' });
     const dib = () => L.tablero(c.getContext('2d'), 0, 0, 840, { pos, girar: j.lado === 1, flechas: fl });
     dib(); setTimeout(dib, 300);   // las piezas son imágenes: se repinta cuando han cargado
   });
-  document.querySelectorAll('#ficha [data-v]').forEach(b => { b.onclick = () => {
+  document.querySelectorAll('.error [data-v]').forEach(b => { b.onclick = () => {
     const j = conPrevia(an.jugadas[+b.dataset.v]); verVideo(`Jugada ${j.num}`, () => Errores3D.guionError(j), () => L.guionError(j, (ambos ? j.lado : lado) === 1), claveVideo('err', j.i), b);
   }; ponerTic(b, claveVideo('err', +b.dataset.v)); });
   ponerTic($('#bVideo'), claveVideo('par')); ponerTic($('#bPuzles'), claveVideo('puz'));
@@ -461,7 +462,7 @@ function pintarAnalisis() {
   let h = '';
   an.jugadas.forEach(j => {
     const T = j.tipo && (ambos || j.lado === lado) ? P.TIPO[j.tipo] : null;
-    h += (j.lado === 0 ? `<b>${j.num}.</b> ` : j.i === 0 ? `<b>${j.num}…</b> ` : '') + `<span${T ? ` style="background:${T.color};color:#090a14"` : ''}>${esc(P.sanES(j.san))}${T ? T.marca : ''}</span> `;
+    h += (j.lado === 0 ? `<b>${j.num}.</b> ` : j.i === 0 ? `<b>${j.num}…</b> ` : '') + `<span${T ? ` style="background:${T.color};color:#14211b"` : ''}>${esc(P.sanES(j.san))}${T ? T.marca : ''}</span> `;
   });
   $('#jugadas').innerHTML = h;
 }
@@ -469,9 +470,9 @@ function curva(an, lado) {
   const c = $('#curva'), x = c.getContext('2d'), W = c.width, H = c.height, ev = an.ev, n = ev.length;
   x.clearRect(0, 0, W, H);
   const yv = v => { const p = P.pctPara(v, lado); return H - p / 100 * H; };
-  x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.moveTo(0, H);
+  x.fillStyle = '#a9d8c2'; x.beginPath(); x.moveTo(0, H);
   ev.forEach((v, i) => x.lineTo(i / Math.max(1, n - 1) * W, yv(v))); x.lineTo(W, H); x.closePath(); x.fill();
-  x.strokeStyle = 'rgba(94,232,255,.5)'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke(); x.setLineDash([]);
+  x.strokeStyle = 'rgba(11,122,83,.6)'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke(); x.setLineDash([]);
   for (const j of an.jugadas) if (j.tipo && j.lado === lado) { x.fillStyle = P.TIPO[j.tipo].color; x.beginPath(); x.arc((j.i + 1) / Math.max(1, n - 1) * W, yv(ev[j.i + 1]), 5, 0, 7); x.fill(); }
 }
 
@@ -520,18 +521,20 @@ function guardarHistorial(an, lado, ambos) {
   apuntarAnalisis({ id, link: t.Link || t.Site || '', jugada: m.fin || 0, fecha: Date.now(), elo: P.eloDe(t, lado), ritmo: m.ritmo || ritmoDeTags(t), fin: finDe(t, lado), precision: r.precision, conPrisa: r.conPrisa || 0, grave: r.grave, error: r.error, imprecision: r.imprecision, causas: r.causas });
 }
 function pintarHistorial() {
-  const f = filtroDe(), h = origen === 'pgn' ? recientes() : orden().filter(e => jugada(e) >= f.desde && (!f.ritmo || e.ritmo === f.ritmo)); $('#hist').classList.toggle('oculto', !h.length); if (!h.length) return;
+  const f = filtroDe(), h = origen === 'pgn' ? recientes() : orden().filter(e => jugada(e) >= f.desde && (!f.ritmo || e.ritmo === f.ritmo)); $('#hist').classList.toggle('oculto', !h.length); $('#cuesta1').innerHTML = $('#sRitmos').innerHTML = ''; $('#bProg').classList.toggle('oculto', !h.length && !partidas.length); if (!h.length) return;
   const peores = Siguiente.causas(h).filter(c => P.CAUSA_TXT[c.causa]).slice(0, 3);
   const media = Math.round(h.reduce((a, e) => a + e.precision, 0) / h.length);
   const st = statsDe(), elo = (st && st.ritmos && st.ritmos.rapid && st.ritmos.rapid.elo) || (h.find(e => e.elo) || {}).elo, niv = elo ? P.nivel(elo) : null;
+  const c1 = peores.find(c => aPracticar(c.causa, '', '', '')), t1 = c1 && Siguiente.temaDe(c1.causa, Teoria.TEMAS, hechosTeoria());
+  if (c1) $('#cuesta1').innerHTML = `<a class="row" href="${esc(urlTema(t1.tema))}"><i class="pz" aria-hidden="true">${PIEZAS_SVG.wN}</i><span>Lo que más le cuesta<small>${esc(may(P.CAUSA_TXT[c1.causa]))}</small></span></a>`;
   $('#hLista').innerHTML = (peores.length ? `<ul class="cuesta">${peores.map(c => `<li><span><b>${esc(may(P.CAUSA_TXT[c.causa]))}</b><small>en ${c.partidas} de ${plural(h.length, 'partida analizada', 'partidas analizadas')}</small></span>${aPracticar(c.causa, '', 'Practicar ›', 'Repasar ›')}</li>`).join('')}</ul>` : '<p class="nota">Nada que se le repita. ¡Muy bien!</p>') +
     `<details><summary>Ver más</summary><p class="nota" style="margin-top:0">Precisión media ${media}%${elo ? ` · su nivel: Elo ${elo} (${niv.nombre})` : ''}</p>` +
     (peores.length ? `<ul style="margin:6px 0 0;padding-left:22px;line-height:1.5">${peores.map(c => `<li>${esc(may(P.CAUSA_TXT[c.causa]))}, ${plural(c.veces, 'vez', 'veces')}. ${esc(P.CONSEJO[c.causa])}</li>`).join('')}</ul>` : '') +
-    (niv ? `<p class="nota">Para su nivel, lo que más le va a hacer ganar: ${esc(niv.foco)}</p>` : '') + tablaRitmos(h) + '</details>';
+    (niv ? `<p class="nota">Para su nivel, lo que más le va a hacer ganar: ${esc(niv.foco)}</p>` : '') + '</details>'; $('#sRitmos').innerHTML = tablaRitmos(h);
 }
 function tablaRitmos(h) {
   const pr = P.porRitmo(h), ks = Object.keys(pr).filter(k => P.RITMOS[k]); if (!ks.length) return '';
-  return '<p class="nota" style="margin-top:12px"><b style="color:var(--ink)">Según el ritmo</b> (no es lo mismo fallar con un minuto que con diez):</p><ul style="margin:6px 0 0;padding-left:22px;line-height:1.5">' +
+  return '<p class="nota" style="margin-top:12px"><b >Según el ritmo</b> (no es lo mismo fallar con un minuto que con diez):</p><ul style="margin:6px 0 0;padding-left:22px;line-height:1.5">' +
     ks.map(k => { const x = pr[k], top = x.orden[0]; return `<li><b>${P.RITMOS[k]}</b>: ${x.n} ${x.n === 1 ? 'partida' : 'partidas'}, precisión ${x.precision}%, ${x.gravesPorPartida} errores graves por partida${x.graves + x.errores ? `; ${Math.round(100 * x.conPrisa / (x.graves + x.errores))}% de sus errores, con prisa (con menos de 10 s en el reloj, o en menos de 2 s en partidas de 5 min o más)` : ''}${x.tiempo ? `, ${x.tiempo} perdidas por tiempo` : ''}${x.abandono ? `, ${x.abandono} abandonadas` : ''}${top ? `. Lo que más falla: ${esc(P.CAUSA_TXT[top[0]])}` : ''}.</li>`; }).join('') + '</ul>';
 }
 
@@ -543,12 +546,21 @@ let paso = 0, pintada = 0;   // paso: cuántas veces ha pedido otra cosa
 async function pintarAhora() {
   const mia = ++pintada, ultima = todas.find(p => p.lado >= 0 && analizada(p) && !analizada(p).vacia), e = ultima && await B.entero(analizada(ultima).id).catch(() => null); if (mia !== pintada) return;
   const v = partidas.length ? Siguiente.pasos({ todas, analizada, analisis: recientes(), visto: p => Cuenta.estaVisto('par:' + p.link), temas: Teoria.TEMAS, hechos: hechosTeoria(), entera: new Set(e && e.v === VER ? [ultima.link] : []) }) : [];
-  $('#ahora').hidden = !v.length; if (!v.length) return;   // sin partidas, lo que hay que hacer lo dice el aviso de «Sus partidas»
-  const x = v[paso % v.length]; $('#ahTit').textContent = x.titulo; $('#ahTxt').textContent = x.texto; $('#ahBot').textContent = x.boton; $('#ahBot').classList.toggle('vid', !!x.video); $('#ahOtra').hidden = v.length < 2;
+  $('#ahora').hidden = !v.length || !$('#aviso').classList.contains('oculto'); if (!v.length) return;   // sin partidas, lo que hay que hacer lo dice el aviso de «Sus partidas»
+  const x = v[paso % v.length]; $('#ahTit').textContent = x.titulo; $('#ahTxt').textContent = x.texto; $('#ahBot').textContent = x.boton; $('#ahBot').classList.toggle('vid', !!x.video); $('#ahOtra').hidden = v.length < 2; tableroAhora(x, x.que === 'video' && e && e.v === VER ? e : null);
   $('#ahBot').onclick = async () => {
     if (x.que === 'primero') return primerFallo(); if (x.que === 'tema') return void (location.href = urlTema(x.tema)); if (x.que === 'clase') return aClases();
     await analizarPartida(x.p); if (x.video && abierta === x.p && actual && !$('#aRes').hidden) $('#bVideo').click();   // con el análisis guardado sale al momento
   };
+}
+/* El tablero de la tarjeta: el error de esa partida, o el primer ejercicio del tema */
+function tableroAhora(x, e) {
+  const c = $('#ahTab'); let pos = null, girar = false, flechas = [];
+  try {
+    if (e) { const j = e.an.jugadas.filter(j => j.lado === e.lado && (j.tipo === 'grave' || j.tipo === 'error')).sort((a, b) => GRAVEDAD[a.tipo] - GRAVEDAD[b.tipo] || b.caida - a.caida)[0]; if (j) { pos = new M.Pos(j.fen); girar = j.lado === 1; const m = M.parseUci(pos, j.uci); if (m) flechas = [{ de: M.mFrom(m), a: M.mTo(m), color: '#ff4f6d' }]; } }
+    else if (x.que === 'tema') { const t = x.tema, p = t.practicas[0].pos; pos = new M.Pos(Teoria.esFen(p) ? p : undefined); if (!Teoria.esFen(p)) for (const s of Teoria.jugadas(p)) { const ls = M.legal(pos), q = z => z.split(' ')[0].replace(/[+#]/g, ''); pos.make(ls.find(m => q(M.san(pos, m, ls)) === q(s))); } girar = (t.practicas[0].yo == null ? pos.side : t.practicas[0].yo) === 1; }
+  } catch (z) { pos = null; }
+  c.hidden = !pos; if (!pos) return; const dib = () => L.tablero(c.getContext('2d'), 0, 0, 672, { pos, girar, flechas }); dib(); setTimeout(dib, 300);
 }
 $('#ahOtra').onclick = () => { paso++; pintarAhora(); };
 /* ───── Su primer fallo (1.7.0): trae las partidas, elige una y la analiza sin preguntar nada. Se llega de la bienvenida (?primero=1) o de «Ahora le toca» ───── */
@@ -590,7 +602,8 @@ async function primerFallo(sin) {   // sin: la que ya ha mirado, si no tenía er
   await analizarPartida(p, sin ? 2 : 1);
 }
 $('#buDejar').onclick = () => $('#volver').click();
-const abrirPgn = () => { $('#cuentas').open = true; elegirFuente('pgn'); $('#pgn').focus(); $('#cuentas').scrollIntoView(); };
+const abrirPgn = () => { elegirFuente('pgn'); Hoja.abrir('#cuentas'); $('#pgn').focus(); };
+$('#bPegar').onclick = abrirPgn;
 
 /* ───── Analizar todas las del periodo, de la más nueva a la más vieja. Se puede parar y seguir otro día: cada una se guarda al acabar ───── */
 let lote = 0, vigilia = null;
@@ -600,7 +613,7 @@ function pintarLote() {
   const n = pendientes().length, tot = partidas.filter(p => p.lado >= 0).length, b = $('#bLote'), seg = lee('arana.profesor.ritmoAnalisis', 0);
   $('#fLote').classList.toggle('oculto', !tot);
   b.textContent = lote ? 'Parar el análisis' : n ? `Analizar ${n === 1 ? 'la que falta' : n === tot ? `las ${num(n)}` : `las ${num(n)} que faltan`}` : 'Todas analizadas ✓'; b.disabled = !lote && !n; b.classList.toggle('sec', !!lote || !n);
-  if (!lote) $('#loteTxt').textContent = n ? `${n < tot ? `Ya hay ${num(tot - n)} de ${num(tot)} analizadas. ` : ''}Stockfish busca sus errores, empezando por las más nuevas.${seg ? ` Tardará ${enTiempo(seg * n)} más o menos.` : ''} Puede parar cuando quiera y seguir otro día.` : '';
+  if (!lote) $('#loteTxt').textContent = n ? `${n < tot ? `Ya hay ${num(tot - n)} de ${num(tot)} analizadas. ` : ''}${seg ? ` Tardará ${enTiempo(seg * n)} más o menos.` : ''} Puede parar cuando quiera.` : '';
 }
 async function despierta(si) {   // la pantalla no se apaga mientras analiza
   try { if (si && navigator.wakeLock) vigilia = await navigator.wakeLock.request('screen'); else if (!si && vigilia) { vigilia.release(); vigilia = null; } } catch (e) {}
@@ -625,15 +638,16 @@ $('#bLote').onclick = async () => {
       pintarHistorial(); if (hechas % 5 === 0) pintarLista();
     }
     if (mia !== analizando) return;
-    lote = 0; pintarTodo(); $('#loteTxt').textContent = 'Listo. Más abajo tiene lo que más le cuesta en este periodo.';
+    lote = 0; pintarTodo(); $('#loteTxt').textContent = 'Listo. En «Inicio» tiene lo que más le cuesta.';
   } catch (e) { if (mia === analizando) { lote = 0; pintarLote(); $('#loteTxt').textContent = (e && e.message) || 'No he podido analizar las partidas.'; } }
   finally { if (!lote) despierta(false); }
 };
 // ha llegado avance de otro aparato: se repinta, y si allí cambió de usuario, se traen sus partidas
 addEventListener('progreso', () => cargarHistorial().then(() => { const u = lee(K.usuario, {}).chesscom || ''; if (origen === 'chesscom' && u !== yo) { elegirFuente('chesscom'); empezar(); } else pintarTodo(); }));
-{ const q = new URLSearchParams(location.search), primero = q.has('primero'), pegar = q.has('pegar'); q.delete('primero'); q.delete('pegar');
-  if (primero || pegar) history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : ''));   // al recargar, sus partidas
-  if (fuente === 'pgn') elegirFuente('chesscom'); empezar(); if (primero) primerFallo(); if (pegar) abrirPgn(); }
+{ const q = new URLSearchParams(location.search), primero = q.has('primero'), pegar = q.has('pegar'), otra = q.has('cuenta'); for (const k of ['primero', 'pegar', 'cuenta']) q.delete(k);
+  if (primero || pegar || otra) history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);   // al recargar, sus partidas
+  if (history.state) history.replaceState(null, '');   // al recargar con una ficha abierta, la lista
+  ponerTab(location.hash.slice(1)); if (fuente === 'pgn') elegirFuente('chesscom'); empezar(); if (primero) primerFallo(); if (pegar) abrirPgn(); if (otra) usarOtra(); }
 // si deja el profesor abierto, al volver otro día trae lo nuevo
 let visto = Date.now(); document.addEventListener('visibilitychange', () => { if (document.hidden) { visto = Date.now(); return; } if (origen === 'chesscom' && Date.now() - visto > 3600e3) traer(); });
 

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-title" content="Aprende Chess">
+<title>Aprender · Aprende Chess</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+/* La puerta a todo lo que se estudia (1.8.0): arriba lo que más le conviene, por sus fallos, y debajo los grupos. Cada uno abre su lista. */
+#reco{display:flex; gap:16px; align-items:center; background:var(--cyan); color:#fff; border-radius:26px; padding:18px 20px; margin:0 0 10px; text-decoration:none; min-height:104px}
+#reco span{flex:1; min-width:0} #reco small{display:block; font-size:15px; color:#dcf3e8} #reco b{display:block; font:800 23px/1.15 var(--tit); margin:2px 0 4px}
+#reco i{flex:none; width:56px; height:56px; border-radius:50%; background:var(--oro); display:grid; place-items:center} #reco svg{width:24px; margin-left:4px; fill:var(--sobre-oro)}
+</style>
+</head>
+<body>
+<script src="nube.js"></script>
+<script src="cuenta.js"></script>
+<script src="general.js"></script>
+<script src="nav.js" data-aqui="aprender" data-tit="Aprender"></script>
+<main><a id="reco" hidden><span><small></small><b></b><small></small></span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></i></a><div id="grupos"></div></main>
+<script src="piezas.js"></script>
+<script src="motor.js"></script>
+<script src="profesor.js"></script>
+<script src="partidas.js"></script>
+<script src="siguiente.js"></script>
+<script src="teoria/temas.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), lee = (k, d) => { try { const v = localStorage.getItem('arana.profesor.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const TEMAS = General.de(Teoria.TEMAS); let clases = null, analisis = [];
+const hecho = t => ((lee('teoria', {})[t.id] || {}).ok || []).length >= t.practicas.length;
+function grupos() {
+  const vis = lee('clases', []), de = (p, tit, txt, url, n, tot) => `<a class="row" href="${Nav.con(url)}"><i class="pz" aria-hidden="true">${PIEZAS_SVG[p]}</i><span>${tit}<small>${txt}</small></span>${tot && n >= tot ? '<i class="tic" role="img" aria-label="Todo hecho">✓</i>' : `<small class="val">${n ? `${n} de ${tot}` : ''}</small>`}</a>`;
+  const tema = (p, id, txt) => { const ts = TEMAS.filter(t => t.grupo === id), g = Teoria.GRUPOS.find(g => g.id === id); return de(p, esc(g.nombre), txt, 'teoria.html?g=' + id, ts.filter(hecho).length, ts.length); };
+  $('#grupos').innerHTML = de('wP', 'Clases en vídeo', 'Una idea explicada con calma', 'clases.html', clases ? clases.filter(c => vis.includes(c.n)).length : 0, clases ? clases.length : 0) +
+    tema('wQ', 'mates', 'Rematar lo que ya está ganado') + tema('wN', 'tactica', 'Golpes que ganan piezas') + de('wB', 'Aperturas', 'Empezar bien y practicar sus líneas', 'repertorio.html', 0, 0) + tema('wK', 'finales', 'Cuando quedan pocas piezas') + tema('wR', 'estrategia', 'Qué hacer si no hay nada que comer');
+}
+/* Lo recomendado: el tema que trabaja lo que más falla; si no se sabe, la última clase sin ver */
+function reco() {
+  const r = $('#reco'), pon = (a, b, c, url) => { const s = r.querySelectorAll('small'); s[0].textContent = a; r.querySelector('b').textContent = b; s[1].textContent = c; r.href = Nav.con(url); r.hidden = false; };
+  for (const { causa } of Siguiente.causas(analisis)) { const t = Siguiente.temaDe(causa, TEMAS, lee('teoria', {})); if (t && !t.repaso) return pon('Le recomiendo', t.tema.titulo, 'Trabaja lo que más se le repite', `teoria.html?t=${t.tema.id}`); }
+  const c = (clases || []).filter(c => !lee('clases', []).includes(c.n)).pop(); if (c) return pon('Clase nueva', c.nombre.split(':')[0], Math.max(1, Math.round(c.duracion / 60)) + ' min', `clases.html?n=${c.n}`);
+  const t = TEMAS.find(t => !hecho(t)); if (t) pon('Para seguir', t.titulo, t.nombre, `teoria.html?t=${t.id}`);
+}
+const pintar = () => { grupos(); reco(); };
+grupos(); addEventListener('progreso', pintar); General.vigilar();
+Promise.all([fetch('clases/indice.json', { cache: 'no-cache' }).then(r => r.json()).then(ix => { clases = General.clases(ix); }).catch(() => {}),
+  Partidas.historialDe(Partidas.jugadorPuesto()).then(a => { analisis = (a || []).filter(e => e && !e.vacia).sort((x, y) => (y.jugada || 0) - (x.jugada || 0)).slice(0, 60); }).catch(() => {})]).then(pintar);
+</script>
+</body>
+</html>
