@@ -27,7 +27,7 @@ Avance: 500.000 letras. Cada tramo de análisis: 900.000, y solo nombres `AAAA-M
 
 ## Cuántas personas la usan
 
-`contar.js` da solo totales. Lo ejecuta Juan; cómo, arriba del archivo.
+`contar.js` da solo totales. Lo ejecuta el dueño del proyecto; cómo, arriba del archivo.
 
 ## Probarlo sin Firebase de verdad
 

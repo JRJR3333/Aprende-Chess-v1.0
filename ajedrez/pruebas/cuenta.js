@@ -38,6 +38,6 @@ assert.ok(sano({}) && sano({ v: {} }) && !sano(null) && !sano({ v: [] }) && !san
 console.log('✓ unir avances');
 // el recuento de personas (nube/contar.js): solo totales
 const { contar } = require('../../nube/contar.js'), F = (dias, chesscom) => JSON.stringify({ v: { dias, usuario: { chesscom } } });
-assert.deepStrictEqual(contar([F({ '2026-12-20': 1, '2026-12-26': ['v:a'] }, 'ana'), F({ '2026-12-19': 1 }, 'luis'), F({ '2026-12-26': ['e:a'] }), F(undefined), '{}', F({ '2026-12-25': 1, '2026-12-26': 1 }, 'JRJ3333'), '{"v'], '2026-12-26'),
-  { cuentas: 5, algunaVez: 3, dosDias: 1, sieteDias: 2, deJuan: 1, ilegibles: 1 });
+assert.deepStrictEqual(contar([F({ '2026-12-20': 1, '2026-12-26': ['v:a'] }, 'ana'), F({ '2026-12-19': 1 }, 'luis'), F({ '2026-12-26': ['e:a'] }), F(undefined), '{}', F({ '2026-12-25': 1, '2026-12-26': 1 }, 'Duenno'), '{"v'], '2026-12-26', ['', ' duenno']),
+  { cuentas: 5, algunaVez: 3, dosDias: 1, sieteDias: 2, apartadas: 1, ilegibles: 1 });
 console.log('✓ contar personas');

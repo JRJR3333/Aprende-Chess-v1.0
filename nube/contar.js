@@ -1,17 +1,17 @@
 /* Cuántas personas usan la app: solo totales. Ni correos, ni nombres, ni usuarios, ni nada que se guarde.
-   Lo ejecuta Juan con su propio acceso, desde https://shell.cloud.google.com (gratis, sin instalar nada ni crear llaves):
-     git clone https://github.com/JRJR3333/Aprende-Chess-v1.0 --depth 1; cd Aprende-Chess-v1.0
-     TOKEN=$(gcloud auth print-access-token) node nube/contar.js
+   Lo ejecuta el dueño del proyecto de Firebase con su propio acceso, desde https://shell.cloud.google.com (gratis, sin instalar nada ni
+   crear llaves), en una copia de este repositorio. SIN: sus usuarios de chess.com, separados por comas, para no contarse a sí mismo:
+     SIN=usuario TOKEN=$(gcloud auth print-access-token) node nube/contar.js
    Cuenta los días en que alguien vio un vídeo o hizo un ejercicio («dias», ver cuenta.js). No salen quienes entran sin cuenta de correo:
-   lo suyo no sale de su aparato. Las cuentas con el usuario de chess.com de Juan no se cuentan. */
+   lo suyo no sale de su aparato. */
 'use strict';
-const PROYECTO = process.env.PROYECTO || 'profesor-ajedrez', SERVIDOR = process.env.SERVIDOR || 'https://firestore.googleapis.com', DE_JUAN = 'jrj3333';
-/* textos: los «datos» de cada ficha. hoy: 'AAAA-MM-DD' */
-function contar(textos, hoy) {
-  const r = { cuentas: 0, algunaVez: 0, dosDias: 0, sieteDias: 0, deJuan: 0, ilegibles: 0 }, corte = new Date(Date.parse(hoy) - 6 * 864e5).toISOString().slice(0, 10);
+const PROYECTO = process.env.PROYECTO || 'profesor-ajedrez', SERVIDOR = process.env.SERVIDOR || 'https://firestore.googleapis.com';
+/* textos: los «datos» de cada ficha. hoy: 'AAAA-MM-DD'. sin: usuarios que no se cuentan */
+function contar(textos, hoy, sin) {
+  const r = { cuentas: 0, algunaVez: 0, dosDias: 0, sieteDias: 0, apartadas: 0, ilegibles: 0 }, fuera = (sin || []).map(u => u.trim().toLowerCase()).filter(Boolean), corte = new Date(Date.parse(hoy) - 6 * 864e5).toISOString().slice(0, 10);
   for (const x of textos) {
     let v; try { v = JSON.parse(x).v || {}; } catch (e) { r.ilegibles++; continue; }
-    if (String((v.usuario || {}).chesscom || '').toLowerCase() === DE_JUAN) { r.deJuan++; continue; }
+    if (fuera.includes(String((v.usuario || {}).chesscom || '').toLowerCase())) { r.apartadas++; continue; }
     const dias = Object.keys(v.dias || {}); r.cuentas++; if (dias.length) r.algunaVez++; if (dias.length > 1) r.dosDias++; if (dias.some(d => d >= corte)) r.sieteDias++;
   }
   return r;
@@ -28,6 +28,6 @@ async function fichas(token) {
 module.exports = { contar };
 if (require.main === module) (async () => {
   if (!process.env.TOKEN) throw new Error('Falta el permiso. Cómo se ejecuta: arriba de este archivo.');
-  const r = contar(await fichas(process.env.TOKEN), new Date().toISOString().slice(0, 10));
-  console.log(`Cuentas con correo, sin las de Juan: ${r.cuentas}\nHan hecho algo alguna vez:           ${r.algunaVez}\nHan hecho algo en 2 días o más:      ${r.dosDias}\nHan hecho algo en los últimos 7 días: ${r.sieteDias}${r.ilegibles ? `\nFichas que no se pueden leer:        ${r.ilegibles}` : ''}`);
+  const r = contar(await fichas(process.env.TOKEN), new Date().toISOString().slice(0, 10), (process.env.SIN || '').split(','));
+  console.log(`Cuentas con correo:                  ${r.cuentas}${r.apartadas ? ` (y ${r.apartadas} apartadas)` : ''}\nHan hecho algo alguna vez:           ${r.algunaVez}\nHan hecho algo en 2 días o más:      ${r.dosDias}\nHan hecho algo en los últimos 7 días: ${r.sieteDias}${r.ilegibles ? `\nFichas que no se pueden leer:        ${r.ilegibles}` : ''}`);
 })().catch(e => { console.error(e.message); process.exit(1); });
